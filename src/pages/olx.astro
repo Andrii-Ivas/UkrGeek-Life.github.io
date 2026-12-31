@@ -144,7 +144,7 @@ const shots = [
     const plat = document.getElementById('plat') as HTMLSelectElement;
     const syncPlat = () => { const o = plat.selectedOptions[0]; ($('ratio') as HTMLSelectElement).value = o.dataset.r || '0'; ($('p-bg') as HTMLSelectElement).value = ''; buildPrompt(); };
     /* ---------- генератор промпту ---------- */
-    const SHOTS = Array.from(document.querySelectorAll('.shots b')).map((b, i) => `${b.textContent} — ${document.querySelectorAll('.shots small')[i].textContent}`);
+    const SHOTS = Array.from(document.querySelectorAll('.shots b')).map((b, i) => `${(b.textContent || '').replace(/^\d+\.\s*/, '')} — ${document.querySelectorAll('.shots small')[i].textContent}`);
     function buildPrompt() {
       const v = (id: string) => ($(id) as HTMLInputElement).value.trim();
       const item = v('p-item') || '[назва товару, модель, розмір]';
