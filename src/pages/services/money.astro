@@ -1,0 +1,136 @@
+---
+import SubPage from '../../components/SubPage.astro';
+---
+<SubPage title="Гроші" path="/services/money" section="/services" crumb="/services/money" description="Безкоштовні сервіси UkrGeekLife про гроші: курс у Монобанку з порогом, податковий календар ФОП, показники лічильників і нагадування про комуналку.">
+  <h1 class="t">/SERVICES/MONEY</h1>
+  <p class="me">Курс, податки ФОП і комуналка. Усе, що ти вводиш, зберігається тільки в цьому браузері.</p>
+  <div class="svc">
+
+    <article class="svcc" id="mono">
+      <header><i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i><h2>Курс у Монобанку</h2><span class="st">ДАНІ</span></header>
+      <p>Купівля і продаж долара та євро. Можна задати поріг, і сайт покаже, коли курс його перейде.</p>
+      <div class="fx">
+        <div class="two"><label>Валюта<select id="mo-cur"><option value="840">долар</option><option value="978">євро</option></select></label>
+        <label>Коли курс<select id="mo-dir"><option value=">">вищий за</option><option value="<">нижчий за</option></select></label></div>
+        <label>Поріг, грн<input id="mo-v" type="number" min="1" step="0.01" placeholder="наприклад: 46" inputmode="decimal"></label>
+        <button type="button" class="svcb" id="mo-add">+ ДОДАТИ ПОРІГ</button>
+        <div id="mo-list"></div>
+      </div>
+      <button type="button" class="svcb" id="mo-go">▶ ЗАВАНТАЖИТИ КУРС</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="fop">
+      <header><i class="fa-solid fa-file-invoice" aria-hidden="true"></i><h2>Податковий календар ФОП</h2><span class="st">КАЛЕНДАР</span></header>
+      <p>Найближчі дати сплати єдиного податку, військового збору і ЄСВ та подання декларації для твоєї групи.</p>
+      <div class="fx"><label>Група<select id="fo-g"><option value="1">1 група</option><option value="2" selected>2 група</option><option value="3">3 група</option></select></label></div>
+      <button type="button" class="svcb" id="fo-go">▶ ПОКАЗАТИ ДАТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="util">
+      <header><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><h2>Комуналка і лічильники</h2><span class="st">НАГАДУВАННЯ</span></header>
+      <p>Записуй показники і дивись, скільки спожито за місяць. У день, який обереш, сайт нагадає подати показники й оплатити.</p>
+      <div class="fx">
+        <label>Нагадувати щомісяця, число<input id="ut-day" type="number" min="1" max="28" step="1" inputmode="numeric"></label>
+        <div class="two"><label>Лічильник<select id="ut-m"></select></label><label>Показник<input id="ut-v" type="number" min="0" step="0.001" inputmode="decimal"></label></div>
+        <button type="button" class="svcb" id="ut-add">+ ЗАПИСАТИ ПОКАЗНИК</button>
+      </div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+  </div>
+  <a class="svc-back" href="/services">← усі сервіси</a>
+  <script>
+    import { row, esc, loadJSON, saveJSON, kyivNow } from '../../scripts/svc';
+    const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
+    const fmt = (n: number, d = 2) => n.toLocaleString('uk-UA', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const dstr = (x: Date) => x.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Монобанк
+    type Th = { cur: string; dir: '>' | '<'; v: number };
+    const NAMES: Record<string, string> = { '840': 'долар', '978': 'євро' };
+    let ths = loadJSON<Th[]>('ug-fx-th', []);
+    const drawTh = (rates?: Record<string, { buy: number; sell: number }>) => {
+      document.getElementById('mo-list')!.innerHTML = ths.map((t, i) => {
+        const r = rates?.[t.cur]; const val = r ? (t.dir === '>' ? r.buy : r.sell) : 0;
+        const hit = r && (t.dir === '>' ? val > t.v : val < t.v);
+        return `<div class="row"><span>${NAMES[t.cur]} ${t.dir === '>' ? 'вищий за' : 'нижчий за'} ${fmt(t.v)}</span><b>${r ? (hit ? '<span class="warn">так, зараз ' + fmt(val) + '</span>' : 'ні, зараз ' + fmt(val)) : ''} <button type="button" class="svcb" data-del="${i}" aria-label="Прибрати поріг">✕</button></b></div>`;
+      }).join('');
+      document.querySelectorAll<HTMLButtonElement>('#mo-list [data-del]').forEach((b) => b.onclick = () => { ths.splice(+b.dataset.del!, 1); saveJSON('ug-fx-th', ths); drawTh(last); });
+    };
+    let last: Record<string, { buy: number; sell: number }> | undefined;
+    document.getElementById('mo-add')!.onclick = () => {
+      const v = Number((document.getElementById('mo-v') as HTMLInputElement).value.replace(',', '.'));
+      if (!(v > 0)) return;
+      ths.push({ cur: (document.getElementById('mo-cur') as HTMLSelectElement).value, dir: (document.getElementById('mo-dir') as HTMLSelectElement).value as '>' | '<', v });
+      saveJSON('ug-fx-th', ths); drawTh(last);
+    };
+    drawTh();
+    document.getElementById('mo-go')!.onclick = async () => {
+      const o = out('mono'); o.innerHTML = '<p class="muted">завантажую…</p>';
+      try {
+        const r = await fetch('https://api.monobank.ua/bank/currency');
+        if (!r.ok) throw new Error(String(r.status));
+        const a = await r.json() as { currencyCodeA: number; currencyCodeB: number; date: number; rateBuy?: number; rateSell?: number }[];
+        const pick = (c: number) => a.find((x) => x.currencyCodeA === c && x.currencyCodeB === 980);
+        const u = pick(840), e = pick(978);
+        if (!u?.rateBuy || !e?.rateBuy) throw new Error('fmt');
+        last = { '840': { buy: u.rateBuy, sell: u.rateSell! }, '978': { buy: e.rateBuy, sell: e.rateSell! } };
+        o.innerHTML = row('Долар', `купівля ${fmt(u.rateBuy)} · продаж ${fmt(u.rateSell!)}`) + row('Євро', `купівля ${fmt(e.rateBuy)} · продаж ${fmt(e.rateSell!)}`) +
+          `<p class="muted">Оновлено ${esc(new Date(u.date * 1000).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }))}. «Вищий за» порівнюю з купівлею, «нижчий за» з продажем. Дані: <a href="https://monobank.ua/" target="_blank" rel="noopener">Монобанк</a>.</p>`;
+        drawTh(last);
+      } catch { o.innerHTML = '<p class="er">Монобанк зараз не віддав курс. Він оновлює дані не частіше, ніж раз на 5 хвилин, тож спробуй трохи згодом.</p>'; }
+    };
+
+    // ФОП
+    const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    document.getElementById('fo-go')!.onclick = () => {
+      const g = (document.getElementById('fo-g') as HTMLSelectElement).value;
+      const now = kyivNow(); now.setHours(0, 0, 0, 0);
+      const ev: { d: Date; t: string }[] = [];
+      for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 1; y++) {
+        for (let q = 0; q < 4; q++) {
+          const qEnd = new Date(y, q * 3 + 3, 0); // останній день кварталу
+          ev.push({ d: new Date(y, q * 3 + 3, 20), t: `ЄСВ за ${q + 1} квартал ${y}` });
+          if (g === '3') {
+            ev.push({ d: addDays(qEnd, 40), t: `Декларація за ${q + 1} квартал ${y}` });
+            ev.push({ d: addDays(qEnd, 50), t: `Єдиний податок і військовий збір за ${q + 1} квартал ${y}` });
+          }
+        }
+        if (g !== '3') {
+          for (let m = 0; m < 12; m++) ev.push({ d: new Date(y, m, 20), t: `Єдиний податок і військовий збір за ${new Date(y, m, 1).toLocaleDateString('uk-UA', { month: 'long' })}` });
+          ev.push({ d: addDays(new Date(y, 11, 31), 60), t: `Річна декларація за ${y}` });
+        }
+      }
+      const next = ev.filter((e) => e.d >= now).sort((a, b) => +a.d - +b.d).slice(0, 6);
+      const sums = g === '1' ? 'до 332,80 грн єдиного податку і 864,70 грн військового збору на місяць' : g === '2' ? '1 729,40 грн єдиного податку і 864,70 грн військового збору на місяць' : '5% доходу єдиного податку (3% для платників ПДВ) і 1% військового збору';
+      out('fop').innerHTML = next.map((e) => row(dstr(e.d), esc(e.t))).join('') +
+        `<p class="muted">Суми у 2026 році: ${sums}; мінімальний ЄСВ 1 902,34 грн на місяць. На 2027 суми зміняться разом із мінімальною зарплатою. Строки взято з Податкового кодексу, перед оплатою звір їх в Електронному кабінеті платника.</p>`;
+    };
+
+    // Комуналка
+    type M = { name: string; unit: string; r: { d: string; v: number }[] };
+    let meters = loadJSON<M[]>('ug-util', [{ name: 'Світло', unit: 'кВт·год', r: [] }, { name: 'Вода', unit: 'м³', r: [] }, { name: 'Газ', unit: 'м³', r: [] }]);
+    const dayIn = document.getElementById('ut-day') as HTMLInputElement, msel = document.getElementById('ut-m') as HTMLSelectElement;
+    dayIn.value = String(loadJSON<number | ''>('ug-util-day', ''));
+    dayIn.onchange = () => { const v = Math.min(28, Math.max(1, Math.round(Number(dayIn.value)))); dayIn.value = String(v); saveJSON('ug-util-day', v); drawUt(); };
+    msel.innerHTML = meters.map((m, i) => `<option value="${i}">${esc(m.name)}</option>`).join('');
+    const drawUt = () => {
+      const now = kyivNow(), day = loadJSON<number | ''>('ug-util-day', '');
+      const ym = `${now.getFullYear()}-${now.getMonth()}`;
+      const done = meters.every((m) => m.r.some((x) => x.d.startsWith(ym + '-')));
+      const remind = day && now.getDate() >= day && !done ? `<p class="warn">Сьогодні вже ${now.getDate()} число: час подати показники й оплатити комуналку.</p>` : '';
+      out('util').innerHTML = remind + meters.map((m) => {
+        const a = m.r.at(-1), b = m.r.at(-2);
+        return row(m.name, a ? `${fmt(a.v, 0)} ${esc(m.unit)}${b ? ` · спожито ${fmt(a.v - b.v, a.v - b.v < 10 ? 2 : 0)} ${esc(m.unit)}` : ''}` : 'ще немає показників');
+      }).join('') + '<p class="muted">Показники зберігаються тільки в цьому браузері.</p>';
+    };
+    document.getElementById('ut-add')!.onclick = () => {
+      const v = Number((document.getElementById('ut-v') as HTMLInputElement).value.replace(',', '.'));
+      if (!(v >= 0) || (document.getElementById('ut-v') as HTMLInputElement).value === '') return;
+      const now = kyivNow(); meters[+msel.value].r.push({ d: `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`, v });
+      meters[+msel.value].r = meters[+msel.value].r.slice(-24); saveJSON('ug-util', meters); (document.getElementById('ut-v') as HTMLInputElement).value = ''; drawUt();
+    };
+    drawUt();
+  </script>
+</SubPage>

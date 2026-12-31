@@ -2,6 +2,10 @@
 import SubPage from '../components/SubPage.astro';
 type Card = { id: string; icon: string; h: string; p: string; live: boolean; href?: string; links?: [string, string][] };
 const cards: Card[] = [
+  { id: 'energy', icon: 'fa-solar-panel', h: 'Енергія', p: 'Прогноз сонячної генерації, скільки протягне павербанк чи станція, вартість роботи приладу і графік світла для 18 областей.', live: false, href: '/services/energy' },
+  { id: 'money', icon: 'fa-money-bill-transfer', h: 'Гроші', p: 'Курс у Монобанку з порогом, податковий календар ФОП, показники лічильників і нагадування про комуналку.', live: false, href: '/services/money' },
+  { id: 'safety', icon: 'fa-shield-halved', h: 'Безпека', p: 'Хвилина мовчання, тривожна валізка, перевірка злитого пароля і очищення фото від геолокації.', live: false, href: '/services/safety' },
+  { id: 'sky', icon: 'fa-cloud-sun', h: 'Погода і магнітні бурі', p: 'Погода для будь-якого міста України з попередженнями і магнітні бурі за даними NOAA.', live: false, href: '/services/weather' },
   { id: 'olx', icon: 'fa-camera', h: 'Фото для OLX', p: 'Покращити до 10 фото, отримати промпт і згенерувати нові кадри.', live: false, href: '/olx' },
   { id: 'weather', icon: 'fa-cloud-sun-rain', h: 'Погода в Києві', p: 'Зараз і на три дні. Джерело: Open-Meteo, без ключів.', live: true },
   { id: 'air', icon: 'fa-wind', h: 'Повітря в Києві', p: 'Європейський індекс якості повітря, PM2.5 і PM10. Open-Meteo.', live: true },

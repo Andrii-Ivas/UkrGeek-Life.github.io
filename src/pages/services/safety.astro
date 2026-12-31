@@ -1,0 +1,168 @@
+---
+import SubPage from '../../components/SubPage.astro';
+const KIT: [string, string][] = [
+  ['docs', 'Документи і їхні копії: паспорт, ІПН, документи на житло, у файлі від води'],
+  ['cash', 'Готівка дрібними купюрами'],
+  ['water', 'Вода, хоча б 2 літри на людину'],
+  ['food', 'Їжа на 2–3 дні, яку не треба готувати'],
+  ['meds', 'Аптечка і твої ліки на кілька днів'],
+  ['light', 'Ліхтарик і запасні батарейки'],
+  ['power', 'Заряджений павербанк і кабелі'],
+  ['radio', 'Радіо на батарейках'],
+  ['clothes', 'Теплий одяг, дощовик, змінна білизна'],
+  ['hyg', 'Засоби гігієни'],
+  ['tool', 'Мультитул або ніж, скотч, сірники'],
+  ['contacts', 'Список важливих номерів на папері'],
+];
+---
+<SubPage title="Безпека" path="/services/safety" section="/services" crumb="/services/safety" description="Безкоштовні сервіси UkrGeekLife про безпеку: хвилина мовчання, тривожна валізка, перевірка злитого пароля, очищення фото від геолокації.">
+  <h1 class="t">/SERVICES/SAFETY</h1>
+  <p class="me">Тривога, валізка, паролі і фото. Нічого з того, що ти вводиш, не відправляється на цей сайт.</p>
+  <div class="svc">
+
+    <article class="svcc soon" id="alert">
+      <header><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><h2>Повітряна тривога у твоїй області</h2><span class="st">СКОРО</span></header>
+      <p>Статус тривоги в твоїй області з часом оновлення зʼявиться, щойно буде офіційний ключ до даних alerts.in.ua. Застаріла позначка «тривоги немає» небезпечна, тому до того показую тільки офіційну мапу.</p>
+      <a class="svcb" href="https://alerts.in.ua/" target="_blank" rel="noopener noreferrer">↗ МАПА ТРИВОГ</a>
+    </article>
+
+    <article class="svcc" id="silence">
+      <header><i class="fa-solid fa-dove" aria-hidden="true"></i><h2>Хвилина мовчання о 9:00</h2><span class="st">НАГАДУВАННЯ</span></header>
+      <p>Щодня о 9:00 Україна вшановує загиблих. Сайт показує, скільки лишилось, і може нагадати о 8:59, поки ця сторінка відкрита.</p>
+      <button type="button" class="svcb" id="si-go">🔔 НАГАДАТИ О 8:59</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="kit">
+      <header><i class="fa-solid fa-suitcase-medical" aria-hidden="true"></i><h2>Тривожна валізка</h2><span class="st">ЧЕКЛІСТ</span></header>
+      <p>Відмічай, що вже зібрано. Раз на 3 місяці сайт нагадає перевірити заряд, воду, ліки й строки.</p>
+      <div class="fx">{KIT.map(([k, t]) => <label class="chk"><input type="checkbox" data-kit={k}> {t}</label>)}</div>
+      <button type="button" class="svcb" id="kit-ok">✓ ВАЛІЗКУ ПЕРЕВІРЕНО СЬОГОДНІ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="pwn">
+      <header><i class="fa-solid fa-key" aria-hidden="true"></i><h2>Чи злили твій пароль</h2><span class="st">ПЕРЕВІРКА</span></header>
+      <p>Перевірка через Have I Been Pwned. Пароль не покидає пристрій: назовні йдуть лише перші 5 символів його хешу SHA-1, а збіг шукається тут, у браузері.</p>
+      <form class="fx" id="pw-f" autocomplete="off"><label>Пароль<input id="pw-in" type="password" autocomplete="off" spellcheck="false"></label>
+        <button type="submit" class="svcb">▶ ПЕРЕВІРИТИ</button></form>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="exif">
+      <header><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i><h2>Прибрати геолокацію з фото</h2><span class="st">ФОТО</span></header>
+      <p>Стирає з фото координати, модель телефона і дату перед публікацією в OLX чи соцмережах. Фото обробляються в браузері й нікуди не йдуть.</p>
+      <div class="fx"><label>Фото, JPG або PNG<input id="ex-in" type="file" accept="image/jpeg,image/png" multiple></label></div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+  </div>
+  <a class="svc-back" href="/services">← усі сервіси</a>
+  <script>
+    import { row, esc, loadJSON, saveJSON, kyivNow } from '../../scripts/svc';
+    const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
+
+    // Хвилина мовчання
+    const nextNine = () => { const n = kyivNow(), t = new Date(n); t.setHours(9, 0, 0, 0); if (t <= n) t.setDate(t.getDate() + 1); return { n, t }; };
+    let armed = false, timer = 0;
+    const tick = () => {
+      const { n, t } = nextNine(), ms = +t - +n, h = Math.floor(ms / 3.6e6), m = Math.floor(ms / 6e4) % 60;
+      const now9 = n.getHours() === 9 && n.getMinutes() === 0;
+      out('silence').innerHTML = now9 ? '<p class="big">Хвилина мовчання</p><p>Зупинись і згадай тих, хто загинув за Україну.</p>' : row('До 9:00', `${h} год ${m} хв`) + (armed ? '<p class="ok">Нагадаю о 8:59, поки ця сторінка відкрита.</p>' : '');
+      if (armed && n.getHours() === 8 && n.getMinutes() === 59 && !timer) {
+        timer = 1;
+        try { new Notification('Хвилина мовчання о 9:00', { body: 'За хвилину вся країна вшановує загиблих.', icon: '/favicon.svg' }); } catch { /* без дозволу показую на сторінці */ }
+        setTimeout(() => { timer = 0; }, 70000);
+      }
+    };
+    tick(); setInterval(tick, 15000);
+    document.getElementById('si-go')!.onclick = async () => {
+      if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch { /* ок */ } }
+      armed = true; tick();
+    };
+
+    // Валізка
+    const kit = loadJSON<Record<string, boolean>>('ug-kit', {});
+    document.querySelectorAll<HTMLInputElement>('[data-kit]').forEach((c) => { c.checked = !!kit[c.dataset.kit!]; c.onchange = () => { kit[c.dataset.kit!] = c.checked; saveJSON('ug-kit', kit); drawKit(); }; });
+    const drawKit = () => {
+      const all = document.querySelectorAll('[data-kit]').length, got = Object.values(kit).filter(Boolean).length;
+      const last = loadJSON<number>('ug-kit-checked', 0), next = last ? new Date(last + 90 * 864e5) : null;
+      out('kit').innerHTML = row('Зібрано', `${got} з ${all}`) + (next ? row('Наступна перевірка', esc(next.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }))) : '') +
+        (next && Date.now() > +next ? '<p class="warn">Минуло 3 місяці: перевір заряд павербанка, воду, ліки й строки.</p>' : '');
+    };
+    document.getElementById('kit-ok')!.onclick = () => { saveJSON('ug-kit-checked', Date.now()); drawKit(); };
+    drawKit();
+
+    // Злитий пароль
+    document.getElementById('pw-f')!.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('pw-in') as HTMLInputElement, o = out('pwn');
+      if (!inp.value) return;
+      o.innerHTML = '<p class="muted">перевіряю…</p>';
+      try {
+        const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(inp.value));
+        inp.value = '';
+        const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+        const r = await fetch('https://api.pwnedpasswords.com/range/' + hex.slice(0, 5), { headers: { 'Add-Padding': 'true' }, referrerPolicy: 'no-referrer' });
+        if (!r.ok) throw new Error(String(r.status));
+        const line = (await r.text()).split('\n').find((l) => l.startsWith(hex.slice(5)));
+        const n = line ? parseInt(line.split(':')[1], 10) : 0;
+        o.innerHTML = n > 0 ? `<p class="warn"><b>Цей пароль є у злитих базах: ${n.toLocaleString('uk-UA')} разів.</b> Зміни його всюди, де він використовується, і ввімкни двофакторний вхід.</p>`
+          : '<p class="ok"><b>У відомих злитих базах цього пароля немає.</b> Це не гарантія, що він надійний: довгий і унікальний пароль для кожного сайту все одно найкращий захист.</p>';
+      } catch { o.innerHTML = '<p class="er">Сервіс перевірки зараз не відповідає. Спробуй трохи згодом.</p>'; inp.value = ''; }
+    });
+
+    // Метадані фото
+    const u16 = (v: DataView, o: number, le: boolean) => v.getUint16(o, le), u32 = (v: DataView, o: number, le: boolean) => v.getUint32(o, le);
+    // Читає з JPEG: чи є EXIF, GPS і орієнтацію
+    function scanJpeg(b: ArrayBuffer) {
+      const v = new DataView(b); let off = 2, exif = false, gps = false, orient = 1;
+      if (v.getUint16(0) !== 0xffd8) return { exif, gps, orient };
+      while (off + 4 < v.byteLength) {
+        const mk = v.getUint16(off), len = v.getUint16(off + 2);
+        if (mk === 0xffe1 && v.getUint32(off + 4) === 0x45786966) {
+          exif = true; const t = off + 10, le = v.getUint16(t) === 0x4949;
+          const ifd = t + u32(v, t + 4, le), n = u16(v, ifd, le);
+          for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12, tag = u16(v, e, le); if (tag === 0x8825) gps = true; if (tag === 0x0112) orient = u16(v, e + 8, le); }
+        }
+        if (mk === 0xffda) break; off += 2 + len;
+      }
+      return { exif, gps, orient };
+    }
+    // Без втрати якості: викидає блоки APP1 (EXIF, XMP) і APP13 (IPTC)
+    function stripJpeg(b: ArrayBuffer): Blob {
+      const v = new DataView(b), parts: BlobPart[] = [b.slice(0, 2)]; let off = 2;
+      while (off + 4 < v.byteLength) {
+        const mk = v.getUint16(off);
+        if (mk === 0xffda) { parts.push(b.slice(off)); break; }
+        const len = v.getUint16(off + 2);
+        if (mk !== 0xffe1 && mk !== 0xffed) parts.push(b.slice(off, off + 2 + len));
+        off += 2 + len;
+      }
+      return new Blob(parts, { type: 'image/jpeg' });
+    }
+    async function redraw(f: File): Promise<Blob> {
+      const bmp = await createImageBitmap(f);
+      const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d')!.drawImage(bmp, 0, 0);
+      return await new Promise<Blob>((res, rej) => c.toBlob((x) => x ? res(x) : rej(new Error('blob')), f.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.95));
+    }
+    document.getElementById('ex-in')!.addEventListener('change', async (e) => {
+      const files = [...((e.target as HTMLInputElement).files || [])].slice(0, 20), o = out('exif');
+      if (!files.length) return;
+      o.innerHTML = '<p class="muted">обробляю…</p>';
+      const res: string[] = [];
+      for (const f of files) {
+        try {
+          let blob: Blob, info = '';
+          if (f.type === 'image/jpeg') {
+            const b = await f.arrayBuffer(), s = scanJpeg(b);
+            info = s.gps ? 'була геолокація' : s.exif ? 'були дані камери' : 'метаданих не було';
+            blob = s.orient === 1 ? stripJpeg(b) : await redraw(f);
+          } else { blob = await redraw(f); info = 'перезбережено без метаданих'; }
+          const url = URL.createObjectURL(blob), name = f.name.replace(/\.[^.]+$/, '') + '-clean.' + (blob.type === 'image/png' ? 'png' : 'jpg');
+          res.push(`<div class="row"><span>${esc(f.name)} · ${esc(info)}</span><b><a class="svcb" href="${url}" download="${esc(name)}">⬇ ЗБЕРЕГТИ</a></b></div>`);
+        } catch { res.push(row(f.name, '<span class="er">не вдалося відкрити</span>')); }
+      }
+      o.innerHTML = res.join('') + '<p class="muted">Нові файли вже без координат, моделі телефона і дати зйомки.</p>';
+    });
+  </script>
+</SubPage>

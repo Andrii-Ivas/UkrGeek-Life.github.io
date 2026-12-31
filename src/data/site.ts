@@ -61,7 +61,7 @@ export const VID: Record<"popular" | "streams" | "shorts", Video[]> = {
 
 /* Окремі сторінки сайту (не розділи головної) */
 export const PAGES: Page[] = [
-  { href: '/services', n: '/SERVICES', d: 'Фото для OLX, погода, повітря, курс НБУ, світло і вода в Києві. Вантажиться тільки на запит.', icon: 'fa-toolbox' },
+  { href: '/services', n: '/SERVICES', d: 'Фото для OLX, енергія і світло по областях, гроші, безпека, погода й магнітні бурі. Вантажиться тільки на запит.', icon: 'fa-toolbox' },
   { href: '/blog', n: '/BLOG', d: 'Записи, зміни, думки. Без маркетингу.', icon: 'fa-pen-nib' },
   { href: '/cabinet', n: '/CABINET', d: 'Вхід через Google або пошту, профіль і налаштування.', icon: 'fa-user-astronaut' },
   { href: '/map', n: '/MAP', d: 'Уся карта сайту на одній сторінці.', icon: 'fa-sitemap' }

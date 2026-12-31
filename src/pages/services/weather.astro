@@ -1,0 +1,84 @@
+---
+import SubPage from '../../components/SubPage.astro';
+---
+<SubPage title="Погода і космос" path="/services/weather" section="/services" crumb="/services/weather" description="Безкоштовні сервіси UkrGeekLife: погода для будь-якого міста України з попередженнями і магнітні бурі за даними NOAA.">
+  <h1 class="t">/SERVICES/WEATHER</h1>
+  <p class="me">Погода для будь-якого міста України і магнітні бурі. Дані завантажуються тільки після натискання кнопки.</p>
+  <div class="svc">
+
+    <article class="svcc" id="wx">
+      <header><i class="fa-solid fa-cloud-sun-rain" aria-hidden="true"></i><h2>Погода у твоєму місті</h2><span class="st">ДАНІ</span></header>
+      <p>Зараз і на 3 дні, з попередженням про дощ, мороз, ожеледицю чи спеку.</p>
+      <div class="fx">
+        <label>Місто<input class="city-q" type="text" autocomplete="address-level2" placeholder="наприклад: Одеса"></label>
+        <button type="button" class="svcb city-go">ЗНАЙТИ МІСТО</button><div class="city-list"></div>
+      </div>
+      <button type="button" class="svcb" id="wx-go">▶ ПОГОДА</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="kp">
+      <header><i class="fa-solid fa-sun" aria-hidden="true"></i><h2>Магнітні бурі</h2><span class="st">ДАНІ</span></header>
+      <p>Індекс Kp за даними NOAA і прогноз на 3 дні. Буря починається від Kp 5.</p>
+      <button type="button" class="svcb" id="kp-go">▶ ЗАВАНТАЖИТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+  </div>
+  <a class="svc-back" href="/services">← усі сервіси</a>
+  <script>
+    import { cityPicker, getCity, row, esc, type City } from '../../scripts/svc';
+    const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
+    const WMO: Record<number, string> = { 0: 'ясно', 1: 'переважно ясно', 2: 'хмарно з проясненнями', 3: 'похмуро', 45: 'туман', 48: 'паморозь', 51: 'мряка', 53: 'мряка', 55: 'сильна мряка', 56: 'крижана мряка', 57: 'крижана мряка', 61: 'дощ', 63: 'дощ', 65: 'злива', 66: 'крижаний дощ', 67: 'крижаний дощ', 71: 'сніг', 73: 'сніг', 75: 'сильний сніг', 77: 'снігова крупа', 80: 'зливи', 81: 'зливи', 82: 'сильні зливи', 85: 'снігопад', 86: 'сильний снігопад', 95: 'гроза', 96: 'гроза з градом', 99: 'гроза з градом' };
+    const wx = document.getElementById('wx')!;
+    const runWx = async (c: City | null) => {
+      const o = out('wx');
+      if (!c) { o.innerHTML = '<p class="er">Спершу знайди й обери місто.</p>'; return; }
+      o.innerHTML = '<p class="muted">завантажую…</p>';
+      try {
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=Europe%2FKyiv&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&forecast_days=3`);
+        if (!r.ok) throw new Error(String(r.status));
+        const d = await r.json() as { current: { temperature_2m: number; apparent_temperature: number; wind_speed_10m: number; weather_code: number }; daily: { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: number[]; wind_speed_10m_max: number[] } };
+        const dd = d.daily, warn: string[] = [];
+        dd.time.forEach((t, i) => {
+          const day = i === 0 ? 'сьогодні' : i === 1 ? 'завтра' : 'післязавтра';
+          const code = dd.weather_code[i], mn = dd.temperature_2m_min[i], mx = dd.temperature_2m_max[i];
+          if ([56, 57, 66, 67].includes(code) || (mn <= 0 && mx >= -1 && dd.precipitation_probability_max[i] >= 50)) warn.push(`${day} можлива ожеледиця`);
+          if (mn <= -15) warn.push(`${day} сильний мороз до ${Math.round(mn)}°`);
+          if (mx >= 32) warn.push(`${day} спека до ${Math.round(mx)}°`);
+          if (dd.precipitation_probability_max[i] >= 70 && mx > 2) warn.push(`${day} дощ, ймовірність ${dd.precipitation_probability_max[i]}%`);
+          if (dd.wind_speed_10m_max[i] >= 54) warn.push(`${day} сильний вітер до ${Math.round(dd.wind_speed_10m_max[i])} км/год`);
+        });
+        const lbl = (t: string, i: number) => i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра' : new Date(t + 'T12:00').toLocaleDateString('uk-UA', { weekday: 'long' });
+        o.innerHTML = `<p><b>${esc(c.name)}</b> зараз: ${Math.round(d.current.temperature_2m)}°, відчувається як ${Math.round(d.current.apparent_temperature)}°, ${esc(WMO[d.current.weather_code] || '')}, вітер ${Math.round(d.current.wind_speed_10m)} км/год.</p>` +
+          (warn.length ? `<p class="warn">Увага: ${esc(warn.join('; '))}.</p>` : '') +
+          dd.time.map((t, i) => row(lbl(t, i), `${Math.round(dd.temperature_2m_min[i])}…${Math.round(dd.temperature_2m_max[i])}° · ${esc(WMO[dd.weather_code[i]] || '')} · опади ${dd.precipitation_probability_max[i]}%`)).join('') +
+          '<p class="muted">Попередження сайт рахує сам за прогнозом. Офіційні попередження дає Укргідрометцентр. Дані: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>';
+      } catch { o.innerHTML = '<p class="er">Open-Meteo зараз не відповідає. Спробуй за хвилину.</p>'; }
+    };
+    cityPicker(wx, (c) => runWx(c));
+    document.getElementById('wx-go')!.onclick = () => runWx(getCity());
+
+    // Магнітні бурі: NOAA SWPC, інтервали по 3 години в UTC
+    document.getElementById('kp-go')!.onclick = async () => {
+      const o = out('kp'); o.innerHTML = '<p class="muted">завантажую…</p>';
+      try {
+        const r = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json');
+        if (!r.ok) throw new Error(String(r.status));
+        const a = await r.json() as { time_tag: string; kp: number; observed: string; noaa_scale: string | null }[];
+        if (!Array.isArray(a) || !a.length || typeof a[0].kp !== 'number') throw new Error('fmt');
+        const pts = a.map((x) => ({ t: new Date(x.time_tag + 'Z'), kp: x.kp, f: x.observed }));
+        const now = Date.now(), cur = [...pts].reverse().find((x) => +x.t <= now && x.f !== 'predicted') || pts[0];
+        const day = (t: Date) => t.toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv', weekday: 'long', day: 'numeric', month: 'long' });
+        const byDay = new Map<string, typeof pts>();
+        pts.filter((x) => +x.t >= now - 3 * 3.6e6).forEach((x) => { const k = day(x.t); byDay.set(k, [...(byDay.get(k) || []), x]); });
+        const g = (kp: number) => kp >= 9 ? 'G5, екстремальна' : kp >= 8 ? 'G4, дуже сильна' : kp >= 7 ? 'G3, сильна' : kp >= 6 ? 'G2, помірна' : kp >= 5 ? 'G1, слабка' : 'бурі немає';
+        const days = [...byDay.entries()].slice(0, 4).map(([k, v]) => {
+          const mx = Math.max(...v.map((x) => x.kp));
+          return `<h3>${esc(k)}: максимум Kp ${mx.toFixed(1)}, ${g(mx)}</h3><div class="kpd" role="img" aria-label="Kp по 3 години: ${v.map((x) => x.kp.toFixed(1)).join(', ')}">${v.map((x) => `<i class="${x.kp >= 6 ? 's' : x.kp >= 5 ? 'g' : ''}" title="${esc(x.t.toLocaleTimeString('uk-UA', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit' }))} · Kp ${x.kp.toFixed(1)}"><b style="height:${Math.min(100, x.kp / 9 * 100)}%"></b></i>`).join('')}</div>`;
+        }).join('');
+        o.innerHTML = `<p class="big">Kp ${cur.kp.toFixed(1)}</p><p>Зараз: ${g(cur.kp)}.</p>` + days +
+          '<p class="muted">Kp від 0 до 9 показує, наскільки збурене магнітне поле Землі. Сильні бурі можуть заважати GPS, радіозвʼязку і супутникам. Надійних доказів, що бурі погіршують самопочуття, немає. Дані: <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA SWPC</a>.</p>';
+      } catch { o.innerHTML = '<p class="er">NOAA зараз не віддав дані. Спробуй трохи згодом.</p>'; }
+    };
+  </script>
+</SubPage>

@@ -730,3 +730,11 @@ header .hbtn.hico[aria-pressed=true]{background:var(--g);color:#000;border-color
 #eye.leila-core-wrap{width:min(72%,280px);aspect-ratio:1;cursor:pointer;border-radius:50%;display:block}
 #eye.leila-core-wrap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 22px rgba(255,43,28,.35))}
 .talk #eye.leila-core-wrap svg{filter:drop-shadow(0 0 34px rgba(255,43,28,.75))}
+/* Нові сервіси: форми й результати */
+.fx{display:grid;gap:8px;font-size:.84rem}.fx label{display:flex;flex-direction:column;gap:4px;color:#9fdcae}
+.fx input,.fx select{font:13px 'JetBrains Mono',monospace;background:#001a07;color:#00ff41;border:1px solid rgba(0,255,65,.4);padding:6px 8px;min-height:36px;width:100%;box-sizing:border-box}
+.fx input:focus,.fx select:focus{outline:2px solid #ffd500;outline-offset:1px}
+.fx .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fx .chk{flex-direction:row;align-items:center;gap:8px}.fx .chk input{width:auto;min-height:0}
+.svco .big{font:800 1.6rem 'JetBrains Mono',monospace;color:#d8ffe1}.svco .ok{color:#00ff41}.svco .warn{color:#ffb000}
+.kpd{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:6px}.kpd i{display:block;height:40px;background:rgba(0,255,65,.12);position:relative}.kpd i b{position:absolute;left:0;right:0;bottom:0;background:#00ff41}.kpd i.g b{background:#ffb000}.kpd i.s b{background:#ff5a5a}
+.svcc.wide{grid-column:1/-1}.svc-back{display:inline-block;margin-top:8px;font-size:.82rem}

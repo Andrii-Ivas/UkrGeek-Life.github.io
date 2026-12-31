@@ -1,0 +1,171 @@
+---
+import SubPage from '../../components/SubPage.astro';
+---
+<SubPage title="Енергія" path="/services/energy" section="/services" crumb="/services/energy" description="Безкоштовні сервіси UkrGeekLife про енергію: прогноз сонячної генерації, калькулятор автономності, вартість роботи приладу, графіки відключень світла по областях.">
+  <h1 class="t">/SERVICES/ENERGY</h1>
+  <p class="me">Світло, сонце і автономність для будь-якого міста України. Розрахунки робляться у твоєму браузері.</p>
+  <div class="svc">
+
+    <article class="svcc" id="solar">
+      <header><i class="fa-solid fa-solar-panel" aria-hidden="true"></i><h2>Прогноз сонячної генерації</h2><span class="st">ДАНІ</span></header>
+      <p>Скільки приблизно дадуть твої панелі сьогодні й наступні дні, за сонячною радіацією з Open-Meteo.</p>
+      <div class="fx">
+        <label>Місто<input class="city-q" type="text" autocomplete="address-level2" placeholder="наприклад: Львів"></label>
+        <button type="button" class="svcb city-go">ЗНАЙТИ МІСТО</button><div class="city-list"></div>
+        <label>Потужність панелей, кВт<input id="sol-kw" type="number" min="0.1" max="100" step="0.1" value="3" inputmode="decimal"></label>
+      </div>
+      <button type="button" class="svcb" id="sol-go">▶ ПОРАХУВАТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="auto">
+      <header><i class="fa-solid fa-car-battery" aria-hidden="true"></i><h2>Калькулятор автономності</h2><span class="st">РОЗРАХУНОК</span></header>
+      <p>Скільки годин протягне павербанк, зарядна станція чи інвертор з акумулятором на твоїх приладах.</p>
+      <div class="fx">
+        <label>Що маєш<select id="au-type">
+          <option value="pb">павербанк (мА·год)</option>
+          <option value="st">зарядна станція (Вт·год)</option>
+          <option value="ak">інвертор з акумулятором (А·год і вольти)</option>
+        </select></label>
+        <div class="two"><label>Ємність<input id="au-cap" type="number" min="1" step="1" value="20000" inputmode="numeric"></label><label>Напруга, В<input id="au-v" type="number" min="1" step="0.1" value="3.7" inputmode="decimal"></label></div>
+        <fieldset class="fx" style="border:1px dashed rgba(0,255,65,.25);padding:8px"><legend>Прилади</legend>
+          <label class="chk"><input type="checkbox" data-w="10" checked> Роутер · 10 Вт</label>
+          <label class="chk"><input type="checkbox" data-w="5"> Термінал оптики (ONT) · 5 Вт</label>
+          <label class="chk"><input type="checkbox" data-w="10"> Зарядка телефона · 10 Вт</label>
+          <label class="chk"><input type="checkbox" data-w="60"> Ноутбук · 60 Вт</label>
+          <label class="chk"><input type="checkbox" data-w="8"> LED-лампа · 8 Вт</label>
+          <label class="chk"><input type="checkbox" data-w="80"> Телевізор · 80 Вт</label>
+          <label class="chk"><input type="checkbox" data-w="60"> Холодильник · близько 60 Вт у середньому</label>
+          <label>Ще прилад, Вт<input id="au-extra" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+        </fieldset>
+      </div>
+      <button type="button" class="svcb" id="au-go">▶ ПОРАХУВАТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="cost">
+      <header><i class="fa-solid fa-plug-circle-bolt" aria-hidden="true"></i><h2>Скільки коштує робота приладу</h2><span class="st">РОЗРАХУНОК</span></header>
+      <p>Тариф для населення 4,32 грн за кВт·год, вночі за двозонним лічильником 2,16 грн. Діє з постанови Кабміну № 1245 від 7 жовтня 2026 до 30 квітня 2027.</p>
+      <div class="fx">
+        <div class="two"><label>Потужність, Вт<input id="co-w" type="number" min="1" step="1" value="2000" inputmode="numeric"></label><label>Годин на день<input id="co-h" type="number" min="0" max="24" step="0.25" value="1" inputmode="decimal"></label></div>
+        <label class="chk"><input id="co-night" type="checkbox"> Працює вночі, з 23:00 до 7:00, і є двозонний лічильник</label>
+      </div>
+      <button type="button" class="svcb" id="co-go">▶ ПОРАХУВАТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="grid">
+      <header><i class="fa-solid fa-bolt" aria-hidden="true"></i><h2>Відключення світла по областях</h2><span class="st">ДАНІ</span></header>
+      <p>Графік за твоєю областю і чергою на сьогодні й завтра. Дані Світлобота, 18 областей.</p>
+      <div class="fx">
+        <label>Область<select id="gr-reg"><option value="">натисни «Завантажити»</option></select></label>
+        <label>Черга<select id="gr-grp"></select></label>
+      </div>
+      <button type="button" class="svcb" id="gr-go">▶ ЗАВАНТАЖИТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+  </div>
+  <a class="svc-back" href="/services">← усі сервіси</a>
+  <script>
+    import { cityPicker, getCity, row, esc, loadJSON, saveJSON, kyivNow, ymd, type City } from '../../scripts/svc';
+    const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
+    const num = (id: string) => Math.max(0, Number((document.getElementById(id) as HTMLInputElement).value.replace(',', '.')) || 0);
+    const fmt = (n: number, d = 1) => n.toLocaleString('uk-UA', { maximumFractionDigits: d });
+
+    // Сонце
+    const solar = document.getElementById('solar')!;
+    const runSolar = async (c: City | null) => {
+      const o = out('solar');
+      if (!c) { o.innerHTML = '<p class="er">Спершу знайди й обери місто.</p>'; return; }
+      const kw = num('sol-kw'); saveJSON('ug-sol-kw', kw);
+      o.innerHTML = '<p class="muted">рахую…</p>';
+      try {
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=Europe%2FKyiv&daily=shortwave_radiation_sum,cloud_cover_mean&forecast_days=4`);
+        if (!r.ok) throw new Error(String(r.status));
+        const d = await r.json() as { daily: { time: string[]; shortwave_radiation_sum: number[]; cloud_cover_mean?: number[] } };
+        // МДж/м² → кВт·год/м²; панель видає приблизно кВт × кВт·год/м² × 0,8 (втрати, нахил, температура)
+        const days = d.daily.time.map((t, i) => ({ t, kwh: kw * (d.daily.shortwave_radiation_sum[i] / 3.6) * 0.8, cl: d.daily.cloud_cover_mean?.[i] }));
+        const lbl = (t: string, i: number) => i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра' : new Date(t + 'T12:00').toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+        const tom = days[1];
+        const tip = tom && days[0] && tom.kwh < days[0].kwh * 0.5 ? '<p class="warn">Завтра сонця вдвічі менше, ніж сьогодні. Варто дозарядити акумулятори від мережі.</p>' : '';
+        o.innerHTML = `<p><b>${esc(c.name)}</b>, ${fmt(kw)} кВт панелей:</p>` + days.map((x, i) => row(lbl(x.t, i), `≈ ${fmt(x.kwh)} кВт·год${x.cl != null ? ` · хмарність ${Math.round(x.cl)}%` : ''}`)).join('') + tip +
+          '<p class="muted">Це оцінка за радіацією на горизонтальну поверхню з поправкою 0,8. Справжня генерація залежить від нахилу, тіні й інвертора. Дані: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>';
+      } catch { o.innerHTML = '<p class="er">Open-Meteo зараз не відповідає. Спробуй за хвилину.</p>'; }
+    };
+    (document.getElementById('sol-kw') as HTMLInputElement).value = String(loadJSON('ug-sol-kw', 3));
+    cityPicker(solar, (c) => runSolar(c));
+    document.getElementById('sol-go')!.onclick = () => runSolar(getCity());
+
+    // Автономність
+    const auType = document.getElementById('au-type') as HTMLSelectElement, auCap = document.getElementById('au-cap') as HTMLInputElement, auV = document.getElementById('au-v') as HTMLInputElement;
+    auType.onchange = () => {
+      const t = auType.value;
+      auCap.previousSibling!.textContent = t === 'pb' ? 'Ємність, мА·год' : t === 'st' ? 'Ємність, Вт·год' : 'Ємність, А·год';
+      auCap.value = t === 'pb' ? '20000' : t === 'st' ? '1000' : '100'; auV.value = t === 'pb' ? '3.7' : t === 'st' ? '' : '12';
+      auV.disabled = t === 'st';
+    };
+    auType.onchange(new Event('change'));
+    document.getElementById('au-go')!.onclick = () => {
+      const t = auType.value, cap = num('au-cap'), v = num('au-v');
+      // Скільки енергії реально дістанеш: павербанк ~85% (перетворення 3,7 → 5 В), станція ~85%, свинцевий АКБ з інвертором: 50% розряду і ~85% ККД
+      const wh = t === 'pb' ? cap / 1000 * v * 0.85 : t === 'st' ? cap * 0.85 : cap * v * 0.5 * 0.85;
+      const load = [...document.querySelectorAll<HTMLInputElement>('#auto [data-w]')].filter((x) => x.checked).reduce((a, x) => a + Number(x.dataset.w), 0) + num('au-extra');
+      const o = out('auto');
+      if (!wh || !load) { o.innerHTML = '<p class="er">Вкажи ємність і обери хоча б один прилад.</p>'; return; }
+      const h = wh / load;
+      o.innerHTML = `<p class="big">≈ ${h >= 1 ? fmt(h) + ' год' : Math.round(h * 60) + ' хв'}</p>` + row('Корисна енергія', `≈ ${fmt(wh, 0)} Вт·год`) + row('Навантаження', `${fmt(load, 0)} Вт`) +
+        `<p class="muted">${t === 'ak' ? 'Для свинцевого чи AGM-акумулятора рахую 50% розряду, щоб його не вбити. Для LiFePO4 можна брати близько 90%, тоді часу буде майже вдвічі більше.' : 'Частина енергії губиться на перетворенні напруги, тому беру близько 85% від ємності.'}</p>`;
+    };
+
+    // Вартість роботи приладу
+    document.getElementById('co-go')!.onclick = () => {
+      const w = num('co-w'), h = num('co-h'), night = (document.getElementById('co-night') as HTMLInputElement).checked;
+      const kwhDay = w * h / 1000, tariff = night ? 2.16 : 4.32;
+      out('cost').innerHTML = row('За день', `${fmt(kwhDay, 2)} кВт·год · ${fmt(kwhDay * tariff, 2)} грн`) + row('За місяць (30 днів)', `${fmt(kwhDay * 30, 1)} кВт·год · <b>${fmt(kwhDay * 30 * tariff, 0)} грн</b>`) + row('Тариф', `${fmt(tariff, 2)} грн за кВт·год`);
+    };
+
+    // Світло по областях
+    const BASE = 'https://raw.githubusercontent.com/Svitlobot-official/timetables/main/';
+    const reg = document.getElementById('gr-reg') as HTMLSelectElement, grp = document.getElementById('gr-grp') as HTMLSelectElement;
+    type G = { region: string; region_name: string; group: string; file: string };
+    let groups: G[] = [];
+    const fillGroups = () => {
+      const gs = groups.filter((g) => g.region === reg.value).sort((a, b) => a.group.localeCompare(b.group, 'uk', { numeric: true }));
+      grp.innerHTML = gs.map((g) => `<option value="${esc(g.file)}">${esc(g.group)}</option>`).join('');
+      const saved = localStorage.getItem('ug-grid-group'); if (saved && gs.some((g) => g.file === saved)) grp.value = saved;
+    };
+    const off = (slot: number, half: 0 | 1) => slot === 1 || (slot === 2 && half === 0) || (slot === 3 && half === 1);
+    type Day = { date: string; weekday: string; slots: number[] | null; outages: [string, string][] | null };
+    const bar = (day?: Day) => !day || !day.slots ? '<p class="muted">графік ще не опубліковано</p>' :
+      `<div class="pwbar" role="img" aria-label="Графік на ${esc(day.weekday)}">${day.slots.map((s, h) => `<i class="${off(s, 0) ? 'off' : ''}" title="${h}:00"></i><i class="${off(s, 1) ? 'off' : ''}" title="${h}:30"></i>`).join('')}</div><div class="pwax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>` +
+      `<p>${day.outages && day.outages.length ? 'Без світла: ' + day.outages.map(([a, b]) => `${esc(a)}–${esc(b)}`).join(', ') : 'Відключень не заплановано'}</p>`;
+    const showGrid = async () => {
+      const o = out('grid');
+      if (!/^[a-z_]+\/[\d.]+\.json$/.test(grp.value)) { o.innerHTML = '<p class="er">Обери область і чергу.</p>'; return; }
+      localStorage.setItem('ug-grid-group', grp.value); localStorage.setItem('ug-grid-region', reg.value);
+      o.innerHTML = '<p class="muted">завантажую…</p>';
+      try {
+        const r = await fetch(BASE + grp.value); if (!r.ok) throw new Error(String(r.status));
+        const d = await r.json() as { group: string; updated_at: string; days: Day[] };
+        const now = kyivNow(), tom = new Date(now); tom.setDate(now.getDate() + 1);
+        const today = d.days.find((x) => x.date === ymd(now)), next = d.days.find((x) => x.date === ymd(tom));
+        const rn = groups.find((g) => g.file === grp.value)?.region_name || '';
+        o.innerHTML = `<p><b>${esc(rn)}, черга ${esc(d.group)}</b></p><h3>Сьогодні</h3>${bar(today)}<h3>Завтра</h3>${bar(next)}<p class="muted">Оновлено ${esc(new Date(d.updated_at).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }))}. Дані: <a href="https://svitlobot.in.ua" target="_blank" rel="noopener">Світлобот</a>, CC BY 4.0. Графік може змінитися, перевіряй в обленерго.</p>`;
+      } catch { o.innerHTML = '<p class="er">Не вдалося завантажити графік. Спробуй ще раз.</p>'; }
+    };
+    document.getElementById('gr-go')!.onclick = async () => {
+      if (!groups.length) {
+        const o = out('grid'); o.innerHTML = '<p class="muted">завантажую області…</p>';
+        try {
+          const idx = await (await fetch(BASE + 'index.json')).json() as { groups: G[] };
+          groups = idx.groups.filter((g) => /^[a-z_]+$/.test(g.region));
+          const regs = [...new Map(groups.map((g) => [g.region, g.region_name])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'uk'));
+          reg.innerHTML = regs.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
+          const sr = localStorage.getItem('ug-grid-region'); if (sr && regs.some(([k]) => k === sr)) reg.value = sr;
+          fillGroups(); reg.onchange = () => { fillGroups(); showGrid(); }; grp.onchange = showGrid;
+        } catch { o.innerHTML = '<p class="er">Світлобот зараз не відповідає. Спробуй ще раз.</p>'; return; }
+      }
+      showGrid();
+    };
+  </script>
+</SubPage>
