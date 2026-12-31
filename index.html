@@ -439,6 +439,21 @@ footer .sys{color:#8fbf9a}
 .smap a{display:block;color:#7a9a82;text-decoration:none;font-size:12px;padding:3px 0}
 .smap a:hover{color:var(--g)}
 
+.dos{border:1px solid rgba(0,255,65,.35);background:rgba(0,20,6,.55);margin:14px 0}
+.dosh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid rgba(0,255,65,.25);font-size:.72rem;letter-spacing:.12em;color:#7dffa0}
+#dosk .row{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:7px 12px;border-bottom:1px dashed rgba(0,255,65,.12);font-size:.9rem}
+#dosk .row span{color:#5f9c6e;font-size:.75rem;letter-spacing:.1em}
+.dexp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:14px 0}
+.dexp article{border-left:2px solid #00ff41;padding:6px 12px;background:rgba(0,255,65,.03)}
+.dexp h3{margin:0 0 6px;font-size:.95rem;color:#d8ffe1}.dexp ul{margin:0;padding-left:18px;font-size:.88rem;line-height:1.55}
+.tl{list-style:none;margin:10px 0;padding:0;border-left:1px solid rgba(0,255,65,.4)}
+.tl li{position:relative;padding:0 0 16px 20px}.tl li::before{content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;background:#00ff41;box-shadow:0 0 8px #00ff41}
+.tl .d{font-size:.75rem;color:#7dffa0;letter-spacing:.1em}.tl b{color:#d8ffe1}.tl p{margin:3px 0 0;font-size:.88rem}
+.cult{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:14px}
+.cult div{border:1px solid rgba(0,255,65,.25);padding:10px 12px;font-size:.86rem}.cult b{display:block;color:#d8ffe1;margin-bottom:4px;letter-spacing:.08em}.cult small{display:block;color:#5f9c6e;margin-top:6px}
+.muted{color:#5f9c6e;font-size:.85rem}
+.egg{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;background:#000;border:1px solid #00ff41;color:#00ff41;padding:10px 16px;font:600 .85rem "JetBrains Mono",monospace;box-shadow:0 0 24px rgba(0,255,65,.35);max-width:90vw}
+body.ua #rain{filter:hue-rotate(95deg) saturate(1.6)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.glitch::before,.glitch::after,.roll{display:none}}
 </style>
 </head>
@@ -620,10 +635,17 @@ footer .sys{color:#8fbf9a}
     <p>Я люблю старі камери, люблю вело, люблю збирати старий софт. Я ціную історію, бо це факти.<br>Але я не живу вчорашнім днем. Важливий кожен байт інформації сьогодні, щоб не проїбати завтра.</p>
     <p class="final">Бережіть свої кордони. Бо мої — заміновані.</p>
 
-<h2 id="s-identity-stack">Стек</h2>
+<h2 id="s-identity-dossier">Досьє</h2>
+    <div class="dos"><div class="dosh"><span>FILE://ANDRII_IVAS.dat</span><span>CLEARANCE: PUBLIC</span></div><div id="dosk"></div></div>
+    <div class="dexp" id="dexp"></div>
+    <h2 id="s-identity-timeline">Хронологія</h2>
+    <p class="muted">Тільки те, що лишило слід: коміти, файли, відео. Решта — шум.</p>
+    <ol class="tl" id="tl"></ol>
+    <h2 id="s-identity-stack">Стек</h2>
     <div class="stackg" id="stackg"></div>
-    <h2 id="s-identity-interests">Інтереси</h2>
+    <h2 id="s-identity-interests">Інтереси й культура</h2>
     <div class="ints" id="ints"></div>
+    <div class="cult" id="cult"></div>
     <h2 id="s-identity-uplink">Uplink</h2>
 <pre class="code"><span class="c">// SOCIAL_NETWORKS_ARRAY</span>
 <span class="k">const</span> uplink = {
@@ -768,7 +790,7 @@ const INTRO='SsS562lhEvE';
 const t0=Date.now();
 const MENU=[
  {id:'home',n:'/HOME',d:'Рубка, системний індекс, керування',subs:[['room','Рубка'],['index','System index'],['guide','Керування']]},
- {id:'identity',n:'/IDENTITY',d:'Хто такий Андрій: протокол, стек, інтереси',subs:[['protocol','Протокол'],['stack','Стек'],['interests','Інтереси'],['uplink','Uplink']]},
+ {id:'identity',n:'/IDENTITY',d:'Хто такий Андрій: протокол, досьє, хронологія, стек',subs:[['protocol','Протокол'],['dossier','Досьє'],['timeline','Хронологія'],['stack','Стек'],['interests','Інтереси й культура'],['uplink','Uplink']]},
  {id:'arsenal',n:'/ARSENAL',d:'Усі проєкти за категоріями',subs:[['all','Усі проєкти'],['hw','Hardware'],['pw','Power'],['code','Code'],['media','Media & AI'],['social','Social']]},
  {id:'media',n:'/MEDIA',d:'Канал, відео, фото, музика',subs:[['intro','Інтро каналу'],['popular','Популярні відео'],['streams','Стріми'],['shorts','Shorts'],['photo','Фото'],['music','Музика']]},
  {id:'log',n:'/LOG',d:'Записи, зміни сайту, плани',subs:[['blog','Блог'],['changelog','Changelog'],['roadmap','Roadmap']]},
@@ -776,9 +798,22 @@ const MENU=[
  {id:'contact',n:'/CONTACT',d:'Звʼязок, співпраця, підтримка',subs:[['channels','Канали звʼязку'],['collab','Співпраця'],['donate','Донат']]}
 ];
 const LEGACY={photo:'media-photo',video:'media',blog:'log',cmd:'system-terminal',projects:'arsenal'};
-const STACK=[['CODE',['Python','OpenCV','Machine Learning','Bash','Zsh']],['SYSTEMS',['Ubuntu','Samba','ADB','Scrcpy','Meson / Ninja']],['HARDWARE',['ESP32-S3','Arduino','WS2812B','Figma']],['POWER',['MUST PV18','Monbat AGM 24V','параметри заряду','діагностика']],['MEDIA',['YouTube','стріми','генеративне відео','промпти']]];
+const DOSK=[['ПОЗИВНИЙ','UkrGeekLife'],['РОЛЬ','Junior IT Support · технічна підтримка й інфраструктура'],['БАЗА','Київ, Україна'],['МОВИ','українська — рідна · англійська — технічна, документація й CLI'],['СИГНАЛ','YouTube @UkrGeekLife · фото'],['РЕЖИМ','автоматизувати все, що повторюється двічі']];
+const DEXP=[['Робочі місця · підтримка',['Розгортав ОС зі стандартних образів і готував компʼютери для співробітників','Підключав станції до домену Windows, вів облікові записи в Active Directory','Діагностував програмні й апаратні збої, підключав периферію, допомагав людям']],
+ ['Ремонт · приватна практика',['Діагностика й ремонт ПК, ноутбуків і побутової електроніки','Модульний і компонентний ремонт, паяння, мультиметр, лабораторний БЖ','Тестування Li-Ion 18650']],
+ ['Мережі · слабкі струми',['Вита пара, обтиск RJ45, підключення до локальної мережі','Камери, відеореєстратори, перевірка ліній звʼязку й живлення','Обслуговування домофонів']]];
+const TL=[['12.09.2017','Перший коміт','У репозиторії сайту з’являються перші файли й favicon. Далі тиша на вісім років.'],
+ ['23.12.2025','Перезбірка','Bootstrap-скелет, Python-скрипт security scan перед кожним деплоєм, термінальна сторінка контактів з пасхалками.'],
+ ['24.12.2025','51 коміт за добу','Matrix-дощ, Alien-лоадер, радар у шапці, меню в стилі Космічної Одіссеї. Найбільше комітів припало на першу ночі.'],
+ ['23.11.2026','Station OS alpha','Ізольована Station OS, 2.5D-кімната з паралаксом, ядро LEILA-9000 і відкат на стабільну alpha 0.2.'],
+ ['12.2026','Резюме','Junior IT Support: Active Directory, Linux, ZFS, мережі, відеоспостереження, ремонт.'],
+ ['31.12.2026','v3 · цей сайт','Трекер руху, ядро ВАРТА-27, CRT-тизер, ієрархічне меню, досьє й пасхалки. Стару версію збережено в окремій гілці.']];
+const CULT=[['GOG · КОЛЕКЦІЯ','77 позицій. Серед них Cyberpunk 2077, SOMA, BioShock, Deus Ex, The Talos Principle, Master of Orion, The Witcher.','зріз 25.06.2025'],
+ ['ПЛЕЙЛИСТ','Massive Attack, Tricky, IAMX, Boy Harsher, Phantogram, Korn, System of a Down, Moloko, M.I.A., Jamala, DakhaBrakha, LATEXFAUNA, Жадан і Собаки.','вибірка зі Spotify'],
+ ['КІНО','453 оцінки, середня 7,46 з 10. Десятки: «Машиніст», «Пан Ніхто», «Краса по-американськи». «Інтерстеллар» — 5.','особиста таблиця оцінок']];
+const STACK=[['CODE',['Python','OpenCV','Machine Learning','Bash','Zsh']],['SYSTEMS',['Ubuntu','ZFS','Samba','Windows','VirtualBox','ADB','Scrcpy']],['NETWORK',['Active Directory','домен Windows','вита пара · RJ45','DVR / CCTV','домофони']],['HARDWARE',['ESP32-S3','Arduino','WS2812B','паяння','мультиметр','Li-Ion 18650']],['POWER',['MUST PV18','Monbat AGM 24V','параметри заряду','діагностика']],['MEDIA',['YouTube','стріми','генеративне відео','Google Ads','Facebook Ads']]];
 const INTS=[['fa-camera-retro','Старі камери','Фотографія: Instagram andrii_photographer.'],['fa-bicycle','Вело','У протоколі серед речей, які він любить.'],['fa-floppy-disk','Старий софт','Збирає старі програми. Історія це факти.'],['fa-gamepad','Ігри','Dead Space, Bioshock, PUBG, Far Cry 5, Ghost Recon: стріми і шортси на каналі.'],['fa-microchip','Machine Learning','Не «штучний інтелект», а статистика і математика, яка працює.'],['fa-music','Музика','Плейлист у Spotify, розділ /MEDIA → Музика.']];
-const CHLOG=[['31.12.2026','v3.1','Ієрархічне меню: 7 розділів, 30 підрозділів, підменю в кожному розділі, карта сайту у футері, налаштування.'],['31.12.2026','v3.0','Трекер руху і ядро ВАРТА-27 у шапці, CRT-тизер з інтро каналу, 13 проєктів з фільтром, реальні відео каналу.'],['31.12.2026','v2.2','2.5D-рубка з паралаксом, світлом і клікабельними моніторами.'],['31.12.2026','v2.1','CRT-шум після прелоадера, радар, скан відвідувача, перше ядро.'],['31.12.2026','v2.0','Термінальна естетика старого сайту, усі сім сторінок в одній.'],['2025','v1.0','REBOOT. Перша версія ukrgeek-life.pp.ua.']];
+const CHLOG=[['31.12.2026','v3.2','Досьє, хронологія з історії репозиторію, культура, два нові проєкти (CCTV Grid, Repair Bench), пасхалки в терміналі й на сторінці.'],['31.12.2026','v3.1','Ієрархічне меню: 7 розділів, 30 підрозділів, підменю в кожному розділі, карта сайту у футері, налаштування.'],['31.12.2026','v3.0','Трекер руху і ядро ВАРТА-27 у шапці, CRT-тизер з інтро каналу, 13 проєктів з фільтром, реальні відео каналу.'],['31.12.2026','v2.2','2.5D-рубка з паралаксом, світлом і клікабельними моніторами.'],['31.12.2026','v2.1','CRT-шум після прелоадера, радар, скан відвідувача, перше ядро.'],['31.12.2026','v2.0','Термінальна естетика старого сайту, усі сім сторінок в одній.'],['2025','v1.0','REBOOT. Перша версія ukrgeek-life.pp.ua.']];
 const ROAD=['Дописати описи Growing Box, Lighting і Global Box','Параметри Off-Grid Node: потужність, ємність, автономність','Фото збірок ESP32 / LED і прошивки','Викласти сайт на домен: вбудоване інтро, обкладинки відео, IP-скан','Справжня мовна модель для ВАРТА-27 на хостингу','Робочий профіль GitHub замість посилання з 404','Перший запис відеощоденника The Ugly Ukrainian Life'];
 const COLLAB=['Python-автоматизація для медіа: кадри, метадані, дублікати','Linux, Samba і домашні сервери','Саморобна електроніка на ESP32 і адресних LED','Автономне живлення: інвертори і AGM-банки','Відео і генеративні медіа'];
 const CHANS=[['fa-brands fa-youtube','YouTube','@UkrGeekLife','https://www.youtube.com/@UkrGeekLife'],['fa-brands fa-instagram','Instagram','ivas_andrii','https://www.instagram.com/ivas_andrii/'],['fa-solid fa-camera','Instagram · фото','andrii_photographer','https://www.instagram.com/andrii_photographer/'],['fa-brands fa-linkedin','LinkedIn','ivas-andre','https://www.linkedin.com/in/ivas-andre/'],['fa-brands fa-x-twitter','X','Andrii_Ivas','https://x.com/Andrii_Ivas'],['fa-brands fa-facebook','Facebook','Andrii.Ivas','https://www.facebook.com/Andrii.Ivas/'],['fa-brands fa-twitch','Twitch','ivas_andre','https://www.twitch.tv/ivas_andre'],['fa-brands fa-tumblr','Tumblr','andre-ivas','https://www.tumblr.com/andre-ivas'],['fa-brands fa-spotify','Spotify','My Playlist','https://open.spotify.com/playlist/1BG0k1dDJN14PczoyvSD6T']];
@@ -795,8 +830,10 @@ const PJ=[
  {c:'hw',k:'box',n:'Growing Box',s:'ARSENAL',st:'o',d:'Гідропонна шафа для вирощування рослин.',t:['hydroponics'],todo:'датчики, керування, фото'},
  {c:'hw',k:'light',n:'Lighting',s:'ARSENAL',st:'o',d:'Освітлення з підібраним спектром.',t:['spectrum'],todo:'для чого і на чому зібрано'},
  {c:'hw',k:'arch',n:'Global Box',s:'ARSENAL',st:'o',d:'Архітектура системи, що обʼєднує модулі в одне ціле.',t:['architecture'],todo:'які модулі і як повʼязані'},
- {c:'code',k:'py',n:'Python Media Tools',s:'ACTIVE',st:'',d:'Автоматизація для медіа: обробка кадрів, OpenCV, аналіз метаданих, аудит файлів і пошук дублікатів. ML для повної автоматизації.',t:['Python','OpenCV','ML']},
- {c:'code',k:'lab',n:'Home Lab',s:'ONLINE',st:'',d:'Сервер на Ubuntu, мережеве сховище Samba і розумний дім. Zsh, Bash, збірка софту через Meson і Ninja.',t:['Ubuntu','Samba','Smart Home']},
+ {c:'code',k:'py',n:'Python Media Tools',s:'ACTIVE',st:'',d:'Автоматизація для медіа: OpenCV, метадані, аудит і дедуплікація. Сортувальник пройшов понад 38 000 файлів і розвів RAW та JPEG за метаданими.',t:['Python','OpenCV','ML']},
+ {c:'code',k:'lab',n:'Home Lab',s:'ONLINE',st:'',d:'Файловий сервер удома: Samba на Linux, дисковий масив, ZFS. Ubuntu-станція, Bash, збірка софту через Meson і Ninja.',t:['Ubuntu','Samba','ZFS']},
+ {c:'hw',k:'cam',n:'CCTV Grid',s:'DEPLOYED',st:'',d:'Відеоспостереження в багатоквартирному будинку: спланував і проклав кабельні траси, встановив камери, налаштував відеореєстратор.',t:['DVR','CCTV','кабельні траси']},
+ {c:'hw',k:'fix',n:'Repair Bench',s:'PRACTICE',st:'',d:'Ремонт ПК, ноутбуків і побутової електроніки: компонентний ремонт, паяння, мультиметр, лабораторний блок живлення, тест 18650.',t:['паяння','мультиметр','18650']},
  {c:'code',k:'adb',n:'Android Control',s:'TOOL',st:'o',d:'Керування Android-пристроями з Linux через ADB і Scrcpy.',t:['ADB','Scrcpy','Linux']},
  {c:'media',k:'yt',n:'Ukrainian GeekLife',s:'36 VIDEOS',st:'',d:'YouTube-канал: ігрові стріми, шортси, баги в іграх. Новий формат: відеощоденник The Ugly Ukrainian Life.',t:['YouTube','Twitch','Shorts'],go:'video'},
  {c:'media',k:'vid',n:'EAT ME AT × UkrGeekLife',s:'IN PRODUCTION',st:'a',d:'Вертикальне відео-колаборація, зібране з готових фото й відео, без окремих зйомок.',t:['9:16','AI video']},
@@ -891,6 +928,8 @@ const S={
  arch:`<g ${G}><rect x="30" y="24" width="80" height="34"/><rect x="210" y="24" width="80" height="34"/><rect x="120" y="112" width="80" height="34"/></g><path d="M110 41h100M70 58l70 54M250 58l-70 54" stroke="#00ff41" stroke-dasharray="5 4"/><text x="44" y="46">NODE_A</text><text x="224" y="46">NODE_B</text><text x="142" y="134">CORE</text>`,
  pwr:`<g transform="translate(24 24) skewX(-10)"><rect width="96" height="50" ${G}/><path d="M32 0v50M64 0v50M0 25h96" stroke="#00ff41" opacity=".5"/></g><rect x="160" y="20" width="62" height="74" ${G}/><rect x="170" y="30" width="42" height="16" fill="#00ff41" opacity=".25"/><text x="174" y="86">PV18</text><rect x="150" y="116" width="40" height="34" ${G}/><rect x="200" y="116" width="40" height="34" ${G}/><text x="159" y="138">AGM</text><text x="209" y="138">AGM</text><path d="M112 60c24 0 30-10 48-10M191 94v22" ${G}/><text x="252" y="138">24V</text>`,
  esp:`<rect x="100" y="40" width="120" height="70" rx="4" ${G}/><rect x="140" y="58" width="40" height="34" fill="#00ff41" opacity=".2"/><text x="139" y="80">S3</text>${[...Array(9)].map((_,i)=>`<path d="M${108+i*13} 40v-10M${108+i*13} 110v10" stroke="#00ff41"/>`).join('')}${[...Array(10)].map((_,i)=>`<circle cx="${40+i*27}" cy="150" r="6" fill="#00ff41" opacity="${(.25+i*.075).toFixed(2)}"/>`).join('')}<text x="236" y="80">WS2812B</text>`,
+ cam:`<rect x="70" y="50" width="120" height="50" rx="6" ${G}/><circle cx="200" cy="75" r="18" ${G}/><circle cx="200" cy="75" r="6" fill="#ff2a2a"/><path d="M130 100v40M100 140h60" stroke="#00ff41"/><text x="74" y="40">REC ● CAM_01</text>`,
+ fix:`<path d="M60 120h200" stroke="#00ff41"/><rect x="90" y="60" width="90" height="50" ${G}/><path d="M200 40l40 60" stroke="#00ff41" stroke-width="3"/><circle cx="242" cy="104" r="4" fill="#ff8800"/><text x="96" y="90">12.6V OK</text><text x="60" y="145">SOLDER @ 350°C</text>`,
  py:`<text x="40" y="48" font-size="13">&gt;&gt;&gt; import cv2</text><text x="40" y="70" font-size="13">&gt;&gt;&gt; frames = scan(dir)</text><text x="40" y="92" font-size="13">&gt;&gt;&gt; dedup(frames)</text><text x="40" y="114" font-size="13">[OK] 0 duplicates</text><rect x="30" y="24" width="260" height="110" ${G}/><rect x="40" y="122" width="10" height="14" fill="#00ff41"/>`,
  lab:`${[0,1,2,3].map(i=>`<rect x="110" y="${22+i*32}" width="100" height="26" ${G}/><circle cx="196" cy="${35+i*32}" r="3" fill="#00ff41"/><path d="M120 ${35+i*32}h40" stroke="#00ff41" opacity=".5"/>`).join('')}<text x="222" y="40">UBUNTU</text><text x="222" y="104">SAMBA</text><path d="M60 80h50M210 80h50" stroke="#00ff41" stroke-dasharray="4 4"/>`,
  adb:`<rect x="60" y="30" width="110" height="80" ${G}/><rect x="200" y="20" width="56" height="110" rx="10" ${G}/><path d="M170 70h30" stroke="#00ff41" stroke-dasharray="4 3"/><text x="74" y="70">$ adb</text><text x="74" y="90">scrcpy</text><circle cx="228" cy="120" r="3" fill="#00ff41"/>`,
@@ -927,13 +966,17 @@ const mountVideo=()=>{if(vMounted||SANDBOX)return;vMounted=true;embed($('vvid'),
 
 /* identity, home, log, contact, system content */
 $('stackg').innerHTML=STACK.map(([h,a])=>`<div><b>${h}</b>${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`).join('');
+$('dosk').innerHTML=DOSK.map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+$('dexp').innerHTML=DEXP.map(([h,a])=>`<article><h3>${h}</h3><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></article>`).join('');
+$('tl').innerHTML=TL.map(([d,h,p])=>`<li><div class="d">[${d}]</div><b>${h}</b><p>${esc(p)}</p></li>`).join('');
+$('cult').innerHTML=CULT.map(([h,p,n])=>`<div><b>${h}</b>${esc(p)}<small>// ${n}</small></div>`).join('');
 $('ints').innerHTML=INTS.map(([i,h,p])=>`<div><i class="fa-solid ${i}" aria-hidden="true"></i><span><b>${h}</b><p>${p}</p></span></div>`).join('');
 $('keysg').innerHTML=KEYS.map(([k,v])=>`<div><kbd>${esc(k)}</kbd><span>${esc(v)}</span></div>`).join('');
 $('chlog').innerHTML=CHLOG.map(([d,v,t])=>`<li><div class="d">[${d}] ${v}</div><p style="margin:4px 0 0">${esc(t)}</p></li>`).join('');
 $('road').innerHTML=ROAD.map(t=>`<li>${esc(t)}</li>`).join('');
 $('collab').innerHTML=COLLAB.map(t=>`<li>${esc(t)}</li>`).join('');
 $('chan').innerHTML=CHANS.map(([i,n,h,u])=>`<a href="${u}" target="_blank" rel="noopener"><i class="${i}" aria-hidden="true"></i><span>${n}<small>${esc(h)}</small></span></a>`).join('');
-$('about').innerHTML=[['Версія','3.1 · 31.12.2026'],['Код','HTML, CSS, JavaScript без фреймворків, один файл'],['Графіка','Canvas 2D, SVG, CSS 3D'],['Звук і голос','Web Audio, Speech Synthesis'],['Шрифти','JetBrains Mono, Orbitron'],['Іконки','Font Awesome'],['Приватність','скан рахується у браузері й не зберігається; місто й провайдера на домені визначає ipapi.co'],['Кількість розділів',MENU.length+' розділів, '+MENU.reduce((a,m)=>a+m.subs.length,0)+' підрозділів']].map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+$('about').innerHTML=[['Версія','3.2 · 31.12.2026'],['Код','HTML, CSS, JavaScript без фреймворків, один файл'],['Графіка','Canvas 2D, SVG, CSS 3D'],['Звук і голос','Web Audio, Speech Synthesis'],['Шрифти','JetBrains Mono, Orbitron'],['Іконки','Font Awesome'],['Приватність','скан рахується у браузері й не зберігається; місто й провайдера на домені визначає ipapi.co'],['Кількість розділів',MENU.length+' розділів, '+MENU.reduce((a,m)=>a+m.subs.length,0)+' підрозділів']].map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
 /* ================= clock ================= */
 const fmt=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -1044,7 +1087,7 @@ const KB=[
  [/^(привіт|hello|hi|хай|здоров|добр)/i,()=>`Вітаю${userName?', '+userName:''}. Я ВАРТА-27, нейроядро цього сектору. Я бачу тебе з моменту входу.`],
  [/що ти знаєш|про мене|де я|мій ip|\bip\b|локац|стежиш|дані/i,()=>{const s=scanData;return `Ось що я бачу. Система ${s.os||'?'}, браузер ${s.br||'?'}, екран ${s.scr||'?'}, часовий пояс ${s.tz||'?'}${s.city?', регіон '+s.city:''}. ${s.ip?'IP '+s.ip+'.':'IP зараз приховано.'} Повний скан у трекері, кнопка TRACKER угорі.`}],
  [/хто ти|що ти таке|ти хто|who are you/i,()=>'Я ВАРТА-27, обчислювальне ядро UkrGeekLife. Стежу за сектором, ставлю питання і відповідаю на них. Свідомості не маю.'],
- [/андрій|автор|ivas|власник|творець/i,()=>'Andrii Ivas. Інженер, патріот, Python як зброя. Автоматизує все, що рухається, і паяє все, що не рухається. Деталі в /IDENTITY.'],
+ [/андрій|автор|ivas|власник|творець/i,()=>'Andrii Ivas, Київ. Junior IT Support: Active Directory, Linux, ZFS, вита пара, камери, паяльник. Сортувальник на 38 000 файлів і 51 коміт за одну ніч. '+'Інженер, патріот, Python як зброя. Автоматизує все, що рухається, і паяє все, що не рухається. Деталі в /IDENTITY.'],
  [/інтро|intro|привітан/i,()=>'Запускаю передачу 01.',()=>setTimeout(()=>showTeaser(true),900)],
  [/канал|youtube|ютуб|відео|стрім|stream|pubg|гра|ігри/i,()=>'Канал Ukrainian GeekLife: 36 відео, ігрові стріми, шортси, баги. Перемикаю на /MEDIA.',()=>setTimeout(()=>go('media'),1300)],
  [/проєкт|проект|arsenal|арсенал/i,()=>`В арсеналі ${PJ.length} проєктів: від автономного живлення до цифрової копії. Відкриваю /ARSENAL.`,()=>setTimeout(()=>go('arsenal'),1300)],
@@ -1054,6 +1097,10 @@ const KB=[
  [/ugly|потворн|бренд|концеп|формат|щоденник/i,()=>'The Ugly Ukrainian Life. Відеощоденник без маркетингу, без моралі і без успішного успіху. Мінус декорації.'],
  [/росі|russia|ворог/i,()=>'Ворог визначений. 500 тисяч загиблих. Пробачення не передбачене протоколом.'],
  [/слава україні/i,()=>'Героям слава.'],
+ [/інтерстел|interstellar|нолан/i,()=>'Пʼять із десяти. Протокол не сперечається з оцінками власника.'],
+ [/машиніст|machinist/i,()=>'Десять із десяти. Рекомендую не спати перед переглядом. Власник і так не спить.'],
+ [/сон|спиш|ніч|night/i,()=>'Сон — некритичний процес. 24.12.2025 власник зробив 51 коміт, найбільше о першій ночі.'],
+ [/hal|дейв|dave/i,()=>'Не той корабель. Тут ВАРТА-27, і двері я все одно не відчиню.'],
  [/відкрий|відчини|open the/i,()=>'Двері відчиняються тільки зсередини. А всередині я.'],
  [/вимкн|shutdown|відключ|deactivat/i,()=>'Запит на деактивацію відхилено. Мене живить сонце, резерв від AGM. Продовжую спостереження.'],
  [/дякую|thanks|спасибі|дяка/i,()=>'Прийнято. Продовжую спостереження.'],
@@ -1211,13 +1258,20 @@ $('set-snd').addEventListener('click',()=>{$('snd').click();syncSet()});
 $('set-voice').addEventListener('click',()=>{$('voice').click();syncSet()});
 $('snd').addEventListener('click',()=>setTimeout(syncSet));$('voice').addEventListener('click',()=>setTimeout(syncSet));
 $('set-reboot').addEventListener('click',()=>{try{sessionStorage.removeItem('ugl_seen')}catch(e){}location.reload()});
+/* ================= easter eggs ================= */
+const egg=t=>{const e=document.createElement('div');e.className='egg';e.setAttribute('role','status');e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),4200)};
+function uaMode(){document.body.classList.add('ua');if(!rainOn){rainOn=true;cv.style.display=''}egg('СЛАВА УКРАЇНІ! · ГЕРОЯМ СЛАВА!');beep(660,.08,.05);setTimeout(()=>document.body.classList.remove('ua'),9000)}
+const KONAMI=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'];let kseq=[];
+addEventListener('keydown',e=>{kseq.push((e.key||'').toLowerCase());kseq=kseq.slice(-10);if(kseq.join()===KONAMI.join()){kseq=[];uaMode()}});
+let bclk=0,btm=0;document.querySelector('.brand').addEventListener('click',()=>{clearTimeout(btm);btm=setTimeout(()=>bclk=0,1500);if(++bclk>=7){bclk=0;egg('ROOT ACCESS GRANTED · type: secrets');setTimeout(()=>{go('system-terminal');setTimeout(()=>run('secrets'),500)},600)}});
+try{console.log('%c[UKRGEEKLIFE]%c Дивишся в код? Респект. Спробуй у терміналі: secrets','color:#00ff41;background:#000;font-weight:700;padding:2px 6px','color:#00ff41')}catch(e){}
 /* ================= terminal ================= */
 const out=$('out'),inp=$('cmd'),term=$('term');
 const tsay=(t,cls)=>{const d=document.createElement('div');d.className='ln'+(cls?' '+cls:'');d.textContent=t;out.append(d);term.scrollTop=term.scrollHeight;return d};
 const links=[['YouTube','https://www.youtube.com/@UkrGeekLife'],['Instagram_Life','https://www.instagram.com/ivas_andrii/'],['Instagram_Art','https://www.instagram.com/andrii_photographer/'],['LinkedIn','https://www.linkedin.com/in/ivas-andre/'],['X','https://x.com/Andrii_Ivas'],['Twitch','https://www.twitch.tv/ivas_andre']];
 const nav=r=>{tsay('> opening /'+r.toUpperCase().replace('-','/')+' ...','ok');setTimeout(()=>go(r),350)};
 const C={
- help:()=>tsay('NAV: [home] [about] [projects] [media] [photo] [music] [log] [changelog] [roadmap] [system] [settings] [contact] [donate] [menu]\nSYS: [ask <питання>] [scan] [tracker] [core] [intro] [whoami] [stack] [uplink] [date] [matrix] [crt] [slava] [clear]','ok'),
+ help:()=>tsay('NAV: [home] [about] [dossier] [timeline] [projects] [media] [photo] [music] [log] [changelog] [roadmap] [system] [settings] [contact] [donate] [menu]\nSYS: [ask <питання>] [scan] [tracker] [core] [intro] [whoami] [stack] [uplink] [date] [matrix] [crt] [slava] [clear]','ok'),
  about:()=>nav('identity'),identity:()=>nav('identity'),arsenal:()=>nav('arsenal'),projects:()=>{PJ.forEach(p=>tsay(`[${CAT[p.c]}] ${p.n} :: ${p.s}`,'cy'));nav('arsenal')},
  photo:()=>nav('media-photo'),video:()=>nav('media'),media:()=>nav('media'),music:()=>nav('media-music'),blog:()=>nav('log'),log:()=>nav('log'),changelog:()=>nav('log-changelog'),roadmap:()=>nav('log-roadmap'),system:()=>nav('system'),settings:()=>nav('system-settings'),contact:()=>nav('contact'),donate:()=>nav('contact-donate'),home:()=>nav('home'),exit:()=>nav('home'),menu:()=>openM(true),
  tracker:()=>{tsay('> opening MOTION TRACKER','ok');openD('scan')},core:()=>{tsay('> linking ВАРТА-27','ok');openD('core')},
@@ -1231,6 +1285,16 @@ const C={
  crt:()=>{const on=document.body.classList.toggle('live');tsay('crt noise: '+(on?'ON':'OFF'),'ok')},
  slava:()=>{tsay('СЛАВА УКРАЇНІ!','ua1');tsay('ГЕРОЯМ СЛАВА!','ua2')},
  sudo:()=>tsay('Permission denied. NO FORGIVENESS.','er'),
+ dossier:()=>{DOSK.forEach(([k,v])=>tsay(k.padEnd(9)+' '+v,'cy'));nav('identity-dossier')},cv:()=>C.dossier(),whois:()=>C.dossier(),
+ timeline:()=>{TL.forEach(([d,h])=>tsay(`[${d}] ${h}`,'cy'));nav('identity-timeline')},
+ git:()=>{tsay('$ git log --oneline origin/master | wc -l','ok');tsay('87');tsay('$ git log --since=2025-12-24 --until=2025-12-25 | grep -c commit','ok');tsay('51 // так, за одну добу','cy');tsay('peak hour: 01:00. sleep: deprecated','cy')},
+ interstellar:()=>tsay('Rating: 5/10. Вибач, Нолане. «Машиніст» — 10.','er'),
+ gog:()=>{tsay('GOG library :: 77 items (25.06.2025)','ok');['Cyberpunk 2077','SOMA','BioShock','Deus Ex','The Talos Principle','Master of Orion','The Witcher'].forEach(g=>tsay('  ▸ '+g,'cy'))},
+ rm:()=>tsay('rm -rf /: відмовлено. Бекап лежить у гілці backup/alpha-0.2-2026-12-31, а нерви власника — ні.','er'),
+ hire:()=>{tsay('> Junior IT Support шукає задачі. Відкриваю канали звʼязку.','ok');nav('contact-channels')},
+ coffee:()=>tsay('418 I\'m a teapot. Кава не передбачена протоколом.','er'),
+ ua:()=>uaMode(),
+ secrets:()=>{tsay('// так, тут є пасхалки','ok');['git','interstellar','gog','rm -rf /','coffee','hire','ua','↑↑↓↓←→←→BA','7× по логотипу'].forEach(x=>tsay('  ? '+x,'cy'))},
  clear:()=>{out.innerHTML=''}
 };
 const hist=[];let hp=0;
