@@ -143,7 +143,24 @@ $('vtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('vl').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 renderV();
 let vMounted=false;
-const embed=(box,auto,snd)=>{box.innerHTML='';const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${INTRO}?rel=0&modestbranding=1&playsinline=1${auto?'&autoplay=1'+(snd?'':'&mute=1'):''}`;f.title='Інтро каналу Ukrainian GeekLife';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.loading='lazy';box.append(f)};
+const embed=(box,auto,snd)=>{box.innerHTML='';const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${INTRO}?rel=0&modestbranding=1&playsinline=1${auto?'&autoplay=1'+(snd?'':'&mute=1'):''}`;f.title='Інтро каналу Ukrainian GeekLife';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';box.append(f)};
+/* YouTube IFrame Player API: керована автоплей-інтро з діагностикою */
+let YTP=null,ytLoad=null,ytWatch=0;
+const loadYT=()=>ytLoad||(ytLoad=new Promise(r=>{if(window.YT&&YT.Player)return r(true);const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();r(true)};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.async=true;sc.onerror=()=>r(false);document.head.append(sc);setTimeout(()=>r(false),6000)}));
+const ytMsg=t=>{const fb=$('tfb');fb.style.display='';const ti=fb.querySelector('.ti');if(ti)ti.textContent=t};
+const killYT=()=>{clearTimeout(ytWatch);try{YTP&&YTP.destroy()}catch(e){}YTP=null};
+const playIntro=async snd=>{
+  if(YTP&&YTP.unMute&&snd){YTP.unMute();YTP.setVolume(85);YTP.playVideo();return}
+  killYT();const box=$('tvid');box.innerHTML='<div id="ytp" style="width:100%;height:100%"></div>';
+  const ok=await loadYT();if(!teaserOn)return;
+  if(!ok||!window.YT||!YT.Player){embed(box,true,snd);return}
+  YTP=new YT.Player('ytp',{videoId:INTRO,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
+    playerVars:{autoplay:1,mute:snd?0:1,playsinline:1,rel:0,modestbranding:1,controls:1,origin:location.origin},
+    events:{onReady:e=>{if(!snd)e.target.mute();e.target.playVideo();
+        ytWatch=setTimeout(()=>{try{if(YTP&&YTP.getPlayerState()!==1)ytMsg('Браузер заблокував автоплей. Натисни ▶ на відео або «зі звуком».')}catch(x){}},4000)},
+      onStateChange:e=>{if(e.data===1){clearTimeout(ytWatch);$('tfb').style.display='none'}if(e.data===0)setTimeout(()=>{if(teaserOn)enterSite()},900)},
+      onError:e=>{clearTimeout(ytWatch);ytMsg(e.data===101||e.data===150?'Вбудовування вимкнене: YouTube Studio → відео → «Дозволити вбудовування».':'YouTube не відтворив відео (код '+e.data+'). Відкрий кнопкою ▶ YOUTUBE.')}}});
+};
 const mountVideo=()=>{if(vMounted||SANDBOX)return;vMounted=true;embed($('vvid'),false);$('vfb').style.display='none'};
 
 /* identity, home, log, contact, system content */
@@ -437,17 +454,17 @@ const teaser=$('teaser');let teaserOn=false,teaserT0=0,isLive=false,sigT=0;
 const showTeaser=replay=>{
   closeD(true);openM(false);teaser.classList.remove('off','cls','sig');teaserOn=true;teaserT0=Date.now();
   if(replay)try{speechSynthesis.cancel()}catch(e){}
-  clearTimeout(sigT);sigT=setTimeout(()=>{teaser.classList.add('sig');if(!SANDBOX&&!$('tvid').firstChild){embed($('tvid'),true);$('tfb').style.display='none';$('tctl').hidden=false}},1100);
+  clearTimeout(sigT);sigT=setTimeout(()=>{teaser.classList.add('sig');if(!SANDBOX&&!$('tvid').firstChild){playIntro(false);$('tfb').style.display='none';$('tctl').hidden=false}},1100);
   setTimeout(()=>$('tenter').focus(),200);
 };
 const enterSite=()=>{
   if(!teaserOn)return;teaserOn=false;clearTimeout(sigT);
-  const done=()=>{teaser.classList.add('off');teaser.classList.remove('cls','sig');$('tvid').innerHTML='';$('tfb').style.display='';$('tctl').hidden=true;live()};
+  const done=()=>{teaser.classList.add('off');teaser.classList.remove('cls','sig');killYT();$('tvid').innerHTML='';$('tfb').style.display='';$('tctl').hidden=true;live()};
   if(still)done();else{teaser.classList.add('cls');setTimeout(done,520)}
   try{sessionStorage.setItem('ugl_seen','1')}catch(e){}
 };
 $('tenter').addEventListener('click',enterSite);
-$('tsnd').addEventListener('click',e=>{e.stopPropagation();embed($('tvid'),true,true);$('tsnd').textContent='🔊 ЗВУК УВІМКНЕНО'});
+$('tsnd').addEventListener('click',e=>{e.stopPropagation();playIntro(true);$('tsnd').textContent='🔊 ЗВУК УВІМКНЕНО'});
 const live=()=>{if(isLive)return;isLive=true;document.body.classList.add('live');typeIt()};
 
 /* ================= keyboard ================= */
