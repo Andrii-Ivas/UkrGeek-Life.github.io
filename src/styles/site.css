@@ -264,7 +264,7 @@ strong,b{color:var(--g);font-weight:800}
 #log{height:min(40vh,360px);overflow-y:auto;padding-right:6px;margin-top:14px;border-top:1px solid #163a22;padding-top:12px}
 #log .m{margin:0 0 10px;white-space:pre-wrap}
 #log .ai{color:var(--cy)}
-#log .ai::before{content:"ВАРТА-27 › ";color:var(--amb);font-weight:700}
+#log .ai::before{content:"L.E.I.L.A. › ";color:var(--amb);font-weight:700}
 #log .me{color:var(--w)}
 #log .me::before{content:"ТИ › ";color:var(--dim);font-weight:700}
 .ask{display:flex;gap:8px;margin-top:10px}

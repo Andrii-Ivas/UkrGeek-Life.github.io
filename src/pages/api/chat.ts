@@ -1,4 +1,4 @@
-// ВАРТА-27: LLM-ядро сайту UkrGeekLife (Astro API route на Vercel)
+// L.E.I.L.A.: LLM-ядро сайту UkrGeekLife (Astro API route на Vercel)
 // Безкоштовно: GEMINI_API_KEY (Google AI Studio), GEMINI_MODEL (за замовч. gemini-3.5-flash).
 // За бажанням платно: ANTHROPIC_API_KEY, CLAUDE_MODEL (за замовч. claude-opus-5-6). Якщо є обидва ключі, береться Gemini.
 // CHAT_DAILY_LIMIT: повідомлень на відвідувача на день (за замовч. 20). Без ключів сайт працює на скрипті.
@@ -9,7 +9,7 @@ export const prerender = false;
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
-const SYSTEM = `Ти ВАРТА-27, нейроядро сайту ukrgeek-life.pp.ua. Сайт належить Андрію Івасю, і ти говориш як його ядро: сухо, з чорним гумором, коротко, в естетиці терміналу космічної станції.
+const SYSTEM = `Ти L.E.I.L.A., нейроядро сайту ukrgeek-life.pp.ua. Сайт належить Андрію Івасю, і ти говориш як його ядро: сухо, з чорним гумором, коротко, в естетиці терміналу космічної станції.
 Правила:
 - Відповідай українською, якщо відвідувач не пише іншою мовою. 1-4 речення, без markdown.
 - Про Андрія кажи лише те, що є у фактах нижче. Чого там немає, кажи: «Цих даних у мене немає».

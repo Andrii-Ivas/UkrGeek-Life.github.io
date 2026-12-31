@@ -287,9 +287,9 @@ const QSET=[
  {q:'Чи довіряєш ти машинам більше, ніж людям?',h:a=>/так|yes/i.test(a)?'Логічно. Машина не бреше, вона просто помиляється.':'Розумно. Довіряй, але перевіряй логи.'}
 ];
 const KB=[
- [/^(привіт|hello|hi|хай|здоров|добр)/i,()=>`Вітаю${userName?', '+userName:''}. Я ВАРТА-27, нейроядро цього сектору. Я бачу тебе з моменту входу.`],
+ [/^(привіт|hello|hi|хай|здоров|добр)/i,()=>`Вітаю${userName?', '+userName:''}. Я L.E.I.L.A., нейроядро цього сектору. Я бачу тебе з моменту входу.`],
  [/що ти знаєш|про мене|де я|мій ip|\bip\b|локац|стежиш|дані/i,()=>{const s=scanData;return `Ось що я бачу. Система ${s.os||'?'}, браузер ${s.br||'?'}, екран ${s.scr||'?'}, часовий пояс ${s.tz||'?'}${s.city?', регіон '+s.city:''}. ${s.ip?'IP '+s.ip+'.':'IP зараз приховано.'} Повний скан у трекері, кнопка TRACKER угорі.`}],
- [/хто ти|що ти таке|ти хто|who are you/i,()=>'Я ВАРТА-27, обчислювальне ядро UkrGeekLife. Стежу за сектором, ставлю питання і відповідаю на них. Свідомості не маю.'],
+ [/хто ти|що ти таке|ти хто|who are you/i,()=>'Я L.E.I.L.A., обчислювальне ядро UkrGeekLife. Стежу за сектором, ставлю питання і відповідаю на них. Свідомості не маю.'],
  [/андрій|автор|ivas|власник|творець/i,()=>'Andrii Ivas, Київ. Junior IT Support: Active Directory, Linux, ZFS, вита пара, камери, паяльник. Сортувальник на 38 000 файлів і 51 коміт за одну ніч. '+'Інженер, патріот, Python як зброя. Автоматизує все, що рухається, і паяє все, що не рухається. Деталі в /IDENTITY.'],
  [/інтро|intro|привітан/i,()=>'Запускаю передачу 01.',()=>setTimeout(()=>showTeaser(true),900)],
  [/канал|youtube|ютуб|відео|стрім|stream|pubg|гра|ігри/i,()=>'Канал Ukrainian GeekLife: 36 відео, ігрові стріми, шортси, баги. Перемикаю на /MEDIA.',()=>setTimeout(()=>go('media'),1300)],
@@ -303,7 +303,7 @@ const KB=[
  [/інтерстел|interstellar|нолан/i,()=>'Пʼять із десяти. Протокол не сперечається з оцінками власника.'],
  [/машиніст|machinist/i,()=>'Десять із десяти. Рекомендую не спати перед переглядом. Власник і так не спить.'],
  [/сон|спиш|ніч|night/i,()=>'Сон — некритичний процес. 24.12.2025 власник зробив 51 коміт, найбільше о першій ночі.'],
- [/hal|дейв|dave/i,()=>'Не той корабель. Тут ВАРТА-27, і двері я все одно не відчиню.'],
+ [/hal|дейв|dave/i,()=>'Не той корабель. Тут L.E.I.L.A., і двері я все одно не відчиню.'],
  [/відкрий|відчини|open the/i,()=>'Двері відчиняються тільки зсередини. А всередині я.'],
  [/вимкн|shutdown|відключ|deactivat/i,()=>'Запит на деактивацію відхилено. Мене живить сонце, резерв від AGM. Продовжую спостереження.'],
  [/дякую|thanks|спасибі|дяка/i,()=>'Прийнято. Продовжую спостереження.'],
@@ -364,7 +364,7 @@ eye.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDef
 const greet=()=>{if(greeted)return;greeted=true;
   const h=+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:scanData.tz||undefined}).format(new Date());
   const pd=h<6?'Доброї ночі':h<12?'Доброго ранку':h<18?'Доброго дня':'Доброго вечора';
-  addMsg(`${pd}. Я ВАРТА-27. Ти зайшов з ${scanData.os==='невідомо'?'невідомої системи':scanData.os}${scanData.br==='невідомо'?'':', браузер '+scanData.br}. Сканування вже йде.`,'ai');
+  addMsg(`${pd}. Я L.E.I.L.A. Ти зайшов з ${scanData.os==='невідомо'?'невідомої системи':scanData.os}${scanData.br==='невідомо'?'':', браузер '+scanData.br}. Сканування вже йде.`,'ai');
   setTimeout(askQ,1600)};
 const coreOpened=()=>{greet();setTimeout(()=>$('q').focus({preventScroll:true}),400)};
 /* idle: core asks unprompted when its panel is open */
@@ -447,7 +447,7 @@ $('speed').addEventListener('click',async()=>{const b=$('speed');b.disabled=true
 $('gps').addEventListener('click',()=>{if(!navigator.geolocation){setv('v-gps','не підтримується','off');return}setv('v-gps','запит дозволу…');
   try{navigator.geolocation.getCurrentPosition(p=>{setv('v-gps',p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4)+' ±'+Math.round(p.coords.accuracy)+' м','hot');gpsDone(p.coords)},err=>setv('v-gps',err.code===1?'доступ заборонено':'недоступно','off'),{enableHighAccuracy:true,timeout:10000})}catch(e){setv('v-gps','недоступно','off')}});
 (()=>{let s=ua+screen.width+screen.height+screen.colorDepth+tz+(navigator.languages||[]).join()+navigator.hardwareConcurrency+gpu;
-  try{const c=document.createElement('canvas');c.width=220;c.height=40;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(100,1,62,20);x.fillStyle='#069';x.fillText('UkrGeekLife ВАРТА-27',2,15);x.fillStyle='rgba(102,204,0,.7)';x.fillText('UkrGeekLife ВАРТА-27',4,17);s+=c.toDataURL()}catch(e){}
+  try{const c=document.createElement('canvas');c.width=220;c.height=40;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(100,1,62,20);x.fillStyle='#069';x.fillText('UkrGeekLife L.E.I.L.A.',2,15);x.fillStyle='rgba(102,204,0,.7)';x.fillText('UkrGeekLife L.E.I.L.A.',4,17);s+=c.toDataURL()}catch(e){}
   try{const c=document.createElement('canvas').getContext('2d');['Arial','Courier New','Georgia','Segoe UI','Roboto','Helvetica Neue','Ubuntu','Calibri','Menlo','Noto Sans'].forEach(f=>{c.font='20px "'+f+'",monospace';s+=f+c.measureText('mmmmmlli1WW').width})}catch(e){}
   let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
   const hex=h.toString(16).toUpperCase().padStart(8,'0');$('fp').textContent=hex.slice(0,4)+'-'+hex.slice(4)})();
@@ -553,7 +553,7 @@ const C={
  help:()=>tsay('NAV: [home] [about] [dossier] [timeline] [projects] [media] [photo] [music] [log] [changelog] [roadmap] [system] [settings] [contact] [donate] [menu]\nSYS: [ask <питання>] [scan] [tracker] [core] [intro] [whoami] [stack] [uplink] [date] [matrix] [crt] [slava] [clear]','ok'),
  about:()=>nav('identity'),identity:()=>nav('identity'),arsenal:()=>nav('arsenal'),projects:()=>{PJ.forEach(p=>tsay(`[${CAT[p.c]}] ${p.n} :: ${p.s}`,'cy'));nav('arsenal')},
  photo:()=>nav('media-photo'),video:()=>nav('media'),media:()=>nav('media'),music:()=>nav('media-music'),blog:()=>nav('log'),log:()=>nav('log'),changelog:()=>nav('log-changelog'),roadmap:()=>nav('log-roadmap'),system:()=>nav('system'),settings:()=>nav('system-settings'),contact:()=>nav('contact'),donate:()=>nav('contact-donate'),home:()=>nav('home'),exit:()=>nav('home'),menu:()=>openM(true),
- tracker:()=>{tsay('> opening MOTION TRACKER','ok');openD('scan')},core:()=>{tsay('> linking ВАРТА-27','ok');openD('core')},
+ tracker:()=>{tsay('> opening MOTION TRACKER','ok');openD('scan')},core:()=>{tsay('> linking L.E.I.L.A.','ok');openD('core')},
  intro:()=>{tsay('> TRANSMISSION 01','ok');setTimeout(()=>showTeaser(true),300)},
  whoami:()=>tsay(`guest :: ${osName} :: ${brName} :: ${tz} :: fp ${$('fp').textContent}`),
  scan:()=>{['IP: '+$('v-ip').textContent,'GEO: '+$('v-city').textContent,'OS: '+osName,'BROWSER: '+brName,'GPU: '+gpu,'SCREEN: '+$('v-scr').textContent,'TZ: '+tz,'FINGERPRINT: '+$('fp').textContent].forEach(l=>tsay(l,'cy'))},
@@ -579,7 +579,7 @@ const C={
 const hist=[];let hp=0;
 const run=raw=>{const v=raw.trim();tsay('root@ukrgeek:~# '+raw);if(!v)return;hist.push(v);hp=hist.length;
   const k=v.toLowerCase().split(/\s+/)[0];
-  if(k==='ask'){const t=answer(v.slice(3).trim()||'хто ти',true);tsay('ВАРТА-27 › '+t,'cy');return}
+  if(k==='ask'){const t=answer(v.slice(3).trim()||'хто ти',true);tsay('L.E.I.L.A. › '+t,'cy');return}
   if(Object.prototype.hasOwnProperty.call(C,k))C[k]();else tsay('command not found: '+v+". Type 'help'.",'er')};
 $('pf').addEventListener('submit',e=>{e.preventDefault();run(inp.value);inp.value=''});
 inp.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hp>0){hp--;inp.value=hist[hp];e.preventDefault()}if(e.key==='ArrowDown'){hp=Math.min(hist.length,hp+1);inp.value=hist[hp]||'';e.preventDefault()}});
@@ -646,7 +646,7 @@ $('tvsnd').addEventListener('click',()=>{if(!TVP||!TVP.isMuted)return;const m=TV
 
 /* ================= boot ================= */
 const boot=$('boot'),blog=$('bootlog'),pon=$('pon');
-const seq=['> INIT_UKR_KERNEL...','> CHECKING_INTEGRITY...','> MOUNTING_VOLUMES...','> WAKING NEURAL CORE ВАРТА-27...','> CALIBRATING MOTION TRACKER...','> TUNING CH-01...','> ACCESS_GRANTED.'];
+const seq=['> INIT_UKR_KERNEL...','> CHECKING_INTEGRITY...','> MOUNTING_VOLUMES...','> WAKING NEURAL CORE L.E.I.L.A...','> CALIBRATING MOTION TRACKER...','> TUNING CH-01...','> ACCESS_GRANTED.'];
 let seen=/(?:^|; )ug_intro=1/.test(document.cookie);try{seen=seen||localStorage.getItem('ug-intro')==='1'}catch(e){}
 let bootDone=false;
 const finishBoot=()=>{
