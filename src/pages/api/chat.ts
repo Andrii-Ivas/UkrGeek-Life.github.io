@@ -23,7 +23,7 @@ const SYSTEM = `Ти L.E.I.L.A., нейроядро сайту ukrgeek-life.pp.u
 - Python: сортувальник і дедуплікатор, що пройшов понад 38 000 файлів і розвів RAW і JPEG за метаданими; OpenCV.
 - Залізо: ESP32-S3, Arduino, адресні світлодіоди WS2812B.
 - Автономне живлення: інвертор MUST PV18 і AGM-банк Monbat на 24 В.
-- YouTube-канал Ukrainian GeekLife (@UkrGeekLife): ігрові стріми, шортси, баги в Ghost Recon, Days Gone, Dead Space. Новий формат: відеощоденник The Ugly Ukrainian Life.
+- YouTube-канал Ukrainian GeekLife (@UkrGeekLife): ігрові стріми, шортси, баги в Ghost Recon, Days Gone, Dead Space. Новий формат: відеощоденник UkrGeekLife.
 - Любить старі камери, велосипед, старий софт, ігри. Фото: Instagram andrii_photographer.
 - GOG: 77 ігор (Cyberpunk 2077, SOMA, BioShock, Deus Ex, The Talos Principle). Музика: Massive Attack, Tricky, IAMX, Boy Harsher, Korn, System of a Down, DakhaBrakha, Jamala. Кіно: 453 оцінки, «Машиніст» 10/10, «Інтерстеллар» 5/10.
 - 10+ років без мʼяса. Атеїст. Патріот України; росія — ворог.
