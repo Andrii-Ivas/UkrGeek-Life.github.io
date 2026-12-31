@@ -27,7 +27,7 @@ const t0=Date.now();
 const R=MENU.map(m=>[m.id,m.n]);
 
 /* ================= data ================= */
-const idx=[['Engineer','Patriot.'],['Hate','500k dead.'],['Vegetarian','10+ years.'],['Atheist','Logic only.'],['Automation','Scripts.'],['Python','Weapon.'],['Brain','ADHD · OCD · anxiety.'],['Zoo','My family.'],['UX','Design.'],['Open Source','Share.']];
+const idx=[['IT Support','залізо, мережі, сервери'],['Автоматизація','скрипти замість рутини'],['Python','основна мова'],['ADHD, OCD, тривожність','мій мозок так працює'],['Вегетаріанець','понад 10 років'],['Атеїст','тільки логіка'],['Патріот','Україна'],['Ковчег','3 коти, 2 собаки, черепаха'],['Open Source','ділюсь кодом']];
 const mods=['PYTHON','OPENCV','LINUX / UBUNTU','SAMBA','ADB · SCRCPY','ESP32-S3','ARDUINO','WS2812B','FIGMA','MUST PV18','AGM 24V','ML'];
 
 
@@ -131,7 +131,7 @@ const S={
  dna:`<path d="M100 20c60 30 60 100 120 130M220 20c-60 30-60 100-120 130" ${G}/>${[0,1,2,3,4].map(i=>`<path d="M${118+i*2} ${38+i*24}h${84-i*4}" stroke="#00ff41" opacity=".5"/>`).join('')}<text x="232" y="90">COPY</text>`,
  cats:`<path d="M130 148c0-30 10-50 30-50s30 20 30 50z" ${G}/><path d="M140 100l-6-24 18 14M180 100l6-24-18 14" ${G}/><circle cx="160" cy="96" r="22" fill="#000" stroke="#00ff41" stroke-width="2"/><circle cx="152" cy="94" r="3" fill="#00ff41"/><circle cx="168" cy="94" r="3" fill="#00ff41"/><path d="M190 142c24 0 30-20 20-30" ${G}/><path d="M232 52c-6-8-18-2-12 8l12 10 12-10c6-10-6-16-12-8z" fill="#00ff41"/>`
 };
-$('cards').innerHTML=PJ.map(p=>`<article class="card" data-c="${p.c}"><svg viewBox="0 0 320 170" aria-hidden="true" font-family="JetBrains Mono, monospace" font-size="11" fill="#00ff41">${S[p.k]||''}</svg><div class="b"><span class="cat">${CAT[p.c]}</span><span class="st${p.st?' '+p.st:''}">${esc(p.s)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="ctags">${p.t.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${p.go?`<a class="go" href="#${p.go}">→ відкрити /${p.go.toUpperCase()}</a>`:p.todo?`<div class="todo">// TODO: ${esc(p.todo)}</div>`:''}</div></article>`).join('');
+$('cards').innerHTML=PJ.map(p=>`<article class="card" data-c="${p.c}"><svg viewBox="0 0 320 170" aria-hidden="true" font-family="JetBrains Mono, monospace" font-size="11" fill="#00ff41">${S[p.k]||''}</svg><div class="b"><span class="cat">${CAT[p.c]}</span><span class="st${p.st?' '+p.st:''}">${esc(p.s)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="ctags">${p.t.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${p.go?`<a class="go" href="#${p.go}">→ до відео</a>`:p.todo?`<div class="todo">Опис готується</div>`:''}</div></article>`).join('');
 const cnt=c=>PJ.filter(p=>c==='all'||p.c===c).length;
 $('pstat').innerHTML=[['all','ПРОЄКТІВ'],['hw','HARDWARE'],['code','CODE'],['media','MEDIA & AI']].map(([c,l])=>`<span><b>${cnt(c)}</b>${l}</span>`).join('');
 $('filt').innerHTML=Object.entries(CAT).map(([k,v])=>`<button type="button" data-f="${k}" aria-pressed="${k==='all'}">${v} · ${cnt(k)}</button>`).join('');
@@ -140,7 +140,7 @@ function applyFilter(f){if(!CAT[f])f='all';$('filt').querySelectorAll('button').
 $('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h='arsenal-'+b.dataset.f;if(location.hash==='#'+h)applyFilter(b.dataset.f);else history.replaceState(null,'','#'+h),show()});
 
 /* photo */
-$('grid8').innerHTML=[...Array(8)].map((_,i)=>`<a class="frame" href="https://www.instagram.com/andrii_photographer/" target="_blank" rel="noopener"><span><i class="fa-solid fa-camera-retro"></i>IMG_${String(i+1).padStart(3,'0')}<br>MOUNT → Instagram</span></a>`).join('');
+$('grid8').innerHTML=[...Array(8)].map((_,i)=>`<a class="frame" href="https://www.instagram.com/andrii_photographer/" target="_blank" rel="noopener"><span><i class="fa-solid fa-camera-retro"></i>IMG_${String(i+1).padStart(3,'0')}<br>Відкрити в Instagram</span></a>`).join('');
 /* videos */
 const VT=[['popular','ПОПУЛЯРНІ'],['streams','СТРІМИ'],['shorts','SHORTS']];
 let vtab='popular';
@@ -185,7 +185,7 @@ $('chlog').innerHTML=CHLOG.map(([d,v,t])=>`<li><div class="d">[${d}] ${v}</div><
 $('road').innerHTML=ROAD.map(t=>`<li>${esc(t)}</li>`).join('');
 $('collab').innerHTML=COLLAB.map(t=>`<li>${esc(t)}</li>`).join('');
 $('chan').innerHTML=CHANS.map(([i,n,h,u])=>`<a href="${u}" target="_blank" rel="noopener"><i class="${i}" aria-hidden="true"></i><span>${n}<small>${esc(h)}</small></span></a>`).join('');
-$('about').innerHTML=[['Версія','5.1 · 31.12.2026'],['Код','Astro + TypeScript, Leaflet; серверні функції на Vercel, статика на GitHub Pages'],['Графіка','Canvas 2D, SVG, CSS 3D'],['Звук і голос','Web Audio, Speech Synthesis'],['Шрифти','JetBrains Mono, Orbitron'],['Іконки','Font Awesome'],['Приватність','скан рахується у браузері й не зберігається; ipapi.co питаю тільки після натискання СКАН МЕРЕЖІ'],['Кількість розділів',MENU.length+' розділів, '+MENU.reduce((a,m)=>a+m.subs.length,0)+' підрозділів']].map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+$('about').innerHTML=[['Версія','5.3 · 31.12.2026'],['Код','Astro + TypeScript, Leaflet; серверні функції на Vercel, статика на GitHub Pages'],['Графіка','Canvas 2D, SVG, CSS 3D'],['Звук і голос','Web Audio, Speech Synthesis'],['Шрифти','JetBrains Mono, Orbitron, Inter (усі на самому сайті, без Google Fonts)'],['Вхід','Firebase Authentication, пароль сайт не зберігає'],['Доступність','озвучка, три рівні контрасту, розмір тексту, читабельний шрифт, зупинка анімацій'],['Іконки','Font Awesome'],['Приватність','скан рахується у браузері й не зберігається; ipapi.co питаю тільки після натискання СКАН МЕРЕЖІ'],['Кількість розділів',MENU.length+' розділів, '+MENU.reduce((a,m)=>a+m.subs.length,0)+' підрозділів']].map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
 /* ================= clock ================= */
 const fmt=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');

@@ -2,7 +2,7 @@
 import SubPage from '../components/SubPage.astro';
 type Card = { id: string; icon: string; h: string; p: string; live: boolean; href?: string; links?: [string, string][] };
 const cards: Card[] = [
-  { id: 'olx', icon: 'fa-camera', h: 'Фото для OLX', p: 'Покращити до 10 фото для оголошення і готовий промпт для ШІ. Усе в браузері.', live: false, href: '/olx' },
+  { id: 'olx', icon: 'fa-camera', h: 'Фото для OLX', p: 'Покращити до 10 фото, отримати промпт і згенерувати нові кадри.', live: false, href: '/olx' },
   { id: 'weather', icon: 'fa-cloud-sun-rain', h: 'Погода в Києві', p: 'Зараз і на три дні. Джерело: Open-Meteo, без ключів.', live: true },
   { id: 'air', icon: 'fa-wind', h: 'Повітря в Києві', p: 'Європейський індекс якості повітря, PM2.5 і PM10. Open-Meteo.', live: true },
   { id: 'fx', icon: 'fa-hryvnia-sign', h: 'Курс НБУ', p: 'Офіційний курс гривні до долара, євро і злотого на сьогодні.', live: true },
@@ -11,13 +11,13 @@ const cards: Card[] = [
   { id: 'alert', icon: 'fa-tower-broadcast', h: 'Повітряна тривога', p: 'Живих даних тут не показую, поки немає офіційного ключа API: застаріла позначка «тривоги немає» небезпечна. Офіційна мапа:', live: false, links: [['Мапа тривог', 'https://alerts.in.ua/']] },
 ];
 ---
-<SubPage title="Сервіси" path="/services" crumb="/services" description="Корисне на день від UkrGeekLife: погода і повітря в Києві, курс НБУ. Кожен віджет вантажиться тільки на запит.">
+<SubPage title="Сервіси" path="/services" crumb="/services" description="Корисне на день від UkrGeekLife: погода і повітря в Києві, курс НБУ, світло і вода. Кожен віджет вантажиться тільки на запит.">
   <h1 class="t">/SERVICES</h1>
-  <p class="me">Корисне на день. Нічого не вантажиться, поки ти сам не натиснеш. Сайт лишається легким.</p>
+  <p class="me">Корисне на кожен день. Дані завантажуються тільки після натискання кнопки.</p>
   <div class="svc">
     {cards.map((c) => (
       <article class={`svcc${c.live || c.href ? '' : ' soon'}`} data-svc={c.id}>
-        <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.href || c.live ? 'READY' : c.links ? 'LINK' : 'SOON'}</span></header>
+        <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.href || c.live ? 'ДАНІ' : c.links ? 'ПОСИЛАННЯ' : 'СКОРО'}</span></header>
         <p>{c.p}</p>
         {c.id === 'power' && <label class="pwg">Черга <select id="pwgroup" aria-label="Черга відключень"><option value="">обери після завантаження</option></select></label>}
         {c.href ? <a class="svcb" href={c.href}>→ ВІДКРИТИ</a> : c.live ? <button type="button" class="svcb">▶ ЗАВАНТАЖИТИ</button> : c.links ? <div class="row">{c.links.map(([t, u]) => <a class="svcb" href={u} target="_blank" rel="noopener noreferrer">↗ {t}</a>)}</div> : <div class="todo">// TODO: джерело даних</div>}

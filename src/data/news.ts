@@ -6,12 +6,13 @@ export function getNews(): News[] {
   const posts = Object.values(import.meta.glob<Post>('../content/blog/*.md', { eager: true }))
     .map((p) => ({ ...p.frontmatter, slug: p.file.split('/').pop()!.replace(/\.md$/, '') }))
     .sort((a, b) => b.date.localeCompare(a.date));
+  const astro = posts.find((p) => p.slug.endsWith('astro'));
   return [
-    { k: 'НОВЕ НА САЙТІ · ' + CHLOG[0][1], h: 'Що змінилось', t: CHLOG[0][2], href: '/#log-changelog', go: 'CHANGELOG' },
-    ...posts.slice(0, 2).map((p) => ({ k: 'БЛОГ · ' + p.date, h: p.title, t: p.description, href: '/blog/' + p.slug, go: 'ЧИТАТИ' })),
-    { k: 'СЕРВІС', h: 'Світло в Києві', t: 'Графік відключень за твоєю чергою на сьогодні й завтра. Оновлюється сам.', href: '/services', go: 'ГРАФІК' },
-    { k: 'СЕРВІС', h: 'OLX STUDIO', t: 'Закинь до 10 фото: я вирівняю світло й зроблю промпт на 10 кадрів для оголошення.', href: '/olx', go: 'ВІДКРИТИ' },
-    { k: 'КАНАЛ · CH-01', h: VID.popular[0][1], t: 'Свіже з YouTube-каналу Ukrainian GeekLife.', href: 'https://www.youtube.com/watch?v=' + VID.popular[0][0], go: 'ДИВИТИСЬ', ext: true },
-    { k: 'КАБІНЕТ', h: 'Зареєструйся', t: 'Збережене, сповіщення і твоя черга світла в одному місці.', href: '/cabinet#register', go: 'РЕЄСТРАЦІЯ' }
+    { k: 'ОНОВЛЕННЯ · ' + CHLOG[0][1], h: 'З HTML і Bootstrap на Astro', t: 'Я переписав сайт з нуля: замість старих HTML-сторінок на Bootstrap тепер Astro і TypeScript. Сторінки відкриваються швидше, зʼявились озвучка, налаштування доступності, сервіси і вхід в акаунт.', href: astro ? '/blog/' + astro.slug : '/#log-changelog', go: 'ЩО НОВОГО' },
+    ...posts.filter((p) => p !== astro).slice(0, 2).map((p) => ({ k: 'БЛОГ · ' + p.date, h: p.title, t: p.description, href: '/blog/' + p.slug, go: 'ЧИТАТИ' })),
+    { k: 'СЕРВІС', h: 'Відключення світла в Києві', t: 'Обери свою чергу і дивись, коли вимикатимуть сьогодні й завтра. Дані Світлобота, оновлюються самі.', href: '/services', go: 'ДИВИТИСЬ ГРАФІК' },
+    { k: 'СЕРВІС', h: 'Фото для OLX', t: 'До 10 фото товару: вирівняю світло, обріжу під майданчик і згенерую нові кадри для оголошення. Безкоштовно.', href: '/olx', go: 'СПРОБУВАТИ' },
+    { k: 'YOUTUBE', h: 'Ukrainian GeekLife', t: 'Ігрові стріми, шортси і баги в іграх. Найпопулярніше відео каналу: баг фоторежиму в Ghost Recon Breakpoint.', href: 'https://www.youtube.com/watch?v=' + VID.popular[0][0], go: 'ДИВИТИСЬ', ext: true },
+    { k: 'КАБІНЕТ', h: 'Акаунт на сайті', t: 'Вхід через Google або пошту. Зараз там профіль і налаштування, скоро будуть збережені відео і твоя черга світла.', href: '/cabinet#register', go: 'СТВОРИТИ АКАУНТ' }
   ];
 }
