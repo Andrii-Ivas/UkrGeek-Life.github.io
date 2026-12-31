@@ -14,26 +14,16 @@ import Media from '../components/views/Media.astro';
 import Log from '../components/views/Log.astro';
 import System from '../components/views/System.astro';
 import Contact from '../components/views/Contact.astro';
-import { CHLOG, VID } from '../data/site';
-// Новини для екрана в рубці: збираються під час збірки сайту, без запитів назовні
-interface Post { frontmatter: { title: string; date: string; description: string }; file: string }
-const posts = Object.values(import.meta.glob<Post>('../content/blog/*.md', { eager: true }))
-  .map((p) => ({ ...p.frontmatter, slug: p.file.split('/').pop()!.replace(/\.md$/, '') }))
-  .sort((a, b) => b.date.localeCompare(a.date));
-const news = [
-  { k: 'НОВЕ НА САЙТІ · ' + CHLOG[0][1], h: 'Що змінилось', t: CHLOG[0][2], href: '#log-changelog', go: 'CHANGELOG' },
-  ...posts.slice(0, 2).map((p) => ({ k: 'БЛОГ · ' + p.date, h: p.title, t: p.description, href: '/blog/' + p.slug, go: 'ЧИТАТИ' })),
-  { k: 'СЕРВІС', h: 'Світло в Києві', t: 'Графік відключень за твоєю чергою на сьогодні й завтра. Оновлюється сам.', href: '/services', go: 'ГРАФІК' },
-  { k: 'СЕРВІС', h: 'OLX STUDIO', t: 'Закинь до 10 фото: я вирівняю світло й зроблю промпт на 10 кадрів для оголошення.', href: '/olx', go: 'ВІДКРИТИ' },
-  { k: 'КАНАЛ · CH-01', h: VID.popular[0][1], t: 'Свіже з YouTube-каналу Ukrainian GeekLife.', href: 'https://www.youtube.com/watch?v=' + VID.popular[0][0], go: 'ДИВИТИСЬ', ext: true },
-  { k: 'КАБІНЕТ', h: 'Зареєструйся', t: 'Збережене, сповіщення і твоя черга світла в одному місці.', href: '/cabinet#register', go: 'РЕЄСТРАЦІЯ' }
-];
+import { getNews } from '../data/news';
+import HudBar from '../components/HudBar.astro';
+const news = getNews();
 ---
 <Base>
   <Effects />
   <Teaser />
   <div class="shake">
     <Header />
+    <HudBar news={news} />
     <Menu />
     <Drawers />
     <main>

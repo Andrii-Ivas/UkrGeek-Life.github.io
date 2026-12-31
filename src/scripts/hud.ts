@@ -1,0 +1,35 @@
+// Дані для стрічки в шапці. Кеш 30 хвилин у sessionStorage, вантажиться коли браузер вільний.
+type Cached<T> = { t: number; v: T };
+const TTL = 30 * 60e3;
+async function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  try { const c = JSON.parse(sessionStorage.getItem(key) || 'null') as Cached<T> | null; if (c && Date.now() - c.t < TTL) return c.v; } catch { /* */ }
+  const v = await fn(); try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch { /* */ }
+  return v;
+}
+const set = (id: string, text: string) => { const el = document.getElementById(id); if (el) { el.textContent = text; el.hidden = false; } };
+const WMO = (c: number) => (c === 0 ? '☀' : c <= 2 ? '🌤' : c === 3 ? '☁' : c <= 48 ? '🌫' : c <= 67 || (c >= 80 && c <= 82) ? '🌧' : c <= 77 || c === 85 || c === 86 ? '❄' : c >= 95 ? '⛈' : '☁');
+
+async function weather() {
+  const d = await cached('hb-w', async () => { const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.45&longitude=30.52&timezone=Europe%2FKyiv&current=temperature_2m,weather_code'); if (!r.ok) throw 0; return (await r.json()).current as { temperature_2m: number; weather_code: number }; });
+  set('hb-w', `${WMO(d.weather_code)} KYIV ${d.temperature_2m > 0 ? '+' : ''}${Math.round(d.temperature_2m)}°`);
+}
+async function fx() {
+  const d = await cached('hb-fx', async () => { const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json'); if (!r.ok) throw 0; const a = await r.json() as { cc: string; rate: number }[]; return ['USD', 'EUR'].map((c) => a.find((x) => x.cc === c)?.rate ?? 0); });
+  set('hb-fx', `USD ${d[0].toFixed(2)} · EUR ${d[1].toFixed(2)}`);
+}
+// Тільки якщо відвідувач сам обрав свою чергу на /services. Нічого не вшито в код.
+async function power() {
+  const g = localStorage.getItem('ug-power-group');
+  if (!g || !/^kyiv\/[\d.]+\.json$/.test(g)) return;
+  const d = await cached('hb-pw:' + g, async () => { const r = await fetch('https://raw.githubusercontent.com/Svitlobot-official/timetables/main/' + g); if (!r.ok) throw 0; return await r.json() as { group: string; days: { date: string; slots: number[] | null; outages: [string, string][] | null }[] }; });
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
+  const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const day = d.days.find((x) => x.date === ymd); if (!day?.slots) return;
+  const h = now.getHours(), half = now.getMinutes() < 30 ? 0 : 1, s = day.slots[h];
+  const off = s === 1 || (s === 2 && half === 0) || (s === 3 && half === 1);
+  const hm = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const nxt = (day.outages || []).map(([a, b]) => (off ? b : a)).find((t) => t > hm);
+  set('hb-pw', `⚡ ${d.group}: ${off ? 'немає' + (nxt ? ' до ' + nxt : '') : 'є' + (nxt ? ', вимк. о ' + nxt : '')}`);
+}
+const go = () => { weather().catch(() => {}); fx().catch(() => {}); power().catch(() => {}); };
+('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void) => void }).requestIdleCallback(go) : setTimeout(go, 800));

@@ -574,8 +574,13 @@ const C={
  coffee:()=>tsay('418 I\'m a teapot. Кава не передбачена протоколом.','er'),
  ua:()=>uaMode(),
  secrets:()=>{tsay('// так, тут є пасхалки','ok');['git','interstellar','gog','rm -rf /','coffee','hire','ua','↑↑↓↓←→←→BA','7× по логотипу'].forEach(x=>tsay('  ? '+x,'cy'))},
- clear:()=>{out.innerHTML=''}
+ clear:()=>{out.innerHTML=''},
+ sudo:()=>{tsay('[sudo] перевіряю доступ…','ok');setTimeout(openAdmin,600)}
 };
+/* Адмінка: жодного посилання на сайті. Вхід: команда sudo в терміналі або Ctrl+Alt+Shift+A. Пускає тільки з дозволеного IP */
+const ADMIN_URL=/vercel\.app$/.test(location.hostname)?'/admin':'https://ukr-geek-life.vercel.app/admin';
+function openAdmin(){location.href=ADMIN_URL}
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&e.shiftKey&&(e.key==='A'||e.key==='a'||e.code==='KeyA')){e.preventDefault();openAdmin()}});
 const hist=[];let hp=0;
 const run=raw=>{const v=raw.trim();tsay('root@ukrgeek:~# '+raw);if(!v)return;hist.push(v);hp=hist.length;
   const k=v.toLowerCase().split(/\s+/)[0];

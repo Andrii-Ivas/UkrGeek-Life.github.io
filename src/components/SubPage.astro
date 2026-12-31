@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import HeaderActions from './HeaderActions.astro';
 import Footer from './Footer.astro';
 import { PAGES } from '../data/site';
+import HudBar from './HudBar.astro';
+import { getNews } from '../data/news';
 interface Props { title: string; description: string; path: string; crumb: string; wide?: boolean }
 const { title, description, path, crumb } = Astro.props;
 ---
@@ -16,6 +18,7 @@ const { title, description, path, crumb } = Astro.props;
       <HeaderActions />
       <a class="pwr" href="/map" aria-label="Карта сайту" title="Карта сайту"><i class="fa-solid fa-power-off" aria-hidden="true"></i></a>
     </header>
+    <HudBar news={getNews()} />
     <nav class="pnav" aria-label="Сторінки">
       <a href="/">/HOME</a>
       {PAGES.map((p) => <a href={p.href} aria-current={p.href === path ? 'page' : undefined}>{p.n}</a>)}

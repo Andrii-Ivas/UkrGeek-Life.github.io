@@ -575,3 +575,13 @@ html.pref-nocrt .crt{animation:none;background:none}html.pref-nocrt .crt::after{
 .tvm.news #mnoise{opacity:.08}
 .pwg input{font:13px 'JetBrains Mono',monospace;background:#001a07;color:#00ff41;border:1px solid rgba(0,255,65,.4);padding:4px 6px;margin-left:6px;width:min(220px,60%)}
 .wl{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px;font-size:.82rem}.wl li{border-left:2px solid var(--g);padding-left:8px}.wd{display:block;color:var(--amb);font-size:.72rem}
+/* ===== стрічка під шапкою ===== */
+.hudbar{position:relative;z-index:39;display:flex;align-items:center;gap:14px;height:30px;padding:0 max(3vw,16px);background:rgba(2,8,4,.92);border-bottom:1px solid #12301b;font-size:12px;overflow:hidden}
+.hb-info{display:flex;gap:14px;flex:none;white-space:nowrap}.hb-info a{color:var(--amb);text-decoration:none;font-weight:700}.hb-info a:hover{color:var(--w)}
+.hb-tick{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.hb-track{display:inline-flex;gap:38px;white-space:nowrap;animation:hbt 70s linear infinite;padding-left:20px}
+.hb-tick:hover .hb-track,.hb-tick:focus-within .hb-track{animation-play-state:paused}
+.hb-track a{color:#9fdcae;text-decoration:none}.hb-track a b{color:var(--g);font-weight:700;margin-right:4px}.hb-track a:hover{color:var(--w)}
+@keyframes hbt{to{transform:translateX(-50%)}}
+html.pref-still .hb-track{animation:none}
+@media (max-width:700px){.hb-tick{display:none}.hudbar{justify-content:center}}

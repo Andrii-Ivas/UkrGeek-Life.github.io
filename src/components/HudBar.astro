@@ -1,0 +1,20 @@
+---
+// Стрічка під шапкою: погода, курс, світло для черги відвідувача (якщо він її обрав) і новини сайту
+import type { News } from '../data/news';
+interface Props { news: News[] }
+const { news } = Astro.props;
+const items = news.map((n) => ({ ...n, href: n.href }));
+---
+<div class="hudbar" aria-label="Статус і новини">
+  <div class="hb-info">
+    <a href="/services" id="hb-w" title="Погода в Києві">☁ KYIV —°</a>
+    <a href="/services" id="hb-fx" title="Курс НБУ">USD —</a>
+    <a href="/services" id="hb-pw" title="Світло за твоєю чергою" hidden>⚡ —</a>
+  </div>
+  <div class="hb-tick"><div class="hb-track">
+    {[0, 1].map((r) => items.map((n) => <a href={n.href} target={n.ext ? '_blank' : undefined} rel={n.ext ? 'noopener' : undefined} aria-hidden={r ? 'true' : undefined} tabindex={r ? -1 : undefined}><b>{n.k}</b> {n.h}</a>))}
+  </div></div>
+</div>
+<script>
+  import '../scripts/hud';
+</script>
