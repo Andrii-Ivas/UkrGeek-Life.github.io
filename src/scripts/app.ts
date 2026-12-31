@@ -53,7 +53,7 @@ let openDr=null;
 const openD=k=>{
   if(openDr===k)return;closeD(true);
   const [d,b]=DR[k];d.classList.add('on');d.removeAttribute('inert');d.setAttribute('aria-hidden','false');b.setAttribute('aria-expanded','true');
-  scrim.classList.add('on');openDr=k;setTimeout(()=>d.querySelector('[data-close]').focus(),60);
+  scrim.classList.add('on');openDr=k;if(k==='core'){const sv=d.querySelector('svg[data-leila]');if(sv&&!still&&!document.documentElement.classList.contains('pref-still')){sv.classList.remove('boot-a');void sv.getBoundingClientRect();sv.classList.add('boot-a')}}setTimeout(()=>d.querySelector('[data-close]').focus(),60);
   if(k==='core')coreOpened();
 };
 const closeD=quiet=>{
@@ -266,7 +266,7 @@ const drawBig=t=>{if(!RW||!RH)return;rx.setTransform(RD,0,0,RD,0,0);drawTracker(
 const drawMini=t=>{hx.setTransform(2,0,0,2,0,0);hx.fillStyle='#040a06';hx.fillRect(0,0,42,42);drawTracker(hc,hx,42,42,true,t)};
 
 /* ================= core eye ================= */
-const eye=$('eye'),iris=$('iris');
+const eye=$('eye');
 const look=(el,irisEl,max)=>{const b=el.getBoundingClientRect();if(!b.width)return;const dx=P.x-(b.left+b.width/2),dy=P.y-(b.top+b.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(max,d/12);irisEl.setAttribute('transform',`translate(${(dx/d*m).toFixed(1)} ${(dy/d*m).toFixed(1)})`)};
 
 /* ================= AI core: dialogue engine ================= */
@@ -609,7 +609,6 @@ const loop=t=>{
   const home=$('v-home').classList.contains('on');
   if(home&&!teaserOn)roomStep(t);
   if(openDr==='scan')drawBig(t);
-  if(openDr==='core')look(eye,iris,34);
   if(rainOn&&t-lr>55){lr=t;rainStep()}
   if(t-ln>60){ln=t;
     if(teaserOn)drawN(NZ.t);

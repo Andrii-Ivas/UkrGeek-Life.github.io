@@ -725,3 +725,8 @@ header .hbtn.hico[aria-pressed=true]{background:var(--g);color:#000;border-color
 /* панель вогників не лізе на текст */
 .leds{opacity:.45}
 @media(max-width:760px){.leds{display:none}}
+
+/* велике ядро L.E.I.L.A. у панелі: те саме затверджене око */
+#eye.leila-core-wrap{width:min(72%,280px);aspect-ratio:1;cursor:pointer;border-radius:50%;display:block}
+#eye.leila-core-wrap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 22px rgba(255,43,28,.35))}
+.talk #eye.leila-core-wrap svg{filter:drop-shadow(0 0 34px rgba(255,43,28,.75))}
