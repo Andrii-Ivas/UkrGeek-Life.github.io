@@ -22,9 +22,9 @@ const shots = [
   ['Комплект', 'усе, що йде разом: коробка, зарядка, документи']
 ];
 ---
-<SubPage title="Фото для OLX" path="/olx" crumb="/olx" description="Безкоштовна студія фото для OLX і маркетплейсів: покращення фото прямо в браузері і готовий промпт на 10 кадрів. Фото нікуди не завантажуються.">
+<SubPage title="Фото для OLX" path="/olx" crumb="/olx" description="Безкоштовна студія фото для OLX і маркетплейсів: покращення фото прямо в браузері, промпт на 10 кадрів і генерація фото через ШІ на цій же сторінці.">
   <h1 class="t">/OLX STUDIO</h1>
-  <p class="me">Продаєш щось на OLX? Закинь до 10 фото: я вирівняю світло й баланс білого, підкручу різкість, обріжу під потрібний формат і стисну без втрати якості. Усе рахується на твоєму пристрої, фото нікуди не завантажуються.</p>
+  <p class="me">Продаєш щось на OLX? Закинь до 10 фото: я вирівняю світло й баланс білого, підкручу різкість, обріжу під потрібний формат і стисну без втрати якості. Потім тут же згенеруєш серію кадрів через ШІ. Покращення рахується на твоєму пристрої, на сервер фото йдуть тільки коли сам натиснеш «Згенерувати».</p>
 
   <section class="olx">
     <h2>1. Покращити фото</h2>
@@ -43,8 +43,8 @@ const shots = [
   </section>
 
   <section class="olx">
-    <h2>2. 10 кадрів через ШІ</h2>
-    <p class="muted">Як це працює: копіюєш промпт, відкриваєш Gemini або ChatGPT, додаєш свої фото й вставляєш промпт. ШІ видасть серію в одному стилі під обраний майданчик, а ще заголовок і опис оголошення. Для обох потрібен твій безкоштовний акаунт Google або OpenAI. Сам товар промпт міняти забороняє, щоб покупець отримав те, що бачив.</p>
+    <h2>2. Налаштування і промпт</h2>
+    <p class="muted">Ці поля йдуть і в генерацію на кроці 3. Або копіюєш промпт, відкриваєш Gemini або ChatGPT, додаєш свої фото й вставляєш промпт. ШІ видасть серію в одному стилі під обраний майданчик, а ще заголовок і опис оголошення. Для обох потрібен твій безкоштовний акаунт Google або OpenAI. Сам товар промпт міняти забороняє, щоб покупець отримав те, що бачив.</p>
     <div class="pf">
       <label>Що продаєш<input id="p-item" type="text" placeholder="наприклад: кросівки Nike Air Max 90, розмір 43"></label>
       <label>Стан<select id="p-cond"><option>новий, з біркою</option><option selected>вживаний, у доброму стані</option><option>вживаний, є сліди використання</option><option>на запчастини</option></select></label>
@@ -59,6 +59,23 @@ const shots = [
       <a class="svcb" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-ai>◎ ВІДКРИТИ CHATGPT</a>
     </div>
     <p class="muted" id="aihint">Кнопки Gemini і ChatGPT спершу копіюють промпт, тож у чаті його залишиться тільки вставити.</p>
+  </section>
+
+  <section class="olx" id="gen">
+    <h2>3. Згенерувати фото тут</h2>
+    <p class="muted">ШІ бере твої фото з кроку 1 і робить нові кадри під обраний майданчик, прямо на цій сторінці. Працює через Puter: потрібен безкоштовний акаунт Puter, у ньому є місячний безкоштовний ліміт, і генерації йдуть з твого ліміту, а не з чужої картки. Фото відправляються в Puter і в обрану модель (Google або OpenAI) тільки після натискання кнопки.</p>
+    <div class="opts gopts">
+      <label>Модель <select id="g-model"><option value="gemini-3.1-flash-image">Google Gemini (Nano Banana)</option><option value="gpt-image-2.6-flare">OpenAI GPT Image</option></select></label>
+      <label>Скільки кадрів <select id="g-n">{[1,2,3,4,5,6,7,8,9,10].map((n) => <option value={n} selected={n === 10}>{n}</option>)}</select></label>
+    </div>
+    <div class="row">
+      <button type="button" class="svcb" id="g-go">✦ ЗГЕНЕРУВАТИ</button>
+      <button type="button" class="svcb" id="g-login" hidden>⇢ УВІЙТИ В PUTER</button>
+      <button type="button" class="svcb" id="g-stop" hidden>■ СТОП</button>
+    </div>
+    <p class="muted" id="g-st" aria-live="polite"></p>
+    <div class="olxg" id="g-out"></div>
+    <p class="muted">ШІ може змінити дрібниці. Перед публікацією звір кожен кадр із товаром, а дефекти показуй на справжніх фото: покупець має отримати те, що бачив.</p>
   </section>
 
   <script>
@@ -163,5 +180,74 @@ ${SHOTS.map((s, i) => `${i + 1}. ${s}`).join('\n')}
     document.querySelectorAll<HTMLAnchorElement>('[data-ai]').forEach((a) => a.addEventListener('click', () => { navigator.clipboard?.writeText($('prompt').textContent || '').then(() => { $('aihint').textContent = '✓ Промпт скопійовано. У чаті додай фото і встав промпт.'; }).catch(() => {}); }));
     buildPrompt();
     $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('prompt').textContent || ''); $('copy').textContent = '✓ СКОПІЙОВАНО'; } catch { $('copy').textContent = 'виділи текст і скопіюй'; } setTimeout(() => ($('copy').textContent = '⧉ СКОПІЮВАТИ ПРОМПТ'), 2200); });
+
+    /* ---------- генерація через Puter (користувач платить своїм безкоштовним лімітом) ---------- */
+    const SHOT_EN = ['main hero shot, product at a 3/4 angle, fully in frame', 'straight front view, centered, no perspective distortion', 'back view, the whole reverse side', 'side view', 'top or bottom view, showing whatever is there (sole, base, ports)', 'close-up detail of material texture, seams, buttons', 'close-up of brand label, logo, model or serial marking', 'close-up of the visible defects, honest and clear', 'scale shot: product held in a hand or next to a familiar everyday object', 'the full set: everything included in the box laid out neatly'];
+    const ASPECT: Record<string, string> = { '1.3333': '4:3', '1': '1:1', '0.75': '3:4' };
+    let stopGen = false, busy = false;
+    const gst = (t: string) => ($('g-st').textContent = t);
+    function loadPuter(): Promise<any> {
+      const w = window as any; if (w.puter) return Promise.resolve(w.puter);
+      return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://js.puter.com/v2/'; sc.onload = () => (w.puter ? res(w.puter) : rej(new Error('load'))); sc.onerror = () => rej(new Error('load')); document.head.append(sc); });
+    }
+    function shotPrompt(i: number) {
+      const v = (id: string) => ($(id) as HTMLInputElement).value.trim();
+      const po = plat.selectedOptions[0];
+      const item = v('p-item') || 'the product shown in the reference photos';
+      const def = v('p-def');
+      const bg = v('p-bg') || po.dataset.bg || 'clean light background';
+      return `Professional e-commerce product photo for a ${po.textContent!.split(' · ')[0]} listing. Product: ${item}. Condition: ${v('p-cond')}.
+Shot: ${SHOT_EN[i % SHOT_EN.length]}.
+Background: ${bg} (the background may be described in Ukrainian; follow it).
+Soft even lighting, no blown highlights, correct white balance, natural colors. Product sharp, centered, filling 70-85% of the frame. No text, no watermark, no frame, no extra objects.
+Use the attached reference photos as the only source of truth. Keep the product exactly the same: shape, color, logos, size, parts. Do not remove or hide defects${def ? ` (must stay visible: ${def})` : ''}. Do not invent details that are not visible in the references.`;
+    }
+    function errText(e: any) {
+      const c = e?.error?.code || e?.code || e?.error || '';
+      const m = String(e?.error?.message || e?.message || '');
+      if (/insufficient_funds|402/.test(c + m)) return 'Закінчився безкоштовний ліміт Puter на цей місяць.';
+      if (/moderation/.test(c + m)) return 'Фільтр моделі відхилив кадр. Зміни опис товару і спробуй ще раз.';
+      if (/load/.test(m)) return 'Не вдалося завантажити Puter. Перевір інтернет або блокувальник реклами.';
+      return 'Модель не відповіла. Спробуй ще раз або обери іншу модель.';
+    }
+    async function generate() {
+      if (busy) return;
+      if (!files.length) { gst('Спершу додай фото на кроці 1.'); document.querySelector('.drop')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      busy = true; stopGen = false; ($('g-go') as HTMLButtonElement).disabled = true;
+      let puter: any;
+      try { gst('Підключаю Puter…'); puter = await loadPuter(); }
+      catch (e) { gst(errText(e)); busy = false; ($('g-go') as HTMLButtonElement).disabled = false; return; }
+      if (!(await puter.auth.isSignedIn())) {
+        gst('Увійди в безкоштовний акаунт Puter, потім натисни «Згенерувати» ще раз.');
+        ($('g-login') as HTMLButtonElement).hidden = false; busy = false; ($('g-go') as HTMLButtonElement).disabled = false; return;
+      }
+      ($('g-login') as HTMLButtonElement).hidden = true; ($('g-stop') as HTMLButtonElement).hidden = false;
+      const n = +($('g-n') as HTMLSelectElement).value, model = ($('g-model') as HTMLSelectElement).value;
+      const aspect = ASPECT[($('ratio') as HTMLSelectElement).value] || ASPECT[plat.selectedOptions[0].dataset.r || ''] || '4:3';
+      const inputs = files.map((f) => f.blob);
+      const out = $('g-out'); out.innerHTML = '';
+      let ok = 0;
+      for (let i = 0; i < n && !stopGen; i++) {
+        const card = document.createElement('figure'); card.className = 'olxf'; card.innerHTML = `<div class="ld">кадр ${i + 1}/${n}: ${SHOTS[i % SHOTS.length].split(' — ')[0]}…</div>`; out.append(card);
+        gst(`Генерую кадр ${i + 1} з ${n}…`);
+        try {
+          const img: HTMLImageElement = await puter.ai.txt2img(shotPrompt(i), { model, aspect_ratio: aspect, input_images: inputs });
+          const name = `olx-ai-${String(i + 1).padStart(2, '0')}.png`;
+          card.innerHTML = `<img class="gi" alt="Кадр ШІ ${i + 1}"><figcaption><span>${SHOTS[i % SHOTS.length].split(' — ')[0]}</span><a class="svcb" target="_blank" rel="noopener" download="${name}">⬇ ЗБЕРЕГТИ</a></figcaption>`;
+          (card.querySelector('img') as HTMLImageElement).src = img.src; (card.querySelector('a') as HTMLAnchorElement).href = img.src; ok++;
+        } catch (e) {
+          const t = errText(e); card.innerHTML = `<div class="er">${t}</div>`;
+          if (/ліміт|Puter\./.test(t)) { stopGen = true; gst(t); }
+        }
+      }
+      ($('g-stop') as HTMLButtonElement).hidden = true; ($('g-go') as HTMLButtonElement).disabled = false; busy = false;
+      if (!/ліміт|Puter\./.test($('g-st').textContent || '')) gst(ok ? `Готово: ${ok} з ${n}. Збережи потрібні кадри, посилання тимчасові.` : 'Жоден кадр не вийшов. Спробуй іншу модель.');
+    }
+    $('g-go').addEventListener('click', generate);
+    $('g-stop').addEventListener('click', () => { stopGen = true; gst('Зупиняю після поточного кадру…'); });
+    $('g-login').addEventListener('click', async () => {
+      try { const puter = (window as any).puter; await puter.auth.signIn(); ($('g-login') as HTMLButtonElement).hidden = true; generate(); }
+      catch { gst('Вхід у Puter скасовано або браузер заблокував вікно. Дозволь спливаючі вікна для сайту.'); }
+    });
   </script>
 </SubPage>

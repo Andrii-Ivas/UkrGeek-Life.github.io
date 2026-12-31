@@ -98,7 +98,13 @@ $('smap').innerHTML=MENU.map((m,i)=>`<div><b><a href="#${m.id}">[${i}] ${m.n}</a
 /* ================= static render ================= */
 $('idx').innerHTML=idx.map((x,i)=>`<li><span>[${String(i+1).padStart(2,'0')}]</span><span><b>${x[0]}:</b> ${x[1]}</span></li>`).join('');
 $('launch').innerHTML=MENU.slice(1).map((m,i)=>`<a href="#${m.id}">[${i+1}] ${m.n}</a>`).join('')+PAGES.map(p=>`<a href="${p.href}">${p.n}</a>`).join('')+'<button type="button" data-intro>▶ INTRO</button>';
-$('leds').innerHTML=[...Array(90)].map(()=>{const r=Math.random();return `<i class="${r<.12?'r':r<.4?'a':''}" style="animation-delay:${(-Math.random()*4).toFixed(2)}s;animation-duration:${(1+Math.random()*3).toFixed(2)}s"></i>`}).join('');
+/* панель індикаторів у стилі MU-TH-UR (Чужий): один зелений фосфор, різні яскравості, випадкові перемикання */
+{const L=$('leds'),N=96,lv=()=>{const r=Math.random();return r<.45?0:r<.78?1:r<.94?2:3};
+L.innerHTML=[...Array(N)].map((_,i)=>`<i class="l${lv()}${i%7===3?' w':''}"></i>`).join('');
+const cells=[...L.children] as HTMLElement[];
+const tick=()=>{if(!document.hidden&&!document.documentElement.classList.contains('pref-still')){const k=2+Math.floor(Math.random()*6),s0=Math.floor(Math.random()*N),run=Math.random()<.25;
+for(let j=0;j<k;j++){const c=cells[run?(s0+j)%N:Math.floor(Math.random()*N)];c.className='l'+lv()+(c.classList.contains('w')?' w':'')}}
+setTimeout(tick,140+Math.random()*620)};tick()}
 const idLines=idx.map((x,i)=>`[${String(i+1).padStart(2,'0')}] ${x[0].toUpperCase()}: ${x[1]}`).join('<br>');
 $('m-id').innerHTML=`<div>${idLines}<br><br>${idLines}<br><br></div>`;
 $('m-ar').innerHTML=PJ.slice(0,7).map(p=>'> '+esc(p.n.toUpperCase())).join('<br>')+'<br>+ '+(PJ.length-7)+' MORE';
