@@ -3,7 +3,7 @@
 import HeaderActions from './HeaderActions.astro';
 ---
 <header>
-  <a class="brand" href="#home">[<b>UKRGEEKLIFE</b>] :: ANDRII IVAS</a>
+  <a class="brand" href="#home" aria-label="UkrGeekLife · Andrii Ivas, на головну"><img class="eye-a" src="/eye.svg" width="44" height="44" alt="" decoding="async"><img class="eye-s" src="/eye-static.svg" width="44" height="44" alt="" decoding="async" loading="lazy"></a>
   <div class="hud"><span>KYIV <b id="clock">--:--:--</b></span><span>SESSION <b id="sess">00:00</b></span></div>
   <button class="hic" id="b-scan" type="button" aria-expanded="false" aria-controls="d-scan" aria-label="Трекер руху і скан відвідувача"><canvas id="hrad" width="84" height="84" aria-hidden="true"></canvas><span>TRACKER</span></button>
   <button class="hic core" id="b-core" type="button" aria-expanded="false" aria-controls="d-core" aria-label="ШІ-ядро L.E.I.L.A.">
