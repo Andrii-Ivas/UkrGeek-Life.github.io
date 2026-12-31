@@ -1,5 +1,14 @@
 ---
 import SubPage from '../components/SubPage.astro';
+const platforms = [
+  { id: 'olx', n: 'OLX', r: '1.3333', bg: 'світлий нейтральний фон або охайний інтерʼєр, денне світло', note: 'горизонталь 4:3' },
+  { id: 'prom', n: 'Prom.ua', r: '1', bg: 'чистий білий фон, мʼяка тінь', note: 'квадрат на білому' },
+  { id: 'rozetka', n: 'Rozetka', r: '1', bg: 'чистий білий фон без тіней і декору', note: 'квадрат, білий фон' },
+  { id: 'shafa', n: 'Shafa.ua', r: '0.75', bg: 'світлий однотонний фон, річ на вішаку або на манекені', note: 'вертикаль 3:4, одяг' },
+  { id: 'kidstaff', n: 'Kidstaff', r: '1', bg: 'світлий фон, акуратно розкладена річ', note: 'квадрат, дитячі речі' },
+  { id: 'izi', n: 'IZI.ua', r: '1.3333', bg: 'світлий нейтральний фон, денне світло', note: 'горизонталь 4:3' },
+  { id: 'fb', n: 'Facebook Marketplace', r: '1', bg: 'охайний домашній фон, денне світло', note: 'квадрат' }
+];
 const shots = [
   ['Головний кадр', 'товар на 3/4, увесь у кадрі, рівне світло'],
   ['Спереду', 'прямо, по центру, без перспективних спотворень'],
@@ -23,6 +32,7 @@ const shots = [
       <label class="drop" for="ph"><i class="fa-solid fa-camera" aria-hidden="true"></i><b>Обрати фото</b><small>до 10 штук · JPG, PNG, HEIC з галереї телефона</small></label>
       <input id="ph" type="file" accept="image/*" multiple hidden>
       <div class="opts">
+        <label>Майданчик <select id="plat">{platforms.map((p) => <option value={p.id} data-r={p.r} data-bg={p.bg}>{p.n} · {p.note}</option>)}</select></label>
         <label>Формат <select id="ratio"><option value="0">як є</option><option value="1.3333">4:3 (OLX)</option><option value="1">1:1 (квадрат)</option><option value="0.75">3:4 (вертикаль)</option></select></label>
         <label>Сила <select id="power"><option value="0.6">легко</option><option value="1" selected>норм</option><option value="1.4">сильно</option></select></label>
         <label><input id="wb" type="checkbox" checked> баланс білого</label>
@@ -33,17 +43,22 @@ const shots = [
   </section>
 
   <section class="olx">
-    <h2>2. Промпт для ШІ на 10 кадрів</h2>
-    <p class="muted">Для Gemini, ChatGPT чи іншого редактора фото. Вставляєш свої фото й цей промпт, отримуєш серію в одному стилі. Сам товар промпт міняти забороняє, щоб покупець отримав те, що бачив.</p>
+    <h2>2. 10 кадрів через ШІ</h2>
+    <p class="muted">Як це працює: копіюєш промпт, відкриваєш Gemini або ChatGPT, додаєш свої фото й вставляєш промпт. ШІ видасть серію в одному стилі під обраний майданчик, а ще заголовок і опис оголошення. Для обох потрібен твій безкоштовний акаунт Google або OpenAI. Сам товар промпт міняти забороняє, щоб покупець отримав те, що бачив.</p>
     <div class="pf">
       <label>Що продаєш<input id="p-item" type="text" placeholder="наприклад: кросівки Nike Air Max 90, розмір 43"></label>
       <label>Стан<select id="p-cond"><option>новий, з біркою</option><option selected>вживаний, у доброму стані</option><option>вживаний, є сліди використання</option><option>на запчастини</option></select></label>
-      <label>Фон<select id="p-bg"><option>чистий білий фон, мʼяка тінь</option><option>світло-сірий студійний фон</option><option>дерев'яний стіл, денне світло</option><option>темний фон, контрастне світло</option></select></label>
+      <label>Фон<select id="p-bg"><option value="">як радить майданчик</option><option>чистий білий фон, мʼяка тінь</option><option>світло-сірий студійний фон</option><option>дерев'яний стіл, денне світло</option><option>темний фон, контрастне світло</option></select></label>
       <label>Дефекти, які треба показати<input id="p-def" type="text" placeholder="наприклад: потертість на лівому носку"></label>
     </div>
     <div class="shots">{shots.map(([h, p], i) => <div><b>{i + 1}. {h}</b><small>{p}</small></div>)}</div>
     <pre class="prompt" id="prompt"></pre>
-    <button type="button" class="svcb" id="copy">⧉ СКОПІЮВАТИ ПРОМПТ</button>
+    <div class="row olxai">
+      <button type="button" class="svcb" id="copy">⧉ СКОПІЮВАТИ ПРОМПТ</button>
+      <a class="svcb" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" data-ai>✦ ВІДКРИТИ GEMINI</a>
+      <a class="svcb" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-ai>◎ ВІДКРИТИ CHATGPT</a>
+    </div>
+    <p class="muted" id="aihint">Кнопки Gemini і ChatGPT спершу копіюють промпт, тож у чаті його залишиться тільки вставити.</p>
   </section>
 
   <script>
@@ -109,20 +124,25 @@ const shots = [
     ($('ph') as HTMLInputElement).addEventListener('change', (e) => { const l = (e.target as HTMLInputElement).files; if (l && l.length) run(l); });
     $('all').addEventListener('click', async () => { for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob); a.download = f.name; document.body.append(a); a.click(); a.remove(); await new Promise((r) => setTimeout(r, 350)); } });
 
+    const plat = document.getElementById('plat') as HTMLSelectElement;
+    const syncPlat = () => { const o = plat.selectedOptions[0]; ($('ratio') as HTMLSelectElement).value = o.dataset.r || '0'; ($('p-bg') as HTMLSelectElement).value = ''; buildPrompt(); };
     /* ---------- генератор промпту ---------- */
     const SHOTS = Array.from(document.querySelectorAll('.shots b')).map((b, i) => `${b.textContent} — ${document.querySelectorAll('.shots small')[i].textContent}`);
     function buildPrompt() {
       const v = (id: string) => ($(id) as HTMLInputElement).value.trim();
       const item = v('p-item') || '[назва товару, модель, розмір]';
       const def = v('p-def');
+      const po = plat.selectedOptions[0];
+      const bg = v('p-bg') || po.dataset.bg || 'чистий світлий фон';
+      const ratio = ({ '1.3333': '4:3 горизонтально', '1': '1:1 квадрат', '0.75': '3:4 вертикально' } as Record<string, string>)[po.dataset.r || ''] || '4:3';
       $('prompt').textContent =
-`Ти професійний предметний фотограф для оголошень на OLX.
+`Ти професійний предметний фотограф і копірайтер для оголошень на ${po.textContent!.split(' · ')[0]}.
 Я додаю свої фото товару: ${item}. Стан: ${v('p-cond')}.
 
 Зроби серію з 10 фото для оголошення, в одному стилі:
-- фон: ${v('p-bg')};
+- фон: ${bg};
 - рівне мʼяке світло без пересвітів, правильний баланс білого, природні кольори;
-- товар різкий, по центру, займає 70–85% кадру; формат 4:3, 1600 px по довгій стороні;
+- товар різкий, по центру, займає 70–85% кадру; формат ${ratio}, 1600 px по довгій стороні;
 - без тексту, водяних знаків, рамок і зайвих предметів.
 
 Кадри:
@@ -131,9 +151,16 @@ ${SHOTS.map((s, i) => `${i + 1}. ${s}`).join('\n')}
 Жорсткі правила:
 - не змінюй сам товар: форму, колір, логотипи, розмір, комплектацію;
 - не прибирай і не зафарбовуй дефекти${def ? ` (обовʼязково видно: ${def})` : ''}, лише показуй їх чітко;
-- не додавай деталей, яких немає на моїх фото; якщо ракурсу бракує, напиши, яке фото мені доробити.`;
+- не додавай деталей, яких немає на моїх фото; якщо ракурсу бракує, напиши, яке фото мені доробити.
+
+Після фото напиши для ${po.textContent!.split(' · ')[0]}:
+- заголовок до 70 символів з брендом, моделлю і головною характеристикою;
+- опис 5–8 речень: стан, комплектація, розміри, дефекти чесно, як забрати або відправити;
+- 5 ключових слів для пошуку.`;
     }
     document.querySelectorAll('.pf input, .pf select').forEach((el) => el.addEventListener('input', buildPrompt));
+    plat.addEventListener('change', syncPlat); syncPlat();
+    document.querySelectorAll<HTMLAnchorElement>('[data-ai]').forEach((a) => a.addEventListener('click', () => { navigator.clipboard?.writeText($('prompt').textContent || '').then(() => { $('aihint').textContent = '✓ Промпт скопійовано. У чаті додай фото і встав промпт.'; }).catch(() => {}); }));
     buildPrompt();
     $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('prompt').textContent || ''); $('copy').textContent = '✓ СКОПІЙОВАНО'; } catch { $('copy').textContent = 'виділи текст і скопіюй'; } setTimeout(() => ($('copy').textContent = '⧉ СКОПІЮВАТИ ПРОМПТ'), 2200); });
   </script>

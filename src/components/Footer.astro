@@ -1,8 +1,13 @@
 ---
-// Footer: частина інтерфейсу UkrGeekLife
+// Footer: на головній карту сайту малює скрипт, на окремих сторінках вона рендериться одразу
+import { MENU, PAGES } from '../data/site';
+interface Props { base?: string }
+const { base = '' } = Astro.props;
 ---
 <footer>
-  <nav class="smap" id="smap" aria-label="Карта сайту"></nav>
+  <nav class="smap" id="smap" aria-label="Карта сайту">{base && <>
+    {MENU.map((m, i) => <div><b><a href={`${base}#${m.id}`}>[{i}] {m.n}</a></b>{m.subs.map((x) => <a href={`${base}#${m.id}-${x[0]}`}>{x[1]}</a>)}</div>)}
+    <div><b>ЩЕ</b>{PAGES.map((p) => <a href={p.href}>{p.n}</a>)}</div></>}</nav>
   <div class="sys">[ SYS: 4_CATS | 2_DOGS | 1_RAT | 1_TURTLE ]</div>
   <div class="icons">
     <a href="https://x.com/Andrii_Ivas" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
@@ -12,5 +17,5 @@
     <a href="https://open.spotify.com/playlist/1BG0k1dDJN14PczoyvSD6T" target="_blank" rel="noopener" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
     <a href="https://www.instagram.com/andrii_photographer/" target="_blank" rel="noopener" aria-label="Instagram фото"><i class="fa-solid fa-camera"></i></a>
   </div>
-  <div>© 2025 UkrGeekLife | Andrii Ivas | NO FORGIVENESS</div>
+  <div>© 2017–2026 UkrGeekLife | Andrii Ivas | NO FORGIVENESS</div>
 </footer>

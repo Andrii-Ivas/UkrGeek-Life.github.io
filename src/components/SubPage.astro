@@ -1,31 +1,34 @@
 ---
-// Каркас окремих сторінок: шапка, хлібні крихти, футер
+// Каркас окремих сторінок: та сама шапка, рамка й футер, що й на головній
 import Base from '../layouts/Base.astro';
-import { MENU, PAGES } from '../data/site';
-interface Props { title: string; description: string; path: string; crumb: string }
+import HeaderActions from './HeaderActions.astro';
+import Footer from './Footer.astro';
+import { PAGES } from '../data/site';
+interface Props { title: string; description: string; path: string; crumb: string; wide?: boolean }
 const { title, description, path, crumb } = Astro.props;
 ---
 <Base title={`${title} · UkrGeekLife`} description={description} path={path}>
-  <div class="sub">
-    <header class="subh">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="spg">
+    <header>
       <a class="brand" href="/">[<b>UKRGEEKLIFE</b>] :: ANDRII IVAS</a>
-      <nav aria-label="Сторінки">
-        <a href="/">/HOME</a>
-        {PAGES.map((p) => <a href={p.href} aria-current={p.href === path ? 'page' : undefined}>{p.n}</a>)}
-      </nav>
+      <div class="hud"><span>KYIV <b id="clock">--:--:--</b></span></div>
+      <HeaderActions />
+      <a class="pwr" href="/map" aria-label="Карта сайту" title="Карта сайту"><i class="fa-solid fa-power-off" aria-hidden="true"></i></a>
     </header>
-    <main class="subm">
-      <div class="path">root@ukrgeek:~{crumb}$ ls</div>
-      <slot />
+    <nav class="pnav" aria-label="Сторінки">
+      <a href="/">/HOME</a>
+      {PAGES.map((p) => <a href={p.href} aria-current={p.href === path ? 'page' : undefined}>{p.n}</a>)}
+    </nav>
+    <main>
+      <section class="view on spv">
+        <div class="path">root@ukrgeek:~{crumb}$ ls</div>
+        <slot />
+      </section>
     </main>
-    <footer class="subf">
-      <nav class="smap" aria-label="Карта сайту">
-        {MENU.map((m, i) => (
-          <div><b><a href={`/#${m.id}`}>[{i}] {m.n}</a></b>{m.subs.map((x) => <a href={`/#${m.id}-${x[0]}`}>{x[1]}</a>)}</div>
-        ))}
-        <div><b>ЩЕ</b>{PAGES.map((p) => <a href={p.href}>{p.n}</a>)}</div>
-      </nav>
-      <div>© 2026 UkrGeekLife | Andrii Ivas | NO FORGIVENESS</div>
-    </footer>
+    <Footer base="/" />
   </div>
+  <script>
+    import '../scripts/shell';
+  </script>
 </Base>

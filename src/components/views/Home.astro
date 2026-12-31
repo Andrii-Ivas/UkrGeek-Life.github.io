@@ -20,7 +20,17 @@
         <div class="L mid" data-d=".3">
           <button class="mon" type="button" data-go="identity" style="grid-area:a"><span class="scr"><span class="sx scrollx" id="m-id"></span></span><span class="tag">01 · IDENTITY</span><i class="pl"></i></button>
           <button class="mon" type="button" data-go="arsenal" style="grid-area:b"><span class="scr amb"><span class="sx" id="m-ar"></span></span><span class="tag">02 · ARSENAL</span><i class="pl"></i></button>
-          <button class="mon main" type="button" data-intro style="grid-area:c" aria-label="Переглянути інтро каналу"><span class="scr"><canvas id="mnoise" width="96" height="72" aria-hidden="true"></canvas><span class="mtx"><span><span class="lg disp rgb">UKRAINIAN<br>GEEKLIFE</span><span class="ln2" style="display:block">TRANSMISSION 01 · CHANNEL INTRO</span><span class="pb"><i class="fa-solid fa-play"></i></span></span></span></span><span class="tag">00 · MAIN SCREEN</span><i class="pl on"></i></button>
+          <div class="mon main tvm" style="grid-area:c" id="tv">
+            <div class="scr tvscr">
+              <canvas id="mnoise" width="96" height="72" aria-hidden="true"></canvas>
+              <div class="tvp" id="tvp"></div>
+              <div class="tvn" id="tvn" hidden><div class="tvsl" aria-live="polite"></div><div class="tvc"><button type="button" class="tvb" id="tvprev" aria-label="Попередня новина">◀</button><div class="tvd"></div><button type="button" class="tvb" id="tvnext" aria-label="Наступна новина">▶</button></div></div>
+              <button type="button" class="tvmsg" id="tvmsg" hidden></button>
+              <span class="crt" aria-hidden="true"></span>
+            </div>
+            <div class="tvbar"><span class="tag">00 · MAIN SCREEN</span><span class="tvctl"><button type="button" class="tvk2" id="tvsnd" hidden aria-pressed="false">🔇 ЗВУК</button><button type="button" class="tvk2" id="tvskip" hidden>✕ ПРОПУСТИТИ</button><button type="button" class="tvk2" id="tvreplay">▶ ІНТРО</button></span></div>
+            <i class="pl on"></i>
+          </div>
           <button class="mon" type="button" data-go="media" style="grid-area:d"><span class="scr"><span class="sx scrollx" id="m-vi"></span></span><span class="tag">04 · VIDEO</span><i class="pl"></i></button>
           <button class="mon" type="button" data-drawer="scan" style="grid-area:e"><span class="scr amb"><span class="sx" id="m-sc"></span></span><span class="tag">03 · TRACKER</span><i class="pl on"></i></button>
         </div>

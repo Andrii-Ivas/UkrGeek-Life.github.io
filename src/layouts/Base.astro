@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css';
+import Prefs from '../components/Prefs.astro';
 interface Props { title?: string; description?: string; path?: string }
 const {
   title = 'UkrGeekLife — Andrii Ivas',
@@ -39,6 +40,8 @@ const person = {
   <script type="application/ld+json" set:html={JSON.stringify(person)} />
 </head>
 <body>
+  <script is:inline>try{var p=JSON.parse(localStorage.getItem('ug-prefs')||'{}'),c=document.documentElement.classList;if(p.rain===false)c.add('pref-norain');if(p.crt===false)c.add('pref-nocrt');if(p.motion===false)c.add('pref-still');if(p.contrast)c.add('pref-contrast');if(p.fs==='l')c.add('pref-fs-l');if(p.fs==='xl')c.add('pref-fs-xl')}catch(e){}</script>
   <slot />
+  <Prefs />
 </body>
 </html>

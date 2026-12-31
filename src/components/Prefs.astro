@@ -1,0 +1,19 @@
+---
+// Налаштування сайту: одне вікно для всіх сторінок, зберігається тільки в цьому браузері
+---
+<dialog id="prefs" aria-labelledby="prefs-h">
+  <form method="dialog" class="prefs">
+    <div class="prefs-h"><h2 id="prefs-h" class="disp">CONFIG // НАЛАШТУВАННЯ</h2><button value="close" aria-label="Закрити">✕</button></div>
+    <label class="pr"><span>Matrix-дощ на фоні</span><input type="checkbox" data-pref="rain"></label>
+    <label class="pr"><span>CRT-шум і мерехтіння</span><input type="checkbox" data-pref="crt"></label>
+    <label class="pr"><span>Анімації</span><input type="checkbox" data-pref="motion"></label>
+    <label class="pr"><span>Висока контрастність</span><input type="checkbox" data-pref="contrast"></label>
+    <div class="pr"><span>Розмір тексту</span><span class="seg" role="radiogroup" aria-label="Розмір тексту">
+      <label><input type="radio" name="fs" value="m" data-pref="fs">A</label><label><input type="radio" name="fs" value="l" data-pref="fs">A+</label><label><input type="radio" name="fs" value="xl" data-pref="fs">A++</label></span></div>
+    <p class="muted">Звук трекера й голос ядра вмикаються на головній у /SYSTEM. Налаштування живуть тільки в цьому браузері.</p>
+    <div class="prefs-f"><button type="button" data-prefs-reset>СКИНУТИ</button><button value="close" class="ok">ГОТОВО</button></div>
+  </form>
+</dialog>
+<script>
+  import '../scripts/prefs';
+</script>
