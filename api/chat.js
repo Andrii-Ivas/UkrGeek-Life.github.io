@@ -1,11 +1,33 @@
 // ВАРТА-27: LLM-ядро сайту UkrGeekLife (Vercel Serverless Function)
-// Потрібна змінна середовища у Vercel: ANTHROPIC_API_KEY.
-// Необовʼязково: CLAUDE_MODEL (за замовчуванням claude-opus-5-6), CHAT_DAILY_LIMIT (за замовчуванням 20).
+// Безкоштовно: GEMINI_API_KEY (Google AI Studio, безкоштовний рівень), GEMINI_MODEL (за замовч. gemini-3.5-flash).
+// Платно (за бажанням): ANTHROPIC_API_KEY, CLAUDE_MODEL (за замовч. claude-opus-5-6). Якщо задано обидва ключі, береться Gemini.
+// CHAT_DAILY_LIMIT: повідомлень на відвідувача на день (за замовч. 20). Без ключів сайт сам працює на скрипті.
 import Anthropic from "@anthropic-ai/sdk";
 
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-6";
 const DAILY_LIMIT = Number(process.env.CHAT_DAILY_LIMIT || 20);
-const client = new Anthropic(); // читає ANTHROPIC_API_KEY
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null; // читає ANTHROPIC_API_KEY
+
+async function askGemini(messages) {
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: SYSTEM }] },
+        contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 400 },
+      }),
+    }
+  );
+  if (r.status === 429) return { status: 429 };
+  if (!r.ok) return { status: 502 };
+  const d = await r.json();
+  const text = (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+  return { status: 200, reply: text || "…", model: GEMINI_MODEL };
+}
 
 const SYSTEM = `Ти ВАРТА-27, нейроядро сайту ukrgeek-life.pp.ua. Сайт належить Андрію Івасю, і ти говориш як його ядро: сухо, з чорним гумором, коротко, в естетиці терміналу космічної станції.
 Правила:
@@ -31,7 +53,7 @@ const hits = new Map(); // простий ліміт на інстанс: ip -> 
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "no key" });
+  if (!process.env.GEMINI_API_KEY && !process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "no key" });
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon";
   const day = new Date().toISOString().slice(0, 10);
@@ -47,6 +69,16 @@ export default async function handler(req, res) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 500) }));
   if (!messages.length || messages[messages.length - 1].role !== "user")
     return res.status(400).json({ error: "bad messages" });
+
+  if (process.env.GEMINI_API_KEY) {
+    try {
+      const g = await askGemini(messages);
+      if (g.status !== 200) return res.status(g.status).json({ error: "upstream" });
+      return res.status(200).json({ reply: g.reply, model: g.model });
+    } catch {
+      return res.status(500).json({ error: "server" });
+    }
+  }
 
   try {
     const response = await client.beta.messages.create({
