@@ -5,6 +5,7 @@ import HeaderActions from './HeaderActions.astro';
 import Footer from './Footer.astro';
 import { PAGES } from '../data/site';
 import HudBar from './HudBar.astro';
+import NewYear from './NewYear.astro';
 import LeilaEye from './LeilaEye.astro';
 import MenuButton from './MenuButton.astro';
 import { getNews } from '../data/news';
@@ -26,6 +27,7 @@ const here = section ?? path;
       <MenuButton href="/map" />
     </header>
     <HudBar news={getNews()} />
+    <NewYear />
     <nav class="pnav" aria-label="Сторінки">
       <a href="/">/HOME</a>
       {PAGES.map((p) => <a href={p.href} aria-current={p.href === here ? 'page' : undefined}>{p.n}</a>)}

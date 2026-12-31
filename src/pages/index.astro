@@ -16,6 +16,7 @@ import System from '../components/views/System.astro';
 import Contact from '../components/views/Contact.astro';
 import { getNews } from '../data/news';
 import HudBar from '../components/HudBar.astro';
+import NewYear from '../components/NewYear.astro';
 const news = getNews();
 ---
 <Base>
@@ -24,6 +25,7 @@ const news = getNews();
   <div class="shake">
     <Header />
     <HudBar news={news} />
+    <NewYear />
     <Menu />
     <Drawers />
     <main id="main" tabindex="-1">
