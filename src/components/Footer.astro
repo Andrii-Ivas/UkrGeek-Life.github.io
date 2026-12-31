@@ -14,6 +14,9 @@ const { base = '' } = Astro.props;
     <ul>{ARK.map((a) => <li>{a.photo ? <a href={a.photo} target="_blank" rel="noopener"><img src={a.photo} alt={`${a.k}: ${a.n}`} loading="lazy" width="96" height="96"></a> : <span class="arkph" aria-hidden="true">?</span>}<b>{a.k}</b><small>{a.photo ? a.n : `${a.n} · фото скоро`}</small></li>)}</ul>
   </div>
   <div class="icons">
+    <a href="https://www.youtube.com/@UkrGeekLife" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+    <a href="https://www.instagram.com/ivas_andrii/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+    <a href="https://www.linkedin.com/in/ivas-andre/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
     <a href="https://x.com/Andrii_Ivas" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
     <a href="https://www.facebook.com/Andrii.Ivas/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
     <a href="https://www.tumblr.com/andre-ivas" target="_blank" rel="noopener" aria-label="Tumblr"><i class="fa-brands fa-tumblr"></i></a>

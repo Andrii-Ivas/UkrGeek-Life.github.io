@@ -672,3 +672,9 @@ header .sup{margin:0 8px}
 @keyframes mdot{0%{opacity:1}30%,100%{opacity:.45}}
 html.pref-still .mnu:hover rect{animation:none;opacity:1}
 @media(max-width:560px){.mnu{padding:0 11px}.mnu span{display:none}header .brand b{font-size:12px}header .brand span{font-size:8px}}
+
+/* однакова ширина рядків напису: обидва по 11 знаків моноширинного шрифту, крок символу однаковий */
+header .brand b,header .brand span{text-align:left;text-align-last:auto}
+header .brand b{font-size:16px;letter-spacing:.12em}
+header .brand span{font-size:10px;letter-spacing:calc(16px * .6 + 16px * .12 - 1ch)}
+@media(max-width:560px){header .brand b{font-size:12px}header .brand span{font-size:8px;letter-spacing:calc(12px * .6 + 12px * .12 - 1ch)}}
