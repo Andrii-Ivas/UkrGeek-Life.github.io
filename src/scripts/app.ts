@@ -569,6 +569,8 @@ const C={
  matrix:()=>{rainOn=!rainOn;cv.style.display=rainOn?'':'none';tsay('matrix rain: '+(rainOn?'ON':'OFF'),'ok')},
  crt:()=>{const on=document.body.classList.toggle('live');tsay('crt noise: '+(on?'ON':'OFF'),'ok')},
  slava:()=>{tsay('СЛАВА УКРАЇНІ!','ua1');tsay('ГЕРОЯМ СЛАВА!','ua2')},
+ ark:()=>tsay('ARK MANIFEST: 3 × CAT · 2 × DOG · 1 × TURTLE. Фото екіпажу у футері: натисни рядок [ SYS ].'),
+ pets:()=>C.ark(),
  sudo:()=>tsay('Permission denied. NO FORGIVENESS.','er'),
  dossier:()=>{DOSK.forEach(([k,v])=>tsay(k.padEnd(9)+' '+v,'cy'));nav('identity-dossier')},cv:()=>C.dossier(),whois:()=>C.dossier(),
  timeline:()=>{TL.forEach(([d,h])=>tsay(`[${d}] ${h}`,'cy'));nav('identity-timeline')},

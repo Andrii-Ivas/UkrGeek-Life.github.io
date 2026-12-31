@@ -641,3 +641,13 @@ header .sup:hover{background:#fff;border-color:#fff;box-shadow:0 0 22px rgba(255
 html.pref-still header .sup i{animation:none}
 @media(max-width:1000px){header .sup{display:inline-flex!important}}
 @media(max-width:760px){header .sup{display:inline-flex!important;padding:0 13px}header .sup span{display:none}}
+
+/* пасхалка: екіпаж ковчега у футері */
+footer button.sys{all:unset;cursor:pointer;color:#8fbf9a;letter-spacing:.08em;padding:6px 0}
+footer button.sys:hover,footer button.sys[aria-expanded=true]{color:var(--g);text-shadow:0 0 8px rgba(0,255,65,.6)}
+.ark{border:1px solid #1f3a26;background:rgba(0,12,4,.9);padding:12px;margin:8px 0}
+.arkh{color:var(--amb);letter-spacing:.18em;font-size:.75rem;margin-bottom:10px}
+.ark ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ark li{display:grid;justify-items:center;gap:4px;text-align:center}
+.ark img,.arkph{width:96px;height:96px;object-fit:cover;border:1px solid var(--g);display:grid;place-items:center;color:var(--dim);font-size:28px;background:#020}
+.ark small{color:#6fae80;font-size:.7rem}

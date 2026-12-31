@@ -67,3 +67,10 @@ export const PAGES: Page[] = [
   { href: '/blog', n: '/BLOG', d: 'Записи, зміни, думки. Без маркетингу.', icon: 'fa-pen-nib' },
   { href: '/map', n: '/MAP', d: 'Уся карта сайту на одній сторінці.', icon: 'fa-sitemap' }
 ];
+
+// Екіпаж «ковчега»: пасхалка у футері й команда ark у терміналі. photo: шлях до фото в public/ark/, коли Андрій їх надішле.
+export const ARK: { k: string; n: string; photo?: string }[] = [
+  { k: 'CAT_01', n: 'кіт' }, { k: 'CAT_02', n: 'кіт' }, { k: 'CAT_03', n: 'кіт' },
+  { k: 'DOG_01', n: 'собака' }, { k: 'DOG_02', n: 'собака' },
+  { k: 'TURTLE_01', n: 'черепаха' }
+];
