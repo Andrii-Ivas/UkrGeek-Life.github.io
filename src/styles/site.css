@@ -565,3 +565,11 @@ html.pref-fs-l body{zoom:1.12}html.pref-fs-xl body{zoom:1.25}
 .tvctl{display:flex;gap:6px}.tvk2{all:unset;cursor:pointer;font-size:10px;font-weight:800;letter-spacing:.08em;color:#2d2b22;border:1px solid #6d6853;padding:2px 7px;border-radius:3px;background:rgba(255,255,255,.18)}.tvk2:hover{background:#2d2b22;color:#e9e4d2}
 html.pref-nocrt .crt{animation:none;background:none}html.pref-nocrt .crt::after{display:none}
 .tvm{padding-bottom:10px!important}
+/* hidden завжди ховає, навіть з all:unset */
+[hidden]{display:none!important}
+@media (max-width:1440px){header .hud,header .icons{display:none}}
+@media (max-width:1180px){header .hic span{display:none}.hic{padding:3px}}
+.tvbar .tag{white-space:nowrap}.tvctl{flex-wrap:wrap;justify-content:flex-end}
+.tvs b.rgb{text-shadow:0 0 10px rgba(0,255,65,.35)}
+#mnoise{z-index:0}
+.tvm.news #mnoise{opacity:.08}

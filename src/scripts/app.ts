@@ -624,12 +624,12 @@ const killTV=()=>{try{TVP&&TVP.destroy()}catch(e){}TVP=null;tvp.innerHTML=''};
 const tvSay=t=>{tvmsg.hidden=!t;tvmsg.textContent=t||''};
 const slideHTML=s=>`<a class="tvs" href="${esc(s.href)}"${s.ext?' target="_blank" rel="noopener"':''}><span class="tvk">${esc(s.k)}</span><b class="disp rgb">${esc(s.h)}</b><span class="tvt">${esc(s.t)}</span><span class="tvgo">→ ${esc(s.go||'ВІДКРИТИ')}</span></a>`;
 const showSlide=i=>{if(!NEWS.length)return;tvIdx=(i+NEWS.length)%NEWS.length;const sl=tvn.querySelector('.tvsl');sl.classList.remove('in');sl.innerHTML=slideHTML(NEWS[tvIdx]);void sl.offsetWidth;sl.classList.add('in');tvn.querySelectorAll('.tvd button').forEach((b,j)=>b.setAttribute('aria-current',String(j===tvIdx)))};
-const tvNews=()=>{killTV();tv.classList.remove('playing');tvSay('');$('tvsnd').hidden=true;$('tvskip').hidden=true;$('tvreplay').hidden=false;tvn.hidden=false;
+const tvNews=()=>{killTV();tv.classList.remove('playing');tv.classList.add('news');tvSay('');$('tvsnd').hidden=true;$('tvskip').hidden=true;$('tvreplay').hidden=false;tvn.hidden=false;
   if(!tvn.dataset.init){tvn.dataset.init='1';tvn.querySelector('.tvd').innerHTML=NEWS.map((_,j)=>`<button type="button" aria-label="Новина ${j+1}"></button>`).join('');
     tvn.querySelector('.tvd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSlide([...b.parentNode.children].indexOf(b))});
     $('tvprev').addEventListener('click',()=>showSlide(tvIdx-1));$('tvnext').addEventListener('click',()=>showSlide(tvIdx+1))}
   showSlide(tvIdx);clearInterval(tvTimer);if(!still&&UP().motion!==false)tvTimer=setInterval(()=>{if(!tv.matches(':hover,:focus-within')&&!document.hidden)showSlide(tvIdx+1)},7000)};
-const tvIntro=async()=>{clearInterval(tvTimer);tvn.hidden=true;tv.classList.add('playing');killTV();tvStarted=false;
+const tvIntro=async()=>{clearInterval(tvTimer);tvn.hidden=true;tv.classList.remove('news');tv.classList.add('playing');killTV();tvStarted=false;
   $('tvreplay').hidden=true;$('tvskip').hidden=false;$('tvsnd').hidden=false;$('tvsnd').textContent='🔇 ЗВУК';$('tvsnd').setAttribute('aria-pressed','false');
   if(SANDBOX){tvNews();return}
   tvp.innerHTML='<div id="tvyt"></div>';const ok=await loadYT();if(!tv.classList.contains('playing'))return;
