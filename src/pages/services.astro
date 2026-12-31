@@ -7,10 +7,8 @@ const cards: Card[] = [
   { id: 'air', icon: 'fa-wind', h: 'Повітря в Києві', p: 'Європейський індекс якості повітря, PM2.5 і PM10. Open-Meteo.', live: true },
   { id: 'fx', icon: 'fa-hryvnia-sign', h: 'Курс НБУ', p: 'Офіційний курс гривні до долара, євро і злотого на сьогодні.', live: true },
   { id: 'power', icon: 'fa-bolt', h: 'Світло в Києві', p: 'Графік відключень за твоєю чергою на сьогодні й завтра. Оновлюється сам. Дані: Світлобот, CC BY 4.0.', live: true },
-  { id: 'water', icon: 'fa-faucet-drip', h: 'Вода в Києві', p: 'Відкритого машинного джерела відключень води поки немає. Тут офіційні сторінки, де їх публікують.', live: false, links: [['Новини КМДА', 'https://kyivcity.gov.ua/news/']] },
+  { id: 'water', icon: 'fa-faucet-drip', h: 'Вода в Києві', p: 'Аварійні й планові відключення води з офіційного сайту Київводоканалу. Пошук за вулицею. Оновлюється сам кожні 30 хвилин.', live: true },
   { id: 'alert', icon: 'fa-tower-broadcast', h: 'Повітряна тривога', p: 'Живих даних тут не показую, поки немає офіційного ключа API: застаріла позначка «тривоги немає» небезпечна. Офіційна мапа:', live: false, links: [['Мапа тривог', 'https://alerts.in.ua/']] },
-  { id: 'offgrid', icon: 'fa-car-battery', h: 'Мій Off-Grid', p: 'Стан інвертора MUST PV18 і AGM-банку наживо, якщо колись виведу його в мережу.', live: false },
-  { id: 'strava', icon: 'fa-person-biking', h: 'Strava', p: 'Мої заїзди і кілометри. Чекає посилання на профіль.', live: false }
 ];
 ---
 <SubPage title="Сервіси" path="/services" crumb="/services" description="Корисне на день від UkrGeekLife: погода і повітря в Києві, курс НБУ. Кожен віджет вантажиться тільки на запит.">
@@ -21,6 +19,7 @@ const cards: Card[] = [
       <article class={`svcc${c.live || c.href ? '' : ' soon'}`} data-svc={c.id}>
         <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.href || c.live ? 'READY' : c.links ? 'LINK' : 'SOON'}</span></header>
         <p>{c.p}</p>
+        {c.id === 'water' && <label class="pwg">Вулиця <input id="wq" type="search" placeholder="наприклад: Липська" maxlength="40" aria-label="Пошук за вулицею"></label>}
         {c.id === 'power' && <label class="pwg">Черга <select id="pwgroup" aria-label="Черга відключень"><option value="">обери після завантаження</option></select></label>}
         {c.href ? <a class="svcb" href={c.href}>→ ВІДКРИТИ</a> : c.live ? <button type="button" class="svcb">▶ ЗАВАНТАЖИТИ</button> : c.links ? <div class="row">{c.links.map(([t, u]) => <a class="svcb" href={u} target="_blank" rel="noopener noreferrer">↗ {t}</a>)}</div> : <div class="todo">// TODO: джерело даних</div>}
         <div class="svco" aria-live="polite"></div>
@@ -32,6 +31,19 @@ const cards: Card[] = [
     const KYIV = 'latitude=50.45&longitude=30.52&timezone=Europe%2FKyiv';
     const row = (k: string, v: string) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
     const loaders: Record<string, () => Promise<string>> = {
+      async water() {
+        const r = await fetch('https://raw.githubusercontent.com/Andrii-Ivas/UkrGeek-Life.github.io/data/water.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error(String(r.status));
+        const d = await r.json() as { source: string; updated_at: string; items: { date: string; type: string; summary: string; streets: string[]; noWater: boolean; restored: boolean }[] };
+        const q = ((document.getElementById('wq') as HTMLInputElement).value || '').toLowerCase().replace(/[’'`]/g, '’').trim();
+        const days = (iso: string) => Math.floor((Date.now() - new Date(iso + 'T12:00:00+02:00').getTime()) / 864e5);
+        let items = d.items.filter((i) => days(i.date) <= (q ? 60 : 7));
+        if (q) items = items.filter((i) => i.streets.some((s) => s.replace(/['`]/g, '’').includes(q)) || i.summary.toLowerCase().includes(q));
+        const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+        const list = items.slice(0, 8).map((i) => `<li><span class="wd">${i.date.split('-').reverse().join('.')}${i.type === 'planned' ? ' · планове' : ''}${i.restored ? ' · відновлено' : i.noWater ? ' · <b class="er">без води</b>' : ''}</span>${esc(i.summary)}</li>`).join('');
+        const head = q ? `За запитом «${esc(q)}» за 60 днів: ${items.length}` : `За тиждень повідомлень: ${items.length}`;
+        return `<p><b>${head}.</b></p>${list ? `<ul class="wl">${list}</ul>` : '<p class="muted">Нічого не знайдено.</p>'}<p class="muted">Оновлено ${new Date(d.updated_at).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' })}. Джерело: <a href="${d.source}" target="_blank" rel="noopener">сайт Київводоканалу</a>, там повний текст і адреси. Деталі по будинку: 15-81.</p>`;
+      },
       async power() {
         const BASE = 'https://raw.githubusercontent.com/Svitlobot-official/timetables/main/';
         const sel = document.getElementById('pwgroup') as HTMLSelectElement;
@@ -86,6 +98,7 @@ const cards: Card[] = [
         return pick.map((x) => row(x.cc, `${x.rate.toFixed(2)} ₴`)).join('') + row('Дата', pick[0]?.exchangedate ?? '—');
       }
     };
+    document.getElementById('wq')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); (document.querySelector('[data-svc=water] .svcb') as HTMLButtonElement)?.click(); } });
     document.querySelectorAll<HTMLElement>('.svcc').forEach((card) => {
       const btn = card.querySelector<HTMLButtonElement>('.svcb');
       const out = card.querySelector<HTMLElement>('.svco')!;

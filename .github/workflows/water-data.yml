@@ -1,0 +1,40 @@
+# Кожні 30 хвилин оновлює дані про відключення води (data/water.json у гілці data).
+# Сайт читає їх з raw.githubusercontent.com. Сам сайт при цьому не перезбирається.
+name: Water outages data
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/water.mjs, .github/workflows/water-data.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: water-data
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/water.mjs
+      - name: Publish to data branch
+        run: |
+          cd data
+          git init -q -b data
+          git config user.name "ukrgeek-data-bot"
+          git config user.email "noreply@ukrgeek-life.pp.ua"
+          git add water.json
+          git commit -q -m "water data $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

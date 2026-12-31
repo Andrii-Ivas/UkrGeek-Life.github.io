@@ -573,3 +573,5 @@ html.pref-nocrt .crt{animation:none;background:none}html.pref-nocrt .crt::after{
 .tvs b.rgb{text-shadow:0 0 10px rgba(0,255,65,.35)}
 #mnoise{z-index:0}
 .tvm.news #mnoise{opacity:.08}
+.pwg input{font:13px 'JetBrains Mono',monospace;background:#001a07;color:#00ff41;border:1px solid rgba(0,255,65,.4);padding:4px 6px;margin-left:6px;width:min(220px,60%)}
+.wl{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px;font-size:.82rem}.wl li{border-left:2px solid var(--g);padding-left:8px}.wd{display:block;color:var(--amb);font-size:.72rem}
