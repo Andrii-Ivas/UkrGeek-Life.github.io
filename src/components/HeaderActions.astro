@@ -1,9 +1,8 @@
 ---
-// Кнопки в шапці на всіх сторінках: налаштування, вхід, реєстрація (або кабінет, коли ти увійшов)
+// Кнопки в шапці на всіх сторінках: налаштування (шестерня), акаунт (вхід і реєстрація в одному), або кабінет, коли ти увійшов
 ---
 <div class="hact">
-  <button type="button" class="hbtn" data-prefs aria-haspopup="dialog" aria-controls="prefs" aria-label="Налаштування сайту" title="Налаштування сайту"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>НАЛАШТУВАННЯ</span></button>
-  <a class="hbtn" href="/cabinet#login" data-auth="out" title="Увійти"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span class="hk">ВХІД</span></a>
-  <a class="hbtn hbtn-reg" href="/cabinet#register" data-auth="out" title="Реєстрація"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span>РЕЄСТРАЦІЯ</span></a>
+  <button type="button" class="hbtn hico" data-prefs aria-haspopup="dialog" aria-controls="prefs" aria-label="Налаштування сайту і доступність" title="Налаштування і доступність"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+  <a class="hbtn hico" href="/cabinet#login" data-auth="out" aria-label="Вхід або реєстрація" title="Вхід / реєстрація"><i class="fa-solid fa-user" aria-hidden="true"></i></a>
   <a class="hbtn" href="/cabinet" data-auth="in" hidden title="Мій кабінет"><i class="fa-solid fa-user-astronaut" aria-hidden="true"></i><span class="hk" data-auth-name>КАБІНЕТ</span></a>
 </div>

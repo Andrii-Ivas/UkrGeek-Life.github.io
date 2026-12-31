@@ -5,6 +5,7 @@ import HeaderActions from './HeaderActions.astro';
 import Footer from './Footer.astro';
 import { PAGES } from '../data/site';
 import HudBar from './HudBar.astro';
+import LeilaEye from './LeilaEye.astro';
 import { getNews } from '../data/news';
 interface Props { title: string; description: string; path: string; crumb: string; wide?: boolean }
 const { title, description, path, crumb } = Astro.props;
@@ -13,8 +14,10 @@ const { title, description, path, crumb } = Astro.props;
   <canvas id="rain" aria-hidden="true"></canvas>
   <div class="spg">
     <header>
-      <a class="brand" href="/">[<b>UKRGEEKLIFE</b>] :: ANDRII IVAS</a>
+      <a class="hic core logo" href="/#system-core" aria-label="L.E.I.L.A., ШІ-ядро сайту: поговорити на головній"><LeilaEye ids={false} /></a>
+      <a class="brand" href="/" aria-label="UkrGeekLife, Andrii Ivas: на головну"><b>UKRGEEKLIFE</b><span>ANDRII IVAS</span></a>
       <div class="hud"><span>KYIV <b id="clock">--:--:--</b></span></div>
+      <a class="sup" href="https://www.privat24.ua/send/381nj" target="_blank" rel="noopener" aria-label="Донат: підтримати UkrGeekLife (Privat24)" title="Підтримати проєкт"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>ДОНАТ</span></a>
       <HeaderActions />
       <a class="pwr" href="/map" aria-label="Карта сайту" title="Карта сайту"><i class="fa-solid fa-power-off" aria-hidden="true"></i></a>
     </header>
@@ -23,7 +26,7 @@ const { title, description, path, crumb } = Astro.props;
       <a href="/">/HOME</a>
       {PAGES.map((p) => <a href={p.href} aria-current={p.href === path ? 'page' : undefined}>{p.n}</a>)}
     </nav>
-    <main>
+    <main id="main" tabindex="-1">
       <section class="view on spv">
         <div class="path">root@ukrgeek:~{crumb}$ ls</div>
         <slot />

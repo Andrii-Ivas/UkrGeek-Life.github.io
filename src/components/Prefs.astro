@@ -1,16 +1,30 @@
 ---
-// Налаштування сайту: одне вікно для всіх сторінок, зберігається тільки в цьому браузері
+// Налаштування сайту й доступність: одне вікно для всіх сторінок, зберігається тільки в цьому браузері
 ---
 <dialog id="prefs" aria-labelledby="prefs-h">
   <form method="dialog" class="prefs">
-    <div class="prefs-h"><h2 id="prefs-h" class="disp">CONFIG // НАЛАШТУВАННЯ</h2><button value="close" aria-label="Закрити">✕</button></div>
-    <label class="pr"><span>Matrix-дощ на фоні</span><input type="checkbox" data-pref="rain"></label>
-    <label class="pr"><span>CRT-шум і мерехтіння</span><input type="checkbox" data-pref="crt"></label>
-    <label class="pr"><span>Анімації</span><input type="checkbox" data-pref="motion"></label>
-    <label class="pr"><span>Висока контрастність</span><input type="checkbox" data-pref="contrast"></label>
+    <div class="prefs-h"><h2 id="prefs-h" class="disp">CONFIG // НАЛАШТУВАННЯ</h2><button value="close" aria-label="Закрити налаштування">✕</button></div>
+
+    <h3 class="prh">Рух і ефекти</h3>
+    <label class="pr"><span>Анімації та рух<small>Вимкни, якщо від руху на екрані паморочиться в голові або є ризик нападу. Зупиняє і Matrix-дощ.</small></span><input type="checkbox" data-pref="motion"></label>
+    <label class="pr"><span>CRT-шум і мерехтіння<small>Ефект старого монітора поверх сторінки.</small></span><input type="checkbox" data-pref="crt"></label>
+
+    <h3 class="prh">Зір і читання</h3>
+    <div class="pr"><span>Контраст</span><span class="seg" role="radiogroup" aria-label="Контраст">
+      <label><input type="radio" name="contrast" value="n" data-pref="contrast">Звичайний</label><label><input type="radio" name="contrast" value="h" data-pref="contrast">Високий</label><label><input type="radio" name="contrast" value="max" data-pref="contrast">Максимальний</label></span></div>
     <div class="pr"><span>Розмір тексту</span><span class="seg" role="radiogroup" aria-label="Розмір тексту">
-      <label><input type="radio" name="fs" value="m" data-pref="fs">A</label><label><input type="radio" name="fs" value="l" data-pref="fs">A+</label><label><input type="radio" name="fs" value="xl" data-pref="fs">A++</label></span></div>
-    <p class="muted">Звук трекера й голос ядра вмикаються на головній у /SYSTEM. Налаштування живуть тільки в цьому браузері.</p>
+      <label><input type="radio" name="fs" value="m" data-pref="fs" aria-label="Звичайний">A</label><label><input type="radio" name="fs" value="l" data-pref="fs" aria-label="Більший">A+</label><label><input type="radio" name="fs" value="xl" data-pref="fs" aria-label="Великий">A++</label><label><input type="radio" name="fs" value="xxl" data-pref="fs" aria-label="Дуже великий">A+++</label></span></div>
+    <div class="pr"><span>Шрифт<small>Читабельний: Inter без засічок, легший для читання з дислексією.</small></span><span class="seg" role="radiogroup" aria-label="Шрифт">
+      <label><input type="radio" name="font" value="term" data-pref="font">Термінал</label><label><input type="radio" name="font" value="read" data-pref="font">Читабельний</label></span></div>
+    <label class="pr"><span>Більші інтервали<small>Більше місця між рядками, словами й літерами.</small></span><input type="checkbox" data-pref="space"></label>
+    <label class="pr"><span>Підкреслювати посилання</span><input type="checkbox" data-pref="links"></label>
+
+    <h3 class="prh" data-tts>Озвучка</h3>
+    <label class="pr" data-tts><span>Озвучувати елементи<small>Читає вголос кнопку, посилання чи поле, на яке ти переходиш клавішею Tab або натискаєш.</small></span><input type="checkbox" data-pref="tts"></label>
+    <div class="pr" data-tts><span>Прочитати сторінку<small>Або виділи текст і натисни Alt+Shift+R. Esc зупиняє.</small></span><span class="seg"><button type="button" id="prefs-read">▶ ЧИТАТИ</button><button type="button" id="prefs-stop">■ СТОП</button></span></div>
+    <p class="muted" id="tts-note" data-tts>Голос бере твоя система, текст нікуди не відправляється.</p>
+
+    <p class="muted">Налаштування живуть тільки в цьому браузері. Якщо в системі ввімкнено «Зменшити рух» або «Більший контраст», сайт це враховує сам.</p>
     <div class="prefs-f"><button type="button" data-prefs-reset>СКИНУТИ</button><button value="close" class="ok">ГОТОВО</button></div>
   </form>
 </dialog>

@@ -1,35 +1,102 @@
-// Налаштування сайту: localStorage 'ug-prefs', класи на <html>, подія 'ug-prefs' для головної сторінки.
-export type Prefs = { rain: boolean; crt: boolean; motion: boolean; contrast: boolean; fs: 'm' | 'l' | 'xl' };
+// Налаштування сайту й доступність: localStorage 'ug-prefs', класи на <html>, подія 'ug-prefs' для головної сторінки.
+// Дощ вмикає для всього сайту тільки адмін (src/data/flags.json → <meta name="ug-rain">). Відвідувач може лише зупинити весь рух.
+export type Contrast = 'n' | 'h' | 'max';
+export type Prefs = { rain: boolean; crt: boolean; motion: boolean; contrast: Contrast; fs: 'm' | 'l' | 'xl' | 'xxl'; font: 'term' | 'read'; space: boolean; links: boolean; tts: boolean };
 const KEY = 'ug-prefs';
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DEF: Prefs = { rain: !reduce, crt: !reduce, motion: !reduce, contrast: false, fs: 'm' };
+const moreContrast = typeof matchMedia === 'function' && matchMedia('(prefers-contrast: more)').matches;
+const siteRain = (document.querySelector('meta[name="ug-rain"]') as HTMLMetaElement | null)?.content !== 'off';
+const DEF: Omit<Prefs, 'rain'> = { crt: !reduce, motion: !reduce, contrast: moreContrast ? 'h' : 'n', fs: 'm', font: 'term', space: false, links: false, tts: false };
 
 export function getPrefs(): Prefs {
-  try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEF }; }
+  let s: Record<string, unknown> = {};
+  try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* немає */ }
+  const contrast: Contrast = s.contrast === true ? 'h' : s.contrast === false ? 'n' : (['n', 'h', 'max'].includes(String(s.contrast)) ? s.contrast as Contrast : DEF.contrast);
+  const p = { ...DEF, ...s, contrast } as Prefs;
+  p.rain = siteRain && p.motion;
+  return p;
 }
 function apply(p: Prefs) {
   const c = document.documentElement.classList;
-  c.toggle('pref-norain', !p.rain); c.toggle('pref-nocrt', !p.crt); c.toggle('pref-still', !p.motion);
-  c.toggle('pref-contrast', p.contrast); c.toggle('pref-fs-l', p.fs === 'l'); c.toggle('pref-fs-xl', p.fs === 'xl');
+  c.toggle('pref-norain', !p.rain); c.toggle('pref-nocrt', !p.crt || p.contrast === 'max'); c.toggle('pref-still', !p.motion);
+  c.toggle('pref-contrast', p.contrast !== 'n'); c.toggle('pref-max', p.contrast === 'max');
+  c.toggle('pref-fs-l', p.fs === 'l'); c.toggle('pref-fs-xl', p.fs === 'xl'); c.toggle('pref-fs-xxl', p.fs === 'xxl');
+  c.toggle('pref-read', p.font === 'read'); c.toggle('pref-space', p.space); c.toggle('pref-links', p.links);
 }
 export function setPrefs(patch: Partial<Prefs>) {
-  const p = { ...getPrefs(), ...patch };
+  const { rain: _r, ...p } = { ...getPrefs(), ...patch };
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* приватний режим */ }
-  apply(p); sync(p);
-  window.dispatchEvent(new CustomEvent('ug-prefs', { detail: p }));
+  const full = getPrefs(); apply(full); sync(full);
+  if (!full.tts) stopSpeak();
+  window.dispatchEvent(new CustomEvent('ug-prefs', { detail: full }));
 }
 function sync(p: Prefs) {
   document.querySelectorAll<HTMLInputElement>('#prefs [data-pref]').forEach((i) => {
     const k = i.dataset.pref as keyof Prefs;
-    if (i.type === 'radio') i.checked = p[k] === i.value; else i.checked = !!p[k];
+    if (i.type === 'radio') i.checked = String(p[k]) === i.value; else i.checked = !!p[k];
   });
 }
+
+/* ---------- озвучка (Web Speech API, усе локально в браузері) ---------- */
+const synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
+let voice: SpeechSynthesisVoice | null = null;
+const pickVoice = () => { const v = synth?.getVoices() || []; voice = v.find((x) => /^uk/i.test(x.lang)) || null; };
+if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
+function chunks(t: string): string[] {
+  const out: string[] = []; let cur = '';
+  for (const part of t.replace(/\s+/g, ' ').split(/(?<=[.!?…:;])\s+/)) {
+    if ((cur + ' ' + part).length > 220) { if (cur) out.push(cur); cur = part.slice(0, 400); } else cur = cur ? cur + ' ' + part : part;
+  }
+  if (cur) out.push(cur); return out;
+}
+export function speak(text: string, queue = false) {
+  if (!synth || !text.trim()) return;
+  if (!queue) synth.cancel();
+  for (const c of chunks(text)) { const u = new SpeechSynthesisUtterance(c); u.lang = voice?.lang || 'uk-UA'; if (voice) u.voice = voice; u.rate = 1; synth.speak(u); }
+}
+export function stopSpeak() { synth?.cancel(); }
+function nameOf(el: Element): string {
+  const h = el as HTMLElement;
+  const lbl = h.getAttribute('aria-label') || (h as HTMLImageElement).alt || h.getAttribute('title');
+  if (lbl) return lbl;
+  if (h instanceof HTMLInputElement || h instanceof HTMLSelectElement || h instanceof HTMLTextAreaElement) {
+    const ph = h instanceof HTMLSelectElement ? '' : h.placeholder;
+    const l = h.labels?.[0]?.textContent || ph || '';
+    const v = h instanceof HTMLSelectElement ? h.selectedOptions[0]?.textContent || '' : h instanceof HTMLInputElement && (h.type === 'checkbox' || h.type === 'radio') ? (h.checked ? 'увімкнено' : 'вимкнено') : '';
+    return `${l} ${v}`.trim();
+  }
+  return (h.innerText || h.textContent || '').trim().slice(0, 240);
+}
+function readPage() {
+  const sel = getSelection()?.toString() || '';
+  if (sel.trim()) { speak(sel); return; }
+  const root = document.querySelector('main .view.on') || document.querySelector('main') || document.body;
+  speak((root as HTMLElement).innerText || '');
+}
+let lastSpoken = 0;
+document.addEventListener('focusin', (e) => {
+  if (!getPrefs().tts) return;
+  const el = (e.target as Element).closest('a,button,input,select,textarea,[role=button],[tabindex]');
+  if (el && el.id !== 'prefs-read') { lastSpoken = Date.now(); speak(nameOf(el)); }
+});
+document.addEventListener('click', (e) => {
+  if (!getPrefs().tts || Date.now() - lastSpoken < 400) return;
+  const el = (e.target as Element).closest('img[alt],[aria-label],a,button');
+  if (el && !(el as HTMLElement).closest('#prefs .prefs-f, #prefs-read')) speak(nameOf(el));
+});
+document.addEventListener('keydown', (e) => {
+  if (e.altKey && e.shiftKey && (e.key === 'R' || e.key === 'r' || e.code === 'KeyR')) { e.preventDefault(); readPage(); }
+  if (e.key === 'Escape' && synth?.speaking) stopSpeak();
+});
+
 apply(getPrefs());
-(window as unknown as { ugPrefs: unknown }).ugPrefs = { get: getPrefs, set: setPrefs };
+(window as unknown as { ugPrefs: unknown }).ugPrefs = { get: getPrefs, set: setPrefs, speak, stop: stopSpeak };
 
 const dlg = document.getElementById('prefs') as HTMLDialogElement | null;
 if (dlg) {
   sync(getPrefs());
+  if (!synth) dlg.querySelectorAll<HTMLElement>('[data-tts]').forEach((el) => { el.hidden = true; });
+  else if (!voice) setTimeout(() => { const n = dlg.querySelector('#tts-note'); if (n && !voice) n.textContent = 'У системі не знайшовся український голос, тож браузер читатиме голосом за замовчуванням. Додай українську мову в налаштуваннях синтезу мовлення телефона чи компʼютера.'; }, 1200);
   document.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('[data-prefs]');
     if (!b) return;
@@ -40,7 +107,9 @@ if (dlg) {
     const i = e.target as HTMLInputElement; const k = i.dataset.pref as keyof Prefs; if (!k) return;
     setPrefs({ [k]: i.type === 'radio' ? i.value : i.checked } as Partial<Prefs>);
   });
-  dlg.querySelector('[data-prefs-reset]')?.addEventListener('click', () => setPrefs({ ...DEF }));
+  dlg.querySelector('[data-prefs-reset]')?.addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch { /* */ } setPrefs({}); });
+  dlg.querySelector('#prefs-read')?.addEventListener('click', () => { dlg.close(); setTimeout(readPage, 150); });
+  dlg.querySelector('#prefs-stop')?.addEventListener('click', stopSpeak);
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
 

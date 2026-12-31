@@ -407,7 +407,7 @@ const vpnCheck=()=>{const r=[];if(scanData.ipTz&&scanData.ipTz!==tz)r.push('по
   if(navigator.webdriver)r.push('браузер керується автоматизацією');setv('v-vpn',r.length?'схоже на VPN/проксі: '+r.join('; '):scanData.ip?'ознак VPN не видно':'—',r.length?'hot':'')};
 const okIP=(ip,isp,city,cty,itz)=>{setv('v-ip',ip,'hot');if(isp){setv('v-isp',isp);scanData.org=isp}setv('v-city',city||'—');setv('v-cty',cty||'—');scanData.ip=ip;if(city)scanData.city=city;if(itz)scanData.ipTz=itz;vpnCheck()};
 const jt=(u,ms=6000)=>{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);return fetch(u,{signal:ac.signal,referrerPolicy:'no-referrer'}).then(r=>{clearTimeout(t);return r.ok?r.json():Promise.reject()})};
-jt('/api/whoami',4000).then(d=>{if(!d||!d.ip)throw 0;okIP(d.ip,'',[d.city,d.region].filter(Boolean).join(', '),d.country,d.tz);$('netnote').textContent='Адресу визначив мій сервер. Провайдера покаже СКАН МЕРЕЖІ через ipapi.co.'})
+(import.meta.env.PUBLIC_HAS_API?jt('/api/whoami',4000):Promise.reject()).then(d=>{if(!d||!d.ip)throw 0;okIP(d.ip,'',[d.city,d.region].filter(Boolean).join(', '),d.country,d.tz);$('netnote').textContent='Адресу визначив мій сервер. Провайдера покаже СКАН МЕРЕЖІ через ipapi.co.'})
   .catch(()=>{setv('v-ip','натисни СКАН МЕРЕЖІ','off');setv('v-city',tzCity?tzCity+' (за поясом)':'—')});
 $('netscan').addEventListener('click',()=>{const b=$('netscan');b.disabled=true;setv('v-isp','сканую…');
   jt('https://ipapi.co/json/').then(d=>{if(!d||!d.ip)throw 0;okIP(d.ip,d.org,[d.city,d.region].filter(Boolean).join(', '),d.country_name,d.timezone)})
@@ -536,8 +536,8 @@ addEventListener('keydown',e=>{
 });
 
 /* ================= settings ================= */
-const syncSet=()=>{[['set-rain',rainOn],['set-crt',document.body.classList.contains('live')],['set-snd',sndOn],['set-voice',voiceOn]].forEach(([id,v])=>{const b=$(id);b.setAttribute('aria-pressed',String(!!v));b.textContent=v?'ON':'OFF'})};
-$('set-rain').addEventListener('click',()=>{if(window.ugPrefs)window.ugPrefs.set({rain:!rainOn,motion:true});else{rainOn=!rainOn;cv.style.display=rainOn?'':'none'}syncSet()});
+const syncSet=()=>{[['set-rain',UP().motion!==false],['set-crt',document.body.classList.contains('live')],['set-snd',sndOn],['set-voice',voiceOn]].forEach(([id,v])=>{const b=$(id);b.setAttribute('aria-pressed',String(!!v));b.textContent=v?'ON':'OFF'})};
+$('set-rain').addEventListener('click',()=>{if(window.ugPrefs)window.ugPrefs.set({motion:UP().motion===false});syncSet()});
 $('set-crt').addEventListener('click',()=>{const on=!document.body.classList.contains('live');if(window.ugPrefs)window.ugPrefs.set({crt:on});else document.body.classList.toggle('live');syncSet()});
 $('set-snd').addEventListener('click',()=>{$('snd').click();syncSet()});
 $('set-voice').addEventListener('click',()=>{$('voice').click();syncSet()});

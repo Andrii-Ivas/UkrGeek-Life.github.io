@@ -12,5 +12,7 @@ export default defineConfig({
   output: 'static',
   adapter: onVercel ? vercel() : undefined,
   integrations: [sitemap({ filter: (page) => !page.includes('/admin') })],
-  build: { inlineStylesheets: 'auto' }
+  build: { inlineStylesheets: 'auto' },
+  // Чи є серверні маршрути: клієнт не стукає в /api/whoami на GitHub Pages, де його немає. Карти коду в продакшн не потрапляють.
+  vite: { define: { 'import.meta.env.PUBLIC_HAS_API': JSON.stringify(onVercel ? '1' : '') }, build: { sourcemap: false } }
 });

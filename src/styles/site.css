@@ -1,5 +1,5 @@
 
-:root{--g:#00ff41;--dim:#0a8a2a;--amb:#ffb000;--cy:#29f3ff;--mag:#ff2a6d;--panel:rgba(3,10,6,.84);--w:#f2fff5;--line:#0f3d1c;--yel:#ffd500;--blu:#2f7bff}
+:root{--red:#ff2a10;--g:#00ff41;--dim:#0a8a2a;--amb:#ffb000;--cy:#29f3ff;--mag:#ff2a6d;--panel:rgba(3,10,6,.84);--w:#f2fff5;--line:#0f3d1c;--yel:#ffd500;--blu:#2f7bff}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;background:#000}
 body{margin:0;background:#000;color:var(--g);color-scheme:dark;font:15px/1.65 "JetBrains Mono","Courier New",monospace;overflow-x:clip;min-height:100vh}
@@ -78,8 +78,8 @@ header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px
 .hic:hover,.hic[aria-expanded=true]{border-color:var(--g);color:var(--g);box-shadow:0 0 14px rgba(0,255,65,.25)}
 .hic:focus-visible{outline:2px solid var(--w);outline-offset:3px}
 .hic canvas,.hic svg{width:42px;height:42px;display:block;border-radius:50%}
-.hic.core:hover,.hic.core[aria-expanded=true]{border-color:var(--cy);color:var(--cy);box-shadow:0 0 14px rgba(41,243,255,.3)}
-.talk .hic.core svg{filter:drop-shadow(0 0 8px var(--cy))}
+.hic.core:hover,.hic.core[aria-expanded=true]{border-color:var(--red);color:var(--red);box-shadow:0 0 14px rgba(255,42,16,.35)}
+.talk .hic.core svg{filter:drop-shadow(0 0 8px var(--red))}
 .sup{color:#000;background:var(--g);text-decoration:none;font-weight:800;font-size:13px;padding:10px 12px;white-space:nowrap}
 .sup:hover{background:var(--w)}
 .icons{display:flex;gap:2px}
@@ -112,7 +112,7 @@ header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px
 .dh button{background:none;border:1px solid #445;color:#9ab;min-height:44px;padding:0 14px;cursor:pointer;font-weight:700}
 .dh button:hover{border-color:var(--g);color:var(--g)}
 .db{flex:1;overflow-y:auto;padding:18px}
-#d-core .dh h2{color:var(--cy)}
+#d-core .dh h2{color:var(--red)}
 
 /* frame */
 main{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:20px max(3vw,16px) 40px}
@@ -531,7 +531,7 @@ html.pref-norain #rain,html.pref-still #rain{display:none!important}
 html.pref-nocrt #noise,html.pref-nocrt .scan,html.pref-nocrt .vign{display:none!important}
 html.pref-still *,html.pref-still *::before,html.pref-still *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 html.pref-contrast{--dim:#7dffa0;--panel:rgba(0,0,0,.97)}html.pref-contrast body{color:#7dff9c}html.pref-contrast .muted,html.pref-contrast .c{color:#a6f5bd!important}
-html.pref-fs-l body{zoom:1.12}html.pref-fs-xl body{zoom:1.25}
+html.pref-fs-l body{zoom:1.12}html.pref-fs-xl body{zoom:1.25}html.pref-fs-xxl body{zoom:1.4}
 .cab{max-width:560px}.tabs{display:flex;gap:0;margin-bottom:-1px}.tabs button{font:inherit;font-weight:800;letter-spacing:.1em;background:#000;color:#9fdcae;border:1px solid #234a2d;padding:10px 18px;cursor:pointer}.tabs button[aria-selected=true]{background:var(--g);color:#000;border-color:var(--g)}
 .cabf{display:grid;gap:10px}.cabf label{display:grid;gap:4px;font-size:13px;color:#9fdcae}.cabf input{font:15px 'JetBrains Mono',monospace;background:#001a07;color:var(--g);border:1px solid rgba(0,255,65,.45);padding:10px}
 .gbtn{font:inherit;font-weight:800;letter-spacing:.08em;background:#f2fff5;color:#000;border:0;padding:12px;cursor:pointer}.gbtn:hover{background:var(--g)}
@@ -588,3 +588,56 @@ html.pref-nocrt .crt{animation:none;background:none}html.pref-nocrt .crt::after{
 html.pref-still .hb-track{animation:none}
 @media (max-width:700px){.hb-tick{display:none}.hudbar{justify-content:center}}
 .gopts{margin:10px 0}.olxf img.gi{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;display:block;background:#020}
+
+/* шапка v5.2: логотип L.E.I.L.A. ліворуч, напис у два рядки, усі елементи однієї висоти 48px */
+header .hic,header .hbtn,header .sup,header .brand,header .pwr{min-height:48px;height:48px}
+.hic.logo{padding:2px;border-radius:50%;width:48px;flex:none;justify-content:center;border-color:#3a1410}
+.hic.logo svg{width:42px;height:42px}
+.hic.logo .lglow{animation:lpulse 3.8s ease-in-out infinite;transform-origin:50px 50px}
+@keyframes lpulse{0%,100%{opacity:.78}50%{opacity:1}}
+html.pref-still .hic.logo .lglow{animation:none}
+header .brand{display:inline-flex;flex-direction:column;justify-content:center;gap:3px;padding:0 12px;border:1px solid #1f3a26;line-height:1;overflow:visible;font-size:inherit;letter-spacing:0}
+header .brand b{color:var(--g);font-size:15px;letter-spacing:.14em;font-weight:800}
+header .brand span{color:#cfe;font-size:10.5px;letter-spacing:.32em;font-weight:700}
+header .brand:hover{border-color:var(--g)}
+header .brand:focus-visible{outline:2px solid var(--w);outline-offset:3px}
+header .sup{display:inline-flex;align-items:center;box-sizing:border-box}
+header .pwr{width:48px;flex:none;display:grid;place-items:center;box-sizing:border-box}
+@media(max-width:560px){header .brand{padding:0 8px}header .brand b{font-size:12px;letter-spacing:.08em}header .brand span{font-size:9px;letter-spacing:.2em}}
+
+/* доступність v5.2 */
+.skip{position:absolute;left:8px;top:-60px;z-index:100;background:#ffd500;color:#000;font-weight:800;padding:12px 16px;text-decoration:none}
+.skip:focus{top:8px}
+main:focus{outline:none}
+:focus-visible{outline:3px solid #ffd500!important;outline-offset:3px}
+.prh{margin:16px 0 4px;font-size:.78rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.pr small{display:block;color:#6fae80;font-size:.72rem;letter-spacing:0;margin-top:3px;font-weight:400;line-height:1.4;text-transform:none}
+.pr .seg button{all:unset;cursor:pointer;padding:6px 10px;border:1px solid #1f3a26;font-weight:800;font-size:.72rem;letter-spacing:.1em}
+.pr .seg button:hover{border-color:var(--g);color:var(--g)}
+/* шрифт для читання */
+html.pref-read body,html.pref-read button,html.pref-read input,html.pref-read select,html.pref-read textarea,html.pref-read .disp{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:normal}
+/* інтервали за WCAG 1.4.12 */
+html.pref-space body{line-height:1.9!important;letter-spacing:.06em;word-spacing:.16em}
+html.pref-space p,html.pref-space li{margin-bottom:1.2em}
+/* підкреслені посилання */
+html.pref-links a:not(.hbtn):not(.hic):not(.brand):not(.svcb){text-decoration:underline!important;text-underline-offset:3px}
+/* максимальний контраст: чорний фон, білий текст, жовті посилання, без світіння і прозорості */
+html.pref-max{--g:#ffffff;--dim:#e6e6e6;--amb:#ffd500;--cy:#ffd500;--red:#ff6b5a;--w:#ffffff;--panel:#000;--line:#ffffff}
+html.pref-max body{background:#000!important;color:#fff!important}
+html.pref-max *{text-shadow:none!important;box-shadow:none!important}
+html.pref-max .muted,html.pref-max small,html.pref-max .c{color:#f2f2f2!important}
+html.pref-max a{color:#ffd500!important}
+html.pref-max .view,html.pref-max .card,html.pref-max .svcc,html.pref-max .olxf,html.pref-max header,html.pref-max .hudbar,html.pref-max #prefs{background:#000!important;border-color:#fff!important}
+html.pref-max .hbtn,html.pref-max .hic,html.pref-max header .brand,html.pref-max .svcb,html.pref-max button{border-color:#fff!important;color:#fff!important}
+html.pref-max .sup{background:#ffd500!important;color:#000!important}
+html.pref-max #rain,html.pref-max #noise,html.pref-max .scan,html.pref-max .vign,html.pref-max .crt{display:none!important}
+
+/* шапка: іконки замість підписів, виразний донат */
+header .hbtn.hico{width:48px;padding:0;justify-content:center;font-size:17px}
+header .sup{gap:9px;padding:0 18px;font-size:14px;letter-spacing:.16em;font-weight:900;background:var(--g);color:#000;border:1px solid var(--g);box-shadow:0 0 16px rgba(0,255,65,.45);position:relative}
+header .sup i{font-size:15px;animation:hbeat 1.6s ease-in-out infinite}
+header .sup:hover{background:#fff;border-color:#fff;box-shadow:0 0 22px rgba(255,255,255,.5)}
+@keyframes hbeat{0%,60%,100%{transform:scale(1)}20%{transform:scale(1.25)}40%{transform:scale(.95)}}
+html.pref-still header .sup i{animation:none}
+@media(max-width:1000px){header .sup{display:inline-flex!important}}
+@media(max-width:760px){header .sup{display:inline-flex!important;padding:0 13px}header .sup span{display:none}}

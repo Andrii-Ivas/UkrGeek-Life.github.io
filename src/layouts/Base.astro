@@ -1,5 +1,13 @@
 ---
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '@fontsource/jetbrains-mono/800.css';
+import '@fontsource/orbitron/700.css';
+import '@fontsource/orbitron/900.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/700.css';
 import '../styles/site.css';
+import FLAGS from '../data/flags.json';
 import Prefs from '../components/Prefs.astro';
 interface Props { title?: string; description?: string; path?: string }
 const {
@@ -33,14 +41,13 @@ const person = {
   <meta property="og:url" content={url}>
   <meta property="og:locale" content="uk_UA">
   <meta name="twitter:card" content="summary">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <meta name="ug-rain" content={FLAGS.rain ? "on" : "off"}>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script type="application/ld+json" set:html={JSON.stringify(person)} />
 </head>
 <body>
-  <script is:inline>try{var p=JSON.parse(localStorage.getItem('ug-prefs')||'{}'),c=document.documentElement.classList;if(p.rain===false)c.add('pref-norain');if(p.crt===false)c.add('pref-nocrt');if(p.motion===false)c.add('pref-still');if(p.contrast)c.add('pref-contrast');if(p.fs==='l')c.add('pref-fs-l');if(p.fs==='xl')c.add('pref-fs-xl')}catch(e){}</script>
+  <script is:inline>try{var p=JSON.parse(localStorage.getItem('ug-prefs')||'{}'),c=document.documentElement.classList,mm=function(q){return window.matchMedia&&matchMedia(q).matches},rm=mm('(prefers-reduced-motion: reduce)'),mo=p.motion===undefined?!rm:p.motion!==false,ct=p.contrast===true?'h':p.contrast||(mm('(prefers-contrast: more)')?'h':'n'),sr=(document.querySelector('meta[name="ug-rain"]')||{}).content!=='off';if(!sr||!mo)c.add('pref-norain');if(p.crt===false||(p.crt===undefined&&rm)||ct==='max')c.add('pref-nocrt');if(!mo)c.add('pref-still');if(ct!=='n')c.add('pref-contrast');if(ct==='max')c.add('pref-max');if(p.fs)c.add('pref-fs-'+p.fs);if(p.font==='read')c.add('pref-read');if(p.space)c.add('pref-space');if(p.links)c.add('pref-links')}catch(e){}</script>
+  <a class="skip" href="#main">Перейти до змісту</a>
   <slot />
   <Prefs />
 </body>

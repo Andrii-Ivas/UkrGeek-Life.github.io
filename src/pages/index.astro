@@ -26,7 +26,7 @@ const news = getNews();
     <HudBar news={news} />
     <Menu />
     <Drawers />
-    <main>
+    <main id="main" tabindex="-1">
     <Home />
     <script type="application/json" id="news-data" set:html={JSON.stringify(news)} />
     <Identity />
