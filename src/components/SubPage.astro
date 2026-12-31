@@ -6,6 +6,7 @@ import Footer from './Footer.astro';
 import { PAGES } from '../data/site';
 import HudBar from './HudBar.astro';
 import LeilaEye from './LeilaEye.astro';
+import MenuButton from './MenuButton.astro';
 import { getNews } from '../data/news';
 interface Props { title: string; description: string; path: string; crumb: string; wide?: boolean }
 const { title, description, path, crumb } = Astro.props;
@@ -14,12 +15,14 @@ const { title, description, path, crumb } = Astro.props;
   <canvas id="rain" aria-hidden="true"></canvas>
   <div class="spg">
     <header>
+      <div class="hid">
       <a class="hic core logo" href="/#system-core" aria-label="L.E.I.L.A., ШІ-ядро сайту: поговорити на головній"><LeilaEye ids={false} /></a>
       <a class="brand" href="/" aria-label="UkrGeekLife, Andrii Ivas: на головну"><b>UKRGEEKLIFE</b><span>ANDRII IVAS</span></a>
+      </div>
       <div class="hud"><span>KYIV <b id="clock">--:--:--</b></span></div>
       <a class="sup" href="https://www.privat24.ua/send/381nj" target="_blank" rel="noopener" aria-label="Донат: підтримати UkrGeekLife (Privat24)" title="Підтримати проєкт"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>ДОНАТ</span></a>
       <HeaderActions />
-      <a class="pwr" href="/map" aria-label="Карта сайту" title="Карта сайту"><i class="fa-solid fa-power-off" aria-hidden="true"></i></a>
+      <MenuButton href="/map" />
     </header>
     <HudBar news={getNews()} />
     <nav class="pnav" aria-label="Сторінки">

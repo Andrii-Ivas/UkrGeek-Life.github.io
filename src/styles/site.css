@@ -651,3 +651,24 @@ footer button.sys:hover,footer button.sys[aria-expanded=true]{color:var(--g);tex
 .ark li{display:grid;justify-items:center;gap:4px;text-align:center}
 .ark img,.arkph{width:96px;height:96px;object-fit:cover;border:1px solid var(--g);display:grid;place-items:center;color:var(--dim);font-size:28px;background:#020}
 .ark small{color:#6fae80;font-size:.7rem}
+
+/* шапка v5.3 за правилами UX: три зони (ідентичність · статус · дії), сітка 8 px, одна висота 48 px, один акцент (донат) */
+header{gap:8px}
+header .hid{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+header .brand{margin-right:0;border-color:transparent;padding:0 6px;display:inline-grid;align-content:center;justify-items:stretch;gap:5px}
+header .brand b,header .brand span{display:block;text-align:justify;text-align-last:justify;white-space:nowrap}
+header .brand b{font-size:16px;letter-spacing:.12em;line-height:1}
+header .brand span{font-size:10px;letter-spacing:0;line-height:1;color:#bfe9cb}
+header .brand:hover{border-color:transparent}header .brand:hover b{text-shadow:0 0 10px rgba(0,255,65,.6)}
+header .hud{margin-right:16px}
+header .sup{margin:0 8px}
+/* кнопка меню: сітка 3×3 + підпис */
+.mnu{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:9px;height:48px;padding:0 14px 0 12px;border:1px solid var(--g);color:var(--g);font-weight:900;font-size:12px;letter-spacing:.22em;cursor:pointer;text-decoration:none;flex:none;background:rgba(0,20,6,.6)}
+.mnu svg{width:20px;height:20px;display:block}
+.mnu rect{fill:currentColor;opacity:.55;transition:opacity .15s}
+.mnu:hover,.mnu[aria-expanded=true]{background:var(--g);color:#000}
+.mnu:hover rect{animation:mdot .9s steps(1) infinite;animation-delay:calc(var(--d) * .1s)}
+.mnu:focus-visible{outline:3px solid #ffd500;outline-offset:3px}
+@keyframes mdot{0%{opacity:1}30%,100%{opacity:.45}}
+html.pref-still .mnu:hover rect{animation:none;opacity:1}
+@media(max-width:560px){.mnu{padding:0 11px}.mnu span{display:none}header .brand b{font-size:12px}header .brand span{font-size:8px}}
