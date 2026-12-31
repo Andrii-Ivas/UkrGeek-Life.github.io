@@ -61,10 +61,9 @@ export const VID: Record<"popular" | "streams" | "shorts", Video[]> = {
 
 /* Окремі сторінки сайту (не розділи головної) */
 export const PAGES: Page[] = [
-  { href: '/olx', n: '/OLX STUDIO', d: 'Безкоштовно: покращити до 10 фото, отримати промпт і згенерувати нові кадри. Покращення робиться на твоєму пристрої, у генерацію фото йдуть тільки після натискання.', icon: 'fa-camera' },
-  { href: '/cabinet', n: '/CABINET', d: 'Вхід через Google або пошту, профіль і налаштування.', icon: 'fa-user-astronaut' },
-  { href: '/services', n: '/SERVICES', d: 'Погода, повітря, курс НБУ, світло і вода в Києві. Вантажиться тільки на запит.', icon: 'fa-toolbox' },
+  { href: '/services', n: '/SERVICES', d: 'Фото для OLX, погода, повітря, курс НБУ, світло і вода в Києві. Вантажиться тільки на запит.', icon: 'fa-toolbox' },
   { href: '/blog', n: '/BLOG', d: 'Записи, зміни, думки. Без маркетингу.', icon: 'fa-pen-nib' },
+  { href: '/cabinet', n: '/CABINET', d: 'Вхід через Google або пошту, профіль і налаштування.', icon: 'fa-user-astronaut' },
   { href: '/map', n: '/MAP', d: 'Уся карта сайту на одній сторінці.', icon: 'fa-sitemap' }
 ];
 
