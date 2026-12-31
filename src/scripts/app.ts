@@ -1,3 +1,7 @@
+// @ts-nocheck
+// Логіка інтерфейсу UkrGeekLife: рубка, трекер, ядро, термінал, меню.
+// Дані типізовані в src/data/site.ts; цей файл перенесено з v4 як є і типізується поступово.
+import { MENU, PJ, VID, INTRO, LEGACY, DOSK, TL, CULT, STACK, INTS, CHLOG, ROAD, COLLAB, CHANS, KEYS, CAT, DEXP, PAGES } from '../data/site';
 
 {
 const $=id=>document.getElementById(id);
@@ -30,14 +34,14 @@ const mods=['PYTHON','OPENCV','LINUX / UBUNTU','SAMBA','ADB · SCRCPY','ESP32-S3
 
 
 /* ================= menu, drawers, router ================= */
-$('mnav').innerHTML=MENU.map((m,i)=>`<a href="#${m.id}" data-i="${i}" data-r="${m.id}"><span>[${i}]</span> ${m.n}<small>${m.d}</small></a>`).join('');
+$('mnav').innerHTML=MENU.map((m,i)=>`<a href="#${m.id}" data-i="${i}" data-r="${m.id}"><span>[${i}]</span> ${m.n}<small>${m.d}</small></a>`).join('')+PAGES.map(p=>`<a class="ext" href="${p.href}"><span><i class="fa-solid ${p.icon}"></i></span> ${p.n}<small>${p.d}</small></a>`).join('');
 let mAct=0;
 const setSub=i=>{mAct=i;const m=MENU[i];
   $('msub').innerHTML=`<h3>${m.n}</h3><p>${m.d}</p><ul>${m.subs.map((x,j)=>`<li><a href="#${m.id}-${x[0]}"><span>${i}.${j+1}</span>${x[1]}</a></li>`).join('')}</ul>`;
   $('mnav').querySelectorAll('a').forEach(a=>a.classList.toggle('act',+a.dataset.i===i))};
-$('mnav').addEventListener('pointerover',e=>{const a=e.target.closest('a');if(a&&+a.dataset.i!==mAct)setSub(+a.dataset.i)});
-$('mnav').addEventListener('focusin',e=>{const a=e.target.closest('a');if(a&&+a.dataset.i!==mAct)setSub(+a.dataset.i)});
-$('mnav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(matchMedia('(max-width:700px)').matches&&+a.dataset.i!==mAct){e.preventDefault();e.stopPropagation();setSub(+a.dataset.i)}});
+$('mnav').addEventListener('pointerover',e=>{const a=e.target.closest('a');if(a&&a.dataset.i!=null&&+a.dataset.i!==mAct)setSub(+a.dataset.i)});
+$('mnav').addEventListener('focusin',e=>{const a=e.target.closest('a');if(a&&a.dataset.i!=null&&+a.dataset.i!==mAct)setSub(+a.dataset.i)});
+$('mnav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||a.dataset.i==null)return;if(matchMedia('(max-width:700px)').matches&&+a.dataset.i!==mAct){e.preventDefault();e.stopPropagation();setSub(+a.dataset.i)}});
 const menu=$('menu'),pwr=$('pwr'),scrim=$('scrim');
 const openM=v=>{menu.classList.toggle('on',v);pwr.setAttribute('aria-expanded',String(v));if(v){const i=Math.max(0,MENU.findIndex(m=>m.id===curView));setSub(i);menu.querySelector(`#mnav a[data-i="${i}"]`).focus()}};
 pwr.addEventListener('click',()=>{closeD();openM(true)});
@@ -90,10 +94,10 @@ const go=r=>{closeD(true);if(location.hash==='#'+r)show();else location.hash=r};
 MENU.forEach(m=>{const v=$('v-'+m.id);if(!v)return;const nv=document.createElement('nav');nv.className='subnav';nv.setAttribute('aria-label',m.n+' підрозділи');
   nv.innerHTML=m.subs.map(x=>`<a href="#${m.id}-${x[0]}" data-v="${m.id}" data-s="${x[0]}">${x[1]}</a>`).join('');
   const p=v.querySelector(':scope > .path');if(p)p.after(nv);else v.prepend(nv)});
-$('smap').innerHTML=MENU.map((m,i)=>`<div><b><a href="#${m.id}">[${i}] ${m.n}</a></b>${m.subs.map(x=>`<a href="#${m.id}-${x[0]}">${x[1]}</a>`).join('')}</div>`).join('');
+$('smap').innerHTML=MENU.map((m,i)=>`<div><b><a href="#${m.id}">[${i}] ${m.n}</a></b>${m.subs.map(x=>`<a href="#${m.id}-${x[0]}">${x[1]}</a>`).join('')}</div>`).join('')+`<div><b>ЩЕ</b>${PAGES.map(p=>`<a href="${p.href}">${p.n}</a>`).join('')}</div>`;
 /* ================= static render ================= */
 $('idx').innerHTML=idx.map((x,i)=>`<li><span>[${String(i+1).padStart(2,'0')}]</span><span><b>${x[0]}:</b> ${x[1]}</span></li>`).join('');
-$('launch').innerHTML=MENU.slice(1).map((m,i)=>`<a href="#${m.id}">[${i+1}] ${m.n}</a>`).join('')+'<button type="button" data-intro>▶ INTRO</button>';
+$('launch').innerHTML=MENU.slice(1).map((m,i)=>`<a href="#${m.id}">[${i+1}] ${m.n}</a>`).join('')+PAGES.map(p=>`<a href="${p.href}">${p.n}</a>`).join('')+'<button type="button" data-intro>▶ INTRO</button>';
 $('leds').innerHTML=[...Array(90)].map(()=>{const r=Math.random();return `<i class="${r<.12?'r':r<.4?'a':''}" style="animation-delay:${(-Math.random()*4).toFixed(2)}s;animation-duration:${(1+Math.random()*3).toFixed(2)}s"></i>`}).join('');
 const idLines=idx.map((x,i)=>`[${String(i+1).padStart(2,'0')}] ${x[0].toUpperCase()}: ${x[1]}`).join('<br>');
 $('m-id').innerHTML=`<div>${idLines}<br><br>${idLines}<br><br></div>`;

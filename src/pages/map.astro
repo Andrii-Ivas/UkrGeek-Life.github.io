@@ -1,0 +1,23 @@
+---
+import SubPage from '../components/SubPage.astro';
+import { MENU, PAGES } from '../data/site';
+---
+<SubPage title="Карта сайту" path="/map" crumb="/map" description="Уся карта сайту UkrGeekLife: розділи, підрозділи і окремі сторінки.">
+  <h1 class="t">/MAP</h1>
+  <p class="me">Усе, що є на сайті, на одній сторінці.</p>
+  <div class="mapg">
+    {MENU.map((m, i) => (
+      <section class="mapc">
+        <a class="mh" href={`/#${m.id}`}><span>[{i}]</span> {m.n}</a>
+        <p>{m.d}</p>
+        <ul>{m.subs.map((x, j) => <li><a href={`/#${m.id}-${x[0]}`}><span>{i}.{j + 1}</span> {x[1]}</a></li>)}</ul>
+      </section>
+    ))}
+    {PAGES.map((p) => (
+      <section class="mapc ext">
+        <a class="mh" href={p.href}><i class={`fa-solid ${p.icon}`} aria-hidden="true"></i> {p.n}</a>
+        <p>{p.d}</p>
+      </section>
+    ))}
+  </div>
+</SubPage>

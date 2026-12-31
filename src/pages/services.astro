@@ -1,0 +1,68 @@
+---
+import SubPage from '../components/SubPage.astro';
+const cards = [
+  { id: 'weather', icon: 'fa-cloud-sun-rain', h: 'Погода в Києві', p: 'Зараз і на три дні. Джерело: Open-Meteo, без ключів.', live: true },
+  { id: 'air', icon: 'fa-wind', h: 'Повітря в Києві', p: 'Європейський індекс якості повітря, PM2.5 і PM10. Open-Meteo.', live: true },
+  { id: 'fx', icon: 'fa-hryvnia-sign', h: 'Курс НБУ', p: 'Офіційний курс гривні до долара, євро і злотого на сьогодні.', live: true },
+  { id: 'power', icon: 'fa-bolt', h: 'Графіки світла', p: 'Шукаю відкрите безкоштовне джерело графіків для Києва. Підключу, коли знайду надійне.', live: false },
+  { id: 'water', icon: 'fa-faucet-drip', h: 'Вода', p: 'Відключення води в Києві. Джерело ще перевіряю.', live: false },
+  { id: 'alert', icon: 'fa-tower-broadcast', h: 'Повітряна тривога', p: 'Карта тривог по областях. Потрібен безкоштовний токен сервісу, підключу після перевірки.', live: false },
+  { id: 'offgrid', icon: 'fa-car-battery', h: 'Мій Off-Grid', p: 'Стан інвертора MUST PV18 і AGM-банку наживо, якщо колись виведу його в мережу.', live: false },
+  { id: 'strava', icon: 'fa-person-biking', h: 'Strava', p: 'Мої заїзди і кілометри. Чекає посилання на профіль.', live: false }
+];
+---
+<SubPage title="Сервіси" path="/services" crumb="/services" description="Корисне на день від UkrGeekLife: погода і повітря в Києві, курс НБУ. Кожен віджет вантажиться тільки на запит.">
+  <h1 class="t">/SERVICES</h1>
+  <p class="me">Корисне на день. Нічого не вантажиться, поки ти сам не натиснеш. Сайт лишається легким.</p>
+  <div class="svc">
+    {cards.map((c) => (
+      <article class={`svcc${c.live ? '' : ' soon'}`} data-svc={c.id}>
+        <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.live ? 'READY' : 'SOON'}</span></header>
+        <p>{c.p}</p>
+        {c.live ? <button type="button" class="svcb">▶ ЗАВАНТАЖИТИ</button> : <div class="todo">// TODO: джерело даних</div>}
+        <div class="svco" aria-live="polite"></div>
+      </article>
+    ))}
+  </div>
+  <script>
+    const WMO: Record<number, string> = { 0: 'ясно', 1: 'переважно ясно', 2: 'хмарно з проясненнями', 3: 'похмуро', 45: 'туман', 48: 'паморозь', 51: 'мряка', 53: 'мряка', 55: 'сильна мряка', 61: 'дощ', 63: 'дощ', 65: 'злива', 71: 'сніг', 73: 'сніг', 75: 'сильний сніг', 80: 'зливи', 81: 'зливи', 82: 'сильні зливи', 95: 'гроза' };
+    const KYIV = 'latitude=50.45&longitude=30.52&timezone=Europe%2FKyiv';
+    const row = (k: string, v: string) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
+    const loaders: Record<string, () => Promise<string>> = {
+      async weather() {
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?${KYIV}&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3`);
+        if (!r.ok) throw new Error(String(r.status));
+        const d = await r.json();
+        const c = d.current;
+        const days = d.daily.time.map((t: string, i: number) => row(new Date(t).toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric' }), `${Math.round(d.daily.temperature_2m_min[i])}…${Math.round(d.daily.temperature_2m_max[i])}°, опади ${d.daily.precipitation_probability_max[i] ?? '—'}%`)).join('');
+        return row('Зараз', `${Math.round(c.temperature_2m)}° (відчувається ${Math.round(c.apparent_temperature)}°), ${WMO[c.weather_code] ?? 'код ' + c.weather_code}`) + row('Вітер', `${Math.round(c.wind_speed_10m)} км/год`) + days;
+      },
+      async air() {
+        const r = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${KYIV}&current=european_aqi,pm2_5,pm10`);
+        if (!r.ok) throw new Error(String(r.status));
+        const c = (await r.json()).current;
+        const lvl = c.european_aqi <= 20 ? 'добре' : c.european_aqi <= 40 ? 'нормально' : c.european_aqi <= 60 ? 'помірно' : c.european_aqi <= 80 ? 'погано' : 'дуже погано';
+        return row('Індекс EAQI', `${c.european_aqi} · ${lvl}`) + row('PM2.5', `${c.pm2_5} мкг/м³`) + row('PM10', `${c.pm10} мкг/м³`);
+      },
+      async fx() {
+        const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json');
+        if (!r.ok) throw new Error(String(r.status));
+        const d: { cc: string; rate: number; exchangedate: string }[] = await r.json();
+        const pick = ['USD', 'EUR', 'PLN'].map((cc) => d.find((x) => x.cc === cc)).filter(Boolean) as typeof d;
+        return pick.map((x) => row(x.cc, `${x.rate.toFixed(2)} ₴`)).join('') + row('Дата', pick[0]?.exchangedate ?? '—');
+      }
+    };
+    document.querySelectorAll<HTMLElement>('.svcc').forEach((card) => {
+      const btn = card.querySelector<HTMLButtonElement>('.svcb');
+      const out = card.querySelector<HTMLElement>('.svco')!;
+      const load = loaders[card.dataset.svc ?? ''];
+      if (!btn || !load) return;
+      btn.addEventListener('click', async () => {
+        btn.disabled = true; btn.textContent = '… ЗАВАНТАЖУЮ';
+        try { out.innerHTML = await load(); btn.textContent = '↻ ОНОВИТИ'; }
+        catch { out.innerHTML = '<p class="er">Джерело не відповіло. Спробуй пізніше.</p>'; btn.textContent = '↻ ЩЕ РАЗ'; }
+        btn.disabled = false;
+      });
+    });
+  </script>
+</SubPage>

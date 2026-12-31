@@ -1,0 +1,16 @@
+---
+import SubPage from '../../components/SubPage.astro';
+interface Post { frontmatter: { title: string; date: string; description: string }; file: string }
+const posts = Object.values(import.meta.glob<Post>('../../content/blog/*.md', { eager: true }))
+  .map((p) => ({ ...p.frontmatter, slug: p.file.split('/').pop()!.replace(/\.md$/, '') }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+---
+<SubPage title="Блог" path="/blog" crumb="/blog" description="Записи Андрія Івася: зміни сайту, проєкти, думки. Без маркетингу.">
+  <h1 class="t">/BLOG</h1>
+  <p class="me">Записи без маркетингу. Що зробив, що зламав, що думаю.</p>
+  <ol class="posts">
+    {posts.map((p) => (
+      <li><a href={`/blog/${p.slug}`}><span class="d">[{p.date}]</span><b>{p.title}</b><small>{p.description}</small></a></li>
+    ))}
+  </ol>
+</SubPage>

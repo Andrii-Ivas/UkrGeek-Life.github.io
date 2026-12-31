@@ -1,0 +1,31 @@
+---
+// Каркас окремих сторінок: шапка, хлібні крихти, футер
+import Base from '../layouts/Base.astro';
+import { MENU, PAGES } from '../data/site';
+interface Props { title: string; description: string; path: string; crumb: string }
+const { title, description, path, crumb } = Astro.props;
+---
+<Base title={`${title} · UkrGeekLife`} description={description} path={path}>
+  <div class="sub">
+    <header class="subh">
+      <a class="brand" href="/">[<b>UKRGEEKLIFE</b>] :: ANDRII IVAS</a>
+      <nav aria-label="Сторінки">
+        <a href="/">/HOME</a>
+        {PAGES.map((p) => <a href={p.href} aria-current={p.href === path ? 'page' : undefined}>{p.n}</a>)}
+      </nav>
+    </header>
+    <main class="subm">
+      <div class="path">root@ukrgeek:~{crumb}$ ls</div>
+      <slot />
+    </main>
+    <footer class="subf">
+      <nav class="smap" aria-label="Карта сайту">
+        {MENU.map((m, i) => (
+          <div><b><a href={`/#${m.id}`}>[{i}] {m.n}</a></b>{m.subs.map((x) => <a href={`/#${m.id}-${x[0]}`}>{x[1]}</a>)}</div>
+        ))}
+        <div><b>ЩЕ</b>{PAGES.map((p) => <a href={p.href}>{p.n}</a>)}</div>
+      </nav>
+      <div>© 2026 UkrGeekLife | Andrii Ivas | NO FORGIVENESS</div>
+    </footer>
+  </div>
+</Base>

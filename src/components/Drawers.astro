@@ -1,0 +1,51 @@
+---
+// Drawers: частина інтерфейсу UkrGeekLife
+---
+<div id="scrim"></div>
+
+<aside class="drawer" id="d-scan" aria-label="Трекер руху і скан відвідувача" aria-hidden="true" inert>
+  <div class="dh"><h2 class="disp">MOTION TRACKER</h2><button type="button" data-close>CLOSE ✕</button></div>
+  <div class="db">
+    <canvas id="radar" aria-label="Трекер руху: реагує на рух курсора" role="img"></canvas>
+    <div class="rro"><span>CONTACT <b id="rt">NONE</b></span><span>BRG <b id="rb">---°</b></span><span>RANGE <b id="rr">--.- m</b></span></div>
+    <div style="text-align:center"><button class="tg" id="snd" type="button" aria-pressed="false"><i class="fa-solid fa-volume-high"></i> ЗВУК ТРЕКЕРА</button></div>
+    <div class="scanh"><h3 class="disp">SUBJECT SCAN // ТИ</h3><small>Усе визначає твій браузер. Нічого не зберігається.</small></div>
+    <div class="box"><span class="lab">NET / GEO</span><div class="rows" id="s-net"></div><button class="tg" id="gps" type="button"><i class="fa-solid fa-satellite-dish"></i> GPS-ЛОКАЦІЯ</button></div>
+    <div class="box"><span class="lab">DEVICE</span><div class="rows" id="s-dev"></div><p class="honest">Це бачить будь-який сайт, який ти відкриваєш. Я нічого не зберігаю і не стежу за тобою між візитами.</p></div>
+    <div class="box"><span class="lab">BEHAVIOUR · LIVE</span><div class="rows" id="s-live"></div>
+      <div class="fp" id="fp">--------</div><div class="c" style="font-size:12px">відбиток браузера (canvas + WebGL + шрифти)</div>
+      <div class="bars"><div class="bar">SCROLL<i><u id="b-scroll"></u></i></div><div class="bar">ACTIVITY<i><u id="b-act"></u></i></div></div>
+    </div>
+  </div>
+</aside>
+
+<aside class="drawer" id="d-core" aria-label="ШІ-ядро ВАРТА-27" aria-hidden="true" inert>
+  <div class="dh"><h2 class="disp">ВАРТА-27 · NEURAL CORE</h2><button type="button" data-close>CLOSE ✕</button></div>
+  <div class="db">
+    <div class="eyew">
+      <svg id="eye" viewBox="0 0 400 400" role="button" tabindex="0" aria-label="Ядро ВАРТА-27. Натисни, і воно спитає тебе">
+        <defs>
+          <radialGradient id="glow"><stop offset="0" stop-color="#e9ffff"/><stop offset=".25" stop-color="#29f3ff"/><stop offset=".6" stop-color="#0a6a8a" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <radialGradient id="lens"><stop offset="0" stop-color="#0d1a1f"/><stop offset=".8" stop-color="#03080a"/><stop offset="1" stop-color="#1b2a2e"/></radialGradient>
+          <linearGradient id="hous" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a403c"/><stop offset="1" stop-color="#121513"/></linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="198" fill="url(#hous)"/>
+        <g class="ring3" fill="none" stroke="#00ff41" stroke-opacity=".35"><circle cx="200" cy="200" r="190" stroke-dasharray="2 8"/></g>
+        <g class="ring1" fill="none" stroke="#ffb000" stroke-width="6" stroke-opacity=".8"><circle cx="200" cy="200" r="168" stroke-dasharray="60 18 8 18"/></g>
+        <g class="ring2" fill="none" stroke="#29f3ff" stroke-width="2" stroke-opacity=".7"><circle cx="200" cy="200" r="148" stroke-dasharray="4 6"/><path d="M200 44v18M200 338v18M44 200h18M338 200h18"/></g>
+        <polygon points="200,70 312.6,135 312.6,265 200,330 87.4,265 87.4,135" fill="url(#lens)" stroke="#00ff41" stroke-width="2"/>
+        <g id="iris">
+          <circle id="glowc" cx="200" cy="200" r="86" fill="url(#glow)" opacity=".75"/>
+          <g fill="none" stroke="#e9ffff" stroke-opacity=".55"><circle cx="200" cy="200" r="46"/><circle cx="200" cy="200" r="30" stroke-dasharray="3 5"/></g>
+          <circle cx="200" cy="200" r="13" fill="#e9ffff"/><circle cx="193" cy="193" r="4" fill="#fff"/>
+        </g>
+      </svg>
+      <div class="ename disp rgb">ВАРТА-27</div>
+      <div class="estat" id="estat">STATUS: OBSERVING</div>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <form class="ask" id="askf" autocomplete="off"><input id="q" type="text" placeholder="Скажи щось ядру…" aria-label="Повідомлення для ВАРТА-27" maxlength="500"><button type="submit">SEND</button></form><div class="t9" id="t9" aria-label="Підказки"></div><div class="llm" id="llmst">РЕЖИМ: СКРИПТ</div>
+    <div class="qs" id="qs"></div>
+    <button class="tg" id="voice" type="button" aria-pressed="false"><i class="fa-solid fa-volume-high"></i> ГОЛОС ЯДРА</button>
+  </div>
+</aside>

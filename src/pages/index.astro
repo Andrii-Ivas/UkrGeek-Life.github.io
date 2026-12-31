@@ -1,0 +1,39 @@
+---
+// Головна: рубка і всі розділи. Логіка в src/scripts/app.ts
+import Base from '../layouts/Base.astro';
+import Effects from '../components/Effects.astro';
+import Teaser from '../components/Teaser.astro';
+import Header from '../components/Header.astro';
+import Menu from '../components/Menu.astro';
+import Drawers from '../components/Drawers.astro';
+import Footer from '../components/Footer.astro';
+import Home from '../components/views/Home.astro';
+import Identity from '../components/views/Identity.astro';
+import Arsenal from '../components/views/Arsenal.astro';
+import Media from '../components/views/Media.astro';
+import Log from '../components/views/Log.astro';
+import System from '../components/views/System.astro';
+import Contact from '../components/views/Contact.astro';
+---
+<Base>
+  <Effects />
+  <Teaser />
+  <div class="shake">
+    <Header />
+    <Menu />
+    <Drawers />
+    <main>
+    <Home />
+    <Identity />
+    <Arsenal />
+    <Media />
+    <Log />
+    <System />
+    <Contact />
+    </main>
+    <Footer />
+  </div>
+  <script>
+    import '../scripts/app.ts';
+  </script>
+</Base>

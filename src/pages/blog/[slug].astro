@@ -1,0 +1,19 @@
+---
+import SubPage from '../../components/SubPage.astro';
+import type { MarkdownInstance } from 'astro';
+type FM = { title: string; date: string; description: string };
+export async function getStaticPaths() {
+  const all = import.meta.glob<MarkdownInstance<FM>>('../../content/blog/*.md', { eager: true });
+  return Object.values(all).map((post) => ({ params: { slug: post.file.split('/').pop()!.replace(/\.md$/, '') }, props: { post } }));
+}
+const { post } = Astro.props as { post: MarkdownInstance<FM> };
+const { Content, frontmatter } = post;
+---
+<SubPage title={frontmatter.title} path={`/blog/${Astro.params.slug}`} crumb={`/blog/${Astro.params.slug}`} description={frontmatter.description}>
+  <article class="post">
+    <div class="d">[{frontmatter.date}]</div>
+    <h1 class="t">{frontmatter.title}</h1>
+    <Content />
+    <p><a href="/blog">← усі записи</a></p>
+  </article>
+</SubPage>
