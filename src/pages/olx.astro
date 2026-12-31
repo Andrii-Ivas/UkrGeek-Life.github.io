@@ -1,0 +1,140 @@
+---
+import SubPage from '../components/SubPage.astro';
+const shots = [
+  ['Головний кадр', 'товар на 3/4, увесь у кадрі, рівне світло'],
+  ['Спереду', 'прямо, по центру, без перспективних спотворень'],
+  ['Ззаду', 'зворотний бік повністю'],
+  ['Збоку', 'обидва боки або один, якщо вони однакові'],
+  ['Зверху / знизу', 'якщо там є що показати: підошва, дно, порти'],
+  ['Деталь', 'фактура матеріалу, шви, кнопки крупно'],
+  ['Бренд і маркування', 'бирка, логотип, серійний номер, модель'],
+  ['Дефекти', 'чесно і крупно: подряпини, потертості, сколи'],
+  ['Масштаб', 'у руці або поруч зі звичною річчю'],
+  ['Комплект', 'усе, що йде разом: коробка, зарядка, документи']
+];
+---
+<SubPage title="Фото для OLX" path="/olx" crumb="/olx" description="Безкоштовна студія фото для OLX і маркетплейсів: покращення фото прямо в браузері і готовий промпт на 10 кадрів. Фото нікуди не завантажуються.">
+  <h1 class="t">/OLX STUDIO</h1>
+  <p class="me">Продаєш щось на OLX? Закинь до 10 фото: я вирівняю світло й баланс білого, підкручу різкість, обріжу під потрібний формат і стисну без втрати якості. Усе рахується на твоєму пристрої, фото нікуди не завантажуються.</p>
+
+  <section class="olx">
+    <h2>1. Покращити фото</h2>
+    <div class="olxc">
+      <label class="drop" for="ph"><i class="fa-solid fa-camera" aria-hidden="true"></i><b>Обрати фото</b><small>до 10 штук · JPG, PNG, HEIC з галереї телефона</small></label>
+      <input id="ph" type="file" accept="image/*" multiple hidden>
+      <div class="opts">
+        <label>Формат <select id="ratio"><option value="0">як є</option><option value="1.3333">4:3 (OLX)</option><option value="1">1:1 (квадрат)</option><option value="0.75">3:4 (вертикаль)</option></select></label>
+        <label>Сила <select id="power"><option value="0.6">легко</option><option value="1" selected>норм</option><option value="1.4">сильно</option></select></label>
+        <label><input id="wb" type="checkbox" checked> баланс білого</label>
+      </div>
+    </div>
+    <div class="olxg" id="out" aria-live="polite"></div>
+    <button type="button" class="svcb" id="all" hidden>⬇ ЗАВАНТАЖИТИ ВСІ</button>
+  </section>
+
+  <section class="olx">
+    <h2>2. Промпт для ШІ на 10 кадрів</h2>
+    <p class="muted">Для Gemini, ChatGPT чи іншого редактора фото. Вставляєш свої фото й цей промпт, отримуєш серію в одному стилі. Сам товар промпт міняти забороняє, щоб покупець отримав те, що бачив.</p>
+    <div class="pf">
+      <label>Що продаєш<input id="p-item" type="text" placeholder="наприклад: кросівки Nike Air Max 90, розмір 43"></label>
+      <label>Стан<select id="p-cond"><option>новий, з біркою</option><option selected>вживаний, у доброму стані</option><option>вживаний, є сліди використання</option><option>на запчастини</option></select></label>
+      <label>Фон<select id="p-bg"><option>чистий білий фон, мʼяка тінь</option><option>світло-сірий студійний фон</option><option>дерев'яний стіл, денне світло</option><option>темний фон, контрастне світло</option></select></label>
+      <label>Дефекти, які треба показати<input id="p-def" type="text" placeholder="наприклад: потертість на лівому носку"></label>
+    </div>
+    <div class="shots">{shots.map(([h, p], i) => <div><b>{i + 1}. {h}</b><small>{p}</small></div>)}</div>
+    <pre class="prompt" id="prompt"></pre>
+    <button type="button" class="svcb" id="copy">⧉ СКОПІЮВАТИ ПРОМПТ</button>
+  </section>
+
+  <script>
+    const $ = (id: string) => document.getElementById(id)!;
+    const MAX = 10, LONG = 1600;
+
+    /* ---------- обробка фото на canvas ---------- */
+    async function loadImg(file: File): Promise<ImageBitmap | HTMLImageElement> {
+      try { return await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions); }
+      catch {
+        return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+      }
+    }
+    function enhance(src: ImageBitmap | HTMLImageElement, ratio: number, power: number, wb: boolean): HTMLCanvasElement {
+      let sw = src.width, sh = src.height, sx = 0, sy = 0;
+      if (ratio > 0) { if (sw / sh > ratio) { const w = sh * ratio; sx = (sw - w) / 2; sw = w; } else { const h = sw / ratio; sy = (sh - h) / 2; sh = h; } }
+      const k = Math.min(1, LONG / Math.max(sw, sh));
+      const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+      const x = c.getContext('2d', { willReadFrequently: true })!;
+      x.imageSmoothingQuality = 'high'; x.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      const img = x.getImageData(0, 0, c.width, c.height), d = img.data, n = d.length / 4;
+      // гістограми каналів
+      const hist = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)];
+      let sr = 0, sg = 0, sb = 0;
+      for (let i = 0; i < d.length; i += 4) { hist[0][d[i]]++; hist[1][d[i + 1]]++; hist[2][d[i + 2]]++; sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; }
+      const pct = (h: Uint32Array, p: number) => { let a = 0; const t = n * p; for (let v = 0; v < 256; v++) { a += h[v]; if (a >= t) return v; } return 255; };
+      const lo = hist.map((h) => pct(h, 0.005)), hi = hist.map((h) => pct(h, 0.995));
+      const avg = (sr + sg + sb) / (3 * n), gain = [avg / (sr / n || 1), avg / (sg / n || 1), avg / (sb / n || 1)].map((g) => (wb ? 1 + (Math.min(1.25, Math.max(0.8, g)) - 1) * 0.6 * power : 1));
+      const lut = [0, 1, 2].map((ch) => { const L = new Uint8ClampedArray(256); const a = lo[ch], b = Math.max(a + 1, hi[ch]); for (let v = 0; v < 256; v++) { const s = ((v - a) / (b - a)) * 255; L[v] = v + (s - v) * Math.min(1, 0.7 * power); } return L; });
+      const sat = 1 + 0.08 * power;
+      for (let i = 0; i < d.length; i += 4) {
+        let r = lut[0][d[i]] * gain[0], g = lut[1][d[i + 1]] * gain[1], b = lut[2][d[i + 2]] * gain[2];
+        const y = 0.299 * r + 0.587 * g + 0.114 * b;
+        d[i] = y + (r - y) * sat; d[i + 1] = y + (g - y) * sat; d[i + 2] = y + (b - y) * sat;
+      }
+      x.putImageData(img, 0, 0);
+      // мʼяка різкість (unsharp через змішування з розмитою копією)
+      const blur = document.createElement('canvas'); blur.width = c.width; blur.height = c.height;
+      const bx = blur.getContext('2d')!; bx.filter = 'blur(1.2px)'; bx.drawImage(c, 0, 0);
+      const A = x.getImageData(0, 0, c.width, c.height), B = bx.getImageData(0, 0, c.width, c.height), amt = 0.45 * power;
+      if (B.data[0] !== undefined) for (let i = 0; i < A.data.length; i += 4) for (let j = 0; j < 3; j++) A.data[i + j] = A.data[i + j] + (A.data[i + j] - B.data[i + j]) * amt;
+      x.putImageData(A, 0, 0);
+      return c;
+    }
+    const files: { name: string; blob: Blob }[] = [];
+    async function run(list: FileList) {
+      const out = $('out'); out.innerHTML = ''; files.length = 0;
+      const ratio = +( $('ratio') as HTMLSelectElement).value, power = +($('power') as HTMLSelectElement).value, wb = ($('wb') as HTMLInputElement).checked;
+      const arr = Array.from(list).slice(0, MAX);
+      if (list.length > MAX) out.insertAdjacentHTML('beforeend', `<p class="er">Взяв перші ${MAX} фото з ${list.length}.</p>`);
+      for (const [i, f] of arr.entries()) {
+        const card = document.createElement('figure'); card.className = 'olxf'; card.innerHTML = `<div class="ld">обробляю ${i + 1}/${arr.length}…</div>`; out.append(card);
+        try {
+          const src = await loadImg(f); const c = enhance(src, ratio, power, wb);
+          const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.88));
+          const name = `olx-${String(i + 1).padStart(2, '0')}.jpg`; files.push({ name, blob });
+          const url = URL.createObjectURL(blob), before = URL.createObjectURL(f);
+          card.innerHTML = `<div class="ba"><img src="${before}" alt="Оригінал ${i + 1}"><img src="${url}" alt="Покращене фото ${i + 1}"></div><figcaption><span>${c.width}×${c.height} · ${Math.round(blob.size / 1024)} КБ</span><a class="svcb" href="${url}" download="${name}">⬇ ${name}</a></figcaption>`;
+        } catch { card.innerHTML = '<div class="er">Не вдалося відкрити це фото. Спробуй JPG або PNG.</div>'; }
+      }
+      ($('all') as HTMLButtonElement).hidden = files.length < 2;
+    }
+    ($('ph') as HTMLInputElement).addEventListener('change', (e) => { const l = (e.target as HTMLInputElement).files; if (l && l.length) run(l); });
+    $('all').addEventListener('click', async () => { for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob); a.download = f.name; document.body.append(a); a.click(); a.remove(); await new Promise((r) => setTimeout(r, 350)); } });
+
+    /* ---------- генератор промпту ---------- */
+    const SHOTS = Array.from(document.querySelectorAll('.shots b')).map((b, i) => `${b.textContent} — ${document.querySelectorAll('.shots small')[i].textContent}`);
+    function buildPrompt() {
+      const v = (id: string) => ($(id) as HTMLInputElement).value.trim();
+      const item = v('p-item') || '[назва товару, модель, розмір]';
+      const def = v('p-def');
+      $('prompt').textContent =
+`Ти професійний предметний фотограф для оголошень на OLX.
+Я додаю свої фото товару: ${item}. Стан: ${v('p-cond')}.
+
+Зроби серію з 10 фото для оголошення, в одному стилі:
+- фон: ${v('p-bg')};
+- рівне мʼяке світло без пересвітів, правильний баланс білого, природні кольори;
+- товар різкий, по центру, займає 70–85% кадру; формат 4:3, 1600 px по довгій стороні;
+- без тексту, водяних знаків, рамок і зайвих предметів.
+
+Кадри:
+${SHOTS.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+
+Жорсткі правила:
+- не змінюй сам товар: форму, колір, логотипи, розмір, комплектацію;
+- не прибирай і не зафарбовуй дефекти${def ? ` (обовʼязково видно: ${def})` : ''}, лише показуй їх чітко;
+- не додавай деталей, яких немає на моїх фото; якщо ракурсу бракує, напиши, яке фото мені доробити.`;
+    }
+    document.querySelectorAll('.pf input, .pf select').forEach((el) => el.addEventListener('input', buildPrompt));
+    buildPrompt();
+    $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('prompt').textContent || ''); $('copy').textContent = '✓ СКОПІЙОВАНО'; } catch { $('copy').textContent = 'виділи текст і скопіюй'; } setTimeout(() => ($('copy').textContent = '⧉ СКОПІЮВАТИ ПРОМПТ'), 2200); });
+  </script>
+</SubPage>

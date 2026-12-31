@@ -473,3 +473,26 @@ body.ua #rain{filter:hue-rotate(95deg) saturate(1.6)}
 .mapc p{font-size:.82rem;color:#7dffa0;margin:8px 0}.mapc ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .mapc li a{color:#00ff41;text-decoration:none;font-size:.86rem}.mapc li a span{color:#5f9c6e;margin-right:6px}.mapc li a:hover{text-decoration:underline}
 #mnav a.ext{border-top:1px dashed rgba(0,255,65,.25)}
+/* ===== OLX studio ===== */
+.olx{margin:26px 0}.olx h2{color:#d8ffe1;font-size:1.05rem;letter-spacing:.06em}
+.olxc{display:grid;gap:12px;grid-template-columns:minmax(220px,1fr) 2fr;align-items:stretch}
+@media(max-width:700px){.olxc{grid-template-columns:1fr}}
+.drop{display:grid;place-items:center;gap:4px;text-align:center;border:2px dashed rgba(0,255,65,.5);padding:22px;cursor:pointer;background:rgba(0,255,65,.04)}
+.drop i{font-size:28px}.drop small{color:#5f9c6e}.drop:hover{background:rgba(0,255,65,.1)}
+.opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-content:center;font-size:.86rem}
+.opts select,.pf input,.pf select{font:13px 'JetBrains Mono',monospace;background:#001a07;color:#00ff41;border:1px solid rgba(0,255,65,.4);padding:6px 8px;margin-left:6px}
+.olxg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin:14px 0}
+.olxf{margin:0;border:1px solid rgba(0,255,65,.3);background:rgba(0,20,6,.5);padding:8px}
+.olxf .ba{display:grid;grid-template-columns:1fr 1fr;gap:4px}.olxf img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#020}
+.olxf figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:.75rem;color:#5f9c6e}
+.olxf .ld,.olxf .er{padding:30px 10px;text-align:center}.er{color:#ff5a5a}
+.pf{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.pf label{display:grid;gap:4px;font-size:.82rem;color:#7dffa0}.pf input,.pf select{margin:0}
+.shots{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin:14px 0}.shots div{border-left:2px solid #00ff41;padding:4px 8px;font-size:.8rem}.shots b{display:block;color:#d8ffe1}.shots small{color:#5f9c6e}
+.prompt{white-space:pre-wrap;background:#000;border:1px solid rgba(0,255,65,.4);padding:12px;font-size:.8rem;line-height:1.5;max-height:340px;overflow:auto}
+a.svcb{text-decoration:none;display:inline-block}
+.pwg{display:block;margin:6px 0;font-size:.82rem}.pwg select{font:13px 'JetBrains Mono',monospace;background:#001a07;color:#00ff41;border:1px solid rgba(0,255,65,.4);padding:4px 6px;margin-left:6px}
+.pwbar{display:grid;grid-template-columns:repeat(48,1fr);gap:1px;height:18px;margin:6px 0 2px}.pwbar i{background:rgba(0,255,65,.55)}.pwbar i.off{background:#3a0a0a;outline:1px solid #ff5a5a55}
+.pwax{display:flex;justify-content:space-between;font-size:.65rem;color:#5f9c6e}.svco h3{font-size:.8rem;margin:10px 0 0;color:#d8ffe1}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+#gmap{height:230px;margin-top:8px;border:1px solid rgba(0,255,65,.4);background:#001a07;color:#5f9c6e;display:grid;place-items:center}
+#gmap.leaflet-container{display:block}#gmap .leaflet-tile-pane{filter:grayscale(1) invert(1) sepia(1) hue-rotate(70deg) saturate(3) brightness(.7)}

@@ -11,6 +11,6 @@ export default defineConfig({
   site: 'https://ukrgeek-life.pp.ua',
   output: 'static',
   adapter: onVercel ? vercel() : undefined,
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/admin') })],
   build: { inlineStylesheets: 'auto' }
 });

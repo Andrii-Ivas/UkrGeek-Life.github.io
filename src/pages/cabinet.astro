@@ -1,0 +1,16 @@
+---
+import SubPage from '../components/SubPage.astro';
+const plan = [
+  ['fa-user-shield', 'Вхід', 'Через Google або GitHub, без окремого пароля. Сайт не бачить і не зберігає паролі.'],
+  ['fa-bookmark', 'Збережене', 'Обрані відео, записи блогу і проєкти в одному місці.'],
+  ['fa-bell', 'Сповіщення', 'Нові відео й записи, графіки світла для твоєї черги, коли зʼявиться цей сервіс.'],
+  ['fa-sliders', 'Налаштування', 'Тема, звук, мова, вимкнення ефектів.'],
+  ['fa-trash-can', 'Мої дані', 'Подивитись, вивантажити або видалити все, що про тебе збережено, однією кнопкою.']
+];
+---
+<SubPage title="Кабінет" path="/cabinet" crumb="/cabinet" description="Особистий кабінет UkrGeekLife: у розробці.">
+  <h1 class="t">/CABINET</h1>
+  <p class="me">Тут буде твій кабінет на сайті. Зараз він у розробці: вхід ще не працює, і сайт поки нічого про тебе не зберігає.</p>
+  <div class="svcg">{plan.map(([i, h, p]) => <article class="svcc soon"><div class="svch"><i class={`fa-solid ${i}`} aria-hidden="true"></i><span class="st">SOON</span></div><h2>{h}</h2><p>{p}</p></article>)}</div>
+  <p class="muted">Принцип: зберігається тільки те, що ти сам вкажеш, і тільки поки ти цього хочеш.</p>
+</SubPage>

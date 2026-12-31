@@ -179,7 +179,7 @@ $('chlog').innerHTML=CHLOG.map(([d,v,t])=>`<li><div class="d">[${d}] ${v}</div><
 $('road').innerHTML=ROAD.map(t=>`<li>${esc(t)}</li>`).join('');
 $('collab').innerHTML=COLLAB.map(t=>`<li>${esc(t)}</li>`).join('');
 $('chan').innerHTML=CHANS.map(([i,n,h,u])=>`<a href="${u}" target="_blank" rel="noopener"><i class="${i}" aria-hidden="true"></i><span>${n}<small>${esc(h)}</small></span></a>`).join('');
-$('about').innerHTML=[['Версія','4.0 · 31.12.2026'],['Код','HTML, CSS, JavaScript без фреймворків; assets/ і api/ на Vercel'],['Графіка','Canvas 2D, SVG, CSS 3D'],['Звук і голос','Web Audio, Speech Synthesis'],['Шрифти','JetBrains Mono, Orbitron'],['Іконки','Font Awesome'],['Приватність','скан рахується у браузері й не зберігається; місто й провайдера на домені визначає ipapi.co'],['Кількість розділів',MENU.length+' розділів, '+MENU.reduce((a,m)=>a+m.subs.length,0)+' підрозділів']].map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+$('about').innerHTML=[['Версія','4.0 · 31.12.2026'],['Код','HTML, CSS, JavaScript без фреймворків; assets/ і api/ на Vercel'],['Графіка','Canvas 2D, SVG, CSS 3D'],['Звук і голос','Web Audio, Speech Synthesis'],['Шрифти','JetBrains Mono, Orbitron'],['Іконки','Font Awesome'],['Приватність','скан рахується у браузері й не зберігається; ipapi.co питаю тільки після натискання СКАН МЕРЕЖІ'],['Кількість розділів',MENU.length+' розділів, '+MENU.reduce((a,m)=>a+m.subs.length,0)+' підрозділів']].map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
 /* ================= clock ================= */
 const fmt=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -395,16 +395,57 @@ if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigat
 if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>setv('v-sto',e.quota?Math.round(e.quota/1073741824)+' ГБ квоти':'—')).catch(()=>{});
 if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(d=>setv('v-md',d.filter(x=>x.kind==='videoinput').length+' / '+d.filter(x=>x.kind==='audioinput').length)).catch(()=>{});
 const ipFail=()=>{setv('v-ip','приховано мережею','off');setv('v-isp','недоступно');setv('v-city',tzCity?tzCity+' (за поясом)':'—');setv('v-cty','—')};
-try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),5000);
-  const okIP=(ip,isp,city,cty)=>{clearTimeout(to);setv('v-ip',ip,'hot');setv('v-isp',isp||'—');setv('v-city',city||'—');setv('v-cty',cty||'—');scanData.ip=ip;if(city)scanData.city=city};
-  const j=u=>fetch(u,{signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject());
-  j('/api/whoami').then(d=>{if(!d||!d.ip)throw 0;okIP(d.ip,'',d.city,d.country);return j('https://ipapi.co/json/').then(x=>{if(x&&x.org)setv('v-isp',x.org)}).catch(()=>{})})
-   .catch(()=>j('https://ipapi.co/json/').then(d=>{if(!d||!d.ip)throw 0;okIP(d.ip,d.org,[d.city,d.region].filter(Boolean).join(', '),d.country_name)}))
-   .catch(()=>j('https://ipwho.is/').then(d=>{if(!d||!d.success)throw 0;okIP(d.ip,d.connection&&d.connection.isp,[d.city,d.region].filter(Boolean).join(', '),d.country)}))
-   .catch(()=>{clearTimeout(to);ipFail()});
-}catch(e){ipFail()}
+/* IP: автоматично тільки свій сервер (Vercel). Сторонній сервіс (ipapi.co) лише після натискання СКАН МЕРЕЖІ */
+const DC=/(amazon|aws|google|microsoft|azure|digitalocean|ovh|hetzner|m247|datacamp|cloudflare|linode|akamai|vultr|leaseweb|choopa|contabo|oracle|alibaba|tencent|hosting|vpn|proxy|tor\b)/i;
+const vpnCheck=()=>{const r=[];if(scanData.ipTz&&scanData.ipTz!==tz)r.push('пояс IP '+scanData.ipTz+' ≠ пояс пристрою '+tz);if(scanData.org&&DC.test(scanData.org))r.push('адреса належить хостингу/датацентру');
+  if(navigator.webdriver)r.push('браузер керується автоматизацією');setv('v-vpn',r.length?'схоже на VPN/проксі: '+r.join('; '):scanData.ip?'ознак VPN не видно':'—',r.length?'hot':'')};
+const okIP=(ip,isp,city,cty,itz)=>{setv('v-ip',ip,'hot');if(isp){setv('v-isp',isp);scanData.org=isp}setv('v-city',city||'—');setv('v-cty',cty||'—');scanData.ip=ip;if(city)scanData.city=city;if(itz)scanData.ipTz=itz;vpnCheck()};
+const jt=(u,ms=6000)=>{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);return fetch(u,{signal:ac.signal,referrerPolicy:'no-referrer'}).then(r=>{clearTimeout(t);return r.ok?r.json():Promise.reject()})};
+jt('/api/whoami',4000).then(d=>{if(!d||!d.ip)throw 0;okIP(d.ip,'',[d.city,d.region].filter(Boolean).join(', '),d.country,d.tz);$('netnote').textContent='Адресу визначив мій сервер. Провайдера покаже СКАН МЕРЕЖІ через ipapi.co.'})
+  .catch(()=>{setv('v-ip','натисни СКАН МЕРЕЖІ','off');setv('v-city',tzCity?tzCity+' (за поясом)':'—')});
+$('netscan').addEventListener('click',()=>{const b=$('netscan');b.disabled=true;setv('v-isp','сканую…');
+  jt('https://ipapi.co/json/').then(d=>{if(!d||!d.ip)throw 0;okIP(d.ip,d.org,[d.city,d.region].filter(Boolean).join(', '),d.country_name,d.timezone)})
+   .catch(()=>jt('https://ipwho.is/').then(d=>{if(!d||!d.success)throw 0;okIP(d.ip,d.connection&&(d.connection.isp||d.connection.org),[d.city,d.region].filter(Boolean).join(', '),d.country,d.timezone&&d.timezone.id)}))
+   .catch(()=>{setv('v-isp','сервіси не відповіли (блокувальник або мережа)','off')}).finally(()=>{b.disabled=false})});
+
+/* GPS: відстань і азимут до моєї бази (центр Києва), мітка на карті. Координати лишаються в браузері */
+const BASE={lat:50.4501,lon:30.5234};
+const gpsDone=c=>{const R=6371,rad=Math.PI/180,dLat=(BASE.lat-c.latitude)*rad,dLon=(BASE.lon-c.longitude)*rad;
+  const a=Math.sin(dLat/2)**2+Math.cos(c.latitude*rad)*Math.cos(BASE.lat*rad)*Math.sin(dLon/2)**2,km=2*R*Math.asin(Math.sqrt(a));
+  const y=Math.sin(dLon)*Math.cos(BASE.lat*rad),x=Math.cos(c.latitude*rad)*Math.sin(BASE.lat*rad)-Math.sin(c.latitude*rad)*Math.cos(BASE.lat*rad)*Math.cos(dLon);
+  const brg=(Math.atan2(y,x)/rad+360)%360;setv('v-base',km<1?Math.round(km*1000)+' м':km.toFixed(1)+' км · азимут '+Math.round(brg)+'°','hot');
+  if(c.altitude!=null)setv('v-alt',Math.round(c.altitude)+' м'+(c.altitudeAccuracy?' ±'+Math.round(c.altitudeAccuracy):''));if(c.speed!=null)setv('v-spd',(c.speed*3.6).toFixed(1)+' км/год');
+  const box=$('gmap');box.hidden=false;box.textContent='карта завантажується…';
+  Promise.all([import('leaflet'),import('leaflet/dist/leaflet.css')]).then(([m])=>{const L=m.default||m;box.textContent='';
+    const map=L.map(box,{zoomControl:true,attributionControl:true}).setView([c.latitude,c.longitude],13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    L.circle([c.latitude,c.longitude],{radius:Math.max(c.accuracy,20),color:'#00ff41',weight:1,fillOpacity:.15}).addTo(map);
+    L.circleMarker([c.latitude,c.longitude],{radius:6,color:'#00ff41',fillColor:'#00ff41',fillOpacity:1}).addTo(map).bindTooltip('ти тут');
+    setTimeout(()=>map.invalidateSize(),200)}).catch(()=>{box.textContent='карта не завантажилась'})};
+/* DEEP SCAN */
+const mq=q=>matchMedia(q).matches;
+const codecs=()=>{const v=document.createElement('video');return [['AV1','video/mp4; codecs="av01.0.05M.08"'],['HEVC','video/mp4; codecs="hvc1.1.6.L93.B0"'],['VP9','video/webm; codecs="vp9"'],['H.264','video/mp4; codecs="avc1.42E01E"']].filter(([,t])=>v.canPlayType(t)).map(([n])=>n).join(', ')||'—'};
+$('s-deep').innerHTML=rowsHTML([['VPN / проксі','v-vpn','—'],['До моєї бази (Київ)','v-base','потрібен GPS'],['Висота','v-alt','—'],['Швидкість руху','v-spd','—'],['Компас','v-hdg','—'],['Нахил','v-tilt','—'],['Пінг до сайту','v-ping','—'],['Швидкість завантаження','v-dl','—'],
+  ['HDR','v-hdr',mq('(dynamic-range: high)')?'так':'ні'],['Колірний охоплення','v-gam',mq('(color-gamut: rec2020)')?'Rec.2020':mq('(color-gamut: p3)')?'Display P3':'sRGB'],['Відеокодеки','v-cod',codecs()],['Розкладка клавіатури','v-kbd','—'],
+  ['Зменшення руху','v-rm',mq('(prefers-reduced-motion: reduce)')?'увімкнено':'вимкнено'],['Автоматизація (бот)','v-bot',navigator.webdriver?'так':'ні'],['Вказівник','v-ptr',mq('(pointer: coarse)')?'палець':'миша / тачпад']]);
+if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>{const k=m.get('KeyQ')||'';setv('v-kbd',k==='й'?'українська/російська (ЙЦУКЕН)':k==='a'?'французька (AZERTY)':k==='q'?(m.get('KeyY')==='z'?'німецька (QWERTZ)':'латинська (QWERTY)'):k||'—')}).catch(()=>{});
+if(navigator.webdriver)vpnCheck();
+let compassOn=false,heading=null;
+const onOri=e=>{let h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?(360-e.alpha)%360:null);
+  if(h!=null){heading=h;const dirs=['Пн','ПнСх','Сх','ПдСх','Пд','ПдЗх','Зх','ПнЗх'];setv('v-hdg',Math.round(h)+'° '+dirs[Math.round(h/45)%8],'hot')}
+  if(e.beta!=null)setv('v-tilt','вперед '+Math.round(e.beta)+'° · вбік '+Math.round(e.gamma||0)+'°','hot')};
+$('compass').addEventListener('click',async()=>{if(compassOn)return;const D=window.DeviceOrientationEvent;if(!D){setv('v-hdg','датчиків немає','off');return}
+  try{if(typeof D.requestPermission==='function'){const r=await D.requestPermission();if(r!=='granted'){setv('v-hdg','доступ заборонено','off');return}}
+    compassOn=true;addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri);setv('v-hdg','крути телефон…');
+    setTimeout(()=>{if(heading==null&&$('v-tilt').textContent==='—'){setv('v-hdg','датчики не відповідають (компʼютер?)','off')}},2500)}catch(e){setv('v-hdg','недоступно','off')}});
+$('speed').addEventListener('click',async()=>{const b=$('speed');b.disabled=true;setv('v-ping','міряю…');setv('v-dl','…');
+  try{const pings=[];for(let i=0;i<4;i++){const t=performance.now();await fetch('/favicon.ico?p='+Date.now()+i,{cache:'no-store'});pings.push(performance.now()-t)}
+    pings.sort((a,b)=>a-b);setv('v-ping',Math.round(pings[1])+' мс','hot');
+    const t=performance.now();const r=await fetch('/speed.bin?t='+Date.now(),{cache:'no-store'});const buf=await r.arrayBuffer();const sec=(performance.now()-t)/1000;
+    setv('v-dl',(buf.byteLength*8/sec/1e6).toFixed(1)+' Мбіт/с ('+(buf.byteLength/1048576).toFixed(1)+' МБ за '+sec.toFixed(2)+' с)','hot')}
+  catch(e){setv('v-dl','не вдалося','off')}b.disabled=false});
 $('gps').addEventListener('click',()=>{if(!navigator.geolocation){setv('v-gps','не підтримується','off');return}setv('v-gps','запит дозволу…');
-  try{navigator.geolocation.getCurrentPosition(p=>setv('v-gps',p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4)+' ±'+Math.round(p.coords.accuracy)+' м','hot'),err=>setv('v-gps',err.code===1?'доступ заборонено':'недоступно','off'),{enableHighAccuracy:true,timeout:10000})}catch(e){setv('v-gps','недоступно','off')}});
+  try{navigator.geolocation.getCurrentPosition(p=>{setv('v-gps',p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4)+' ±'+Math.round(p.coords.accuracy)+' м','hot');gpsDone(p.coords)},err=>setv('v-gps',err.code===1?'доступ заборонено':'недоступно','off'),{enableHighAccuracy:true,timeout:10000})}catch(e){setv('v-gps','недоступно','off')}});
 (()=>{let s=ua+screen.width+screen.height+screen.colorDepth+tz+(navigator.languages||[]).join()+navigator.hardwareConcurrency+gpu;
   try{const c=document.createElement('canvas');c.width=220;c.height=40;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(100,1,62,20);x.fillStyle='#069';x.fillText('UkrGeekLife ВАРТА-27',2,15);x.fillStyle='rgba(102,204,0,.7)';x.fillText('UkrGeekLife ВАРТА-27',4,17);s+=c.toDataURL()}catch(e){}
   try{const c=document.createElement('canvas').getContext('2d');['Arial','Courier New','Georgia','Segoe UI','Roboto','Helvetica Neue','Ubuntu','Calibri','Menlo','Noto Sans'].forEach(f=>{c.font='20px "'+f+'",monospace';s+=f+c.measureText('mmmmmlli1WW').width})}catch(e){}

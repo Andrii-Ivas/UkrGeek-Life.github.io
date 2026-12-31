@@ -1,0 +1,23 @@
+---
+import AdminShell from '../../components/AdminShell.astro';
+export const prerender = false;
+---
+<AdminShell title="Вхід">
+  <h1>/ADMIN · AUTH</h1>
+  <p class="muted">Доступ тільки з дозволеної IP-адреси і за паролем.</p>
+  <form id="f" class="card row" autocomplete="on">
+    <input type="text" name="username" value="admin" autocomplete="username" hidden>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="пароль" required maxlength="256" aria-label="Пароль">
+    <button type="submit">УВІЙТИ</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <script>
+    const f = document.getElementById('f') as HTMLFormElement, msg = document.getElementById('msg')!;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); msg.textContent = 'перевіряю…'; msg.className = 'muted';
+      const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: (document.getElementById('pw') as HTMLInputElement).value }) });
+      if (r.ok) { location.href = '/admin'; return; }
+      const d = await r.json().catch(() => ({})); msg.textContent = d.error || 'Помилка ' + r.status; msg.className = 'er';
+    });
+  </script>
+</AdminShell>

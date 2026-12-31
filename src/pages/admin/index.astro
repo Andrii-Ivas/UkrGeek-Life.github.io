@@ -1,0 +1,71 @@
+---
+import AdminShell from '../../components/AdminShell.astro';
+export const prerender = false;
+---
+<AdminShell title="Адмінка">
+  <header><div><h1>/ADMIN · UKRGEEKLIFE</h1><span class="muted" id="who">—</span></div><button type="button" id="out">ВИЙТИ</button></header>
+
+  <h2>Стан</h2>
+  <div class="card" id="st">завантажую…</div>
+
+  <h2>Блог</h2>
+  <div class="row"><button type="button" id="new">+ НОВИЙ ЗАПИС</button><span class="muted">Збереження робить коміт у main, сайт перезбирається сам за 1–2 хвилини.</span></div>
+  <table id="posts"><tbody><tr><td class="muted">завантажую…</td></tr></tbody></table>
+
+  <section id="ed" class="card" hidden>
+    <div class="row"><label>Файл <input id="slug" placeholder="2027-01-01-nazva" pattern="[a-z0-9][a-z0-9-]{1,80}" size="34"></label><span class="muted">.md</span></div>
+    <p class="muted">Формат: блок --- з title:, date:, description:, далі текст у Markdown.</p>
+    <textarea id="txt" spellcheck="false"></textarea>
+    <div class="row"><button type="button" id="save">ЗБЕРЕГТИ</button><button type="button" id="cancel">СКАСУВАТИ</button><button type="button" class="d" id="del" hidden>ВИДАЛИТИ</button><span id="edmsg" role="status"></span></div>
+  </section>
+
+  <script>
+    type Post = { slug: string; sha: string };
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    const api = async (path: string, init: RequestInit = {}) => {
+      const r = await fetch(path, { ...init, headers: { 'Content-Type': 'application/json' } });
+      if (r.status === 401) { location.href = '/admin/login'; throw new Error('401'); }
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Помилка ' + r.status); return d;
+    };
+    let cur: { slug: string; sha?: string } | null = null;
+
+    async function status() {
+      try {
+        const d = await api('/api/admin/status');
+        $('who').textContent = 'IP ' + d.ip;
+        const envs = Object.entries(d.env as Record<string, boolean>).map(([k, v]) => `<span class="${v ? 'ok' : 'er'}">${v ? '✓' : '✗'} ${esc(k)}</span>`).join(' · ');
+        $('st').innerHTML = `<div>${envs}</div><div>GitHub Pages: <b>${esc(d.pages)}</b></div><div class="muted" style="margin-top:6px">${(d.commits as { sha: string; msg: string; date: string }[]).map((c) => `${esc(c.sha)} · ${esc(new Date(c.date).toLocaleString('uk-UA'))} · ${esc(c.msg)}`).join('<br>') || 'коміти недоступні'}</div>`;
+      } catch (e) { $('st').innerHTML = `<span class="er">${esc((e as Error).message)}</span>`; }
+    }
+    async function list() {
+      const tb = $('posts').querySelector('tbody')!;
+      try {
+        const { posts } = (await api('/api/admin/posts')) as { posts: Post[] };
+        tb.innerHTML = posts.length ? posts.map((p) => `<tr><td>${esc(p.slug)}</td><td style="text-align:right"><button type="button" data-s="${esc(p.slug)}">РЕДАГУВАТИ</button></td></tr>`).join('') : '<tr><td class="muted">записів немає</td></tr>';
+      } catch (e) { tb.innerHTML = `<tr><td class="er">${esc((e as Error).message)}</td></tr>`; }
+    }
+    function open(slug = '', text = '', sha?: string) {
+      cur = { slug, sha }; $('ed').hidden = false; $<HTMLInputElement>('slug').value = slug; $<HTMLInputElement>('slug').readOnly = !!sha;
+      $<HTMLTextAreaElement>('txt').value = text; $('del').hidden = !sha; $('edmsg').textContent = ''; $('ed').scrollIntoView({ behavior: 'smooth' });
+    }
+    $('posts').addEventListener('click', async (e) => {
+      const s = (e.target as HTMLElement).closest('button')?.dataset.s; if (!s) return;
+      try { const d = await api('/api/admin/posts?slug=' + encodeURIComponent(s)); open(d.slug, d.text, d.sha); } catch (er) { alert((er as Error).message); }
+    });
+    $('new').addEventListener('click', () => { const t = new Date().toISOString().slice(0, 10); open(`${t}-`, `---\ntitle: \ndate: ${t}\ndescription: \n---\n\nТекст запису.\n`); });
+    $('cancel').addEventListener('click', () => { $('ed').hidden = true; cur = null; });
+    $('save').addEventListener('click', async () => {
+      const m = $('edmsg'); m.className = 'muted'; m.textContent = 'зберігаю…';
+      try { const d = await api('/api/admin/posts', { method: 'PUT', body: JSON.stringify({ slug: $<HTMLInputElement>('slug').value.trim(), text: $<HTMLTextAreaElement>('txt').value, sha: cur?.sha }) }); cur = { slug: $<HTMLInputElement>('slug').value.trim(), sha: d.sha }; $<HTMLInputElement>('slug').readOnly = true; $('del').hidden = false; m.className = 'ok'; m.textContent = `✓ збережено, коміт ${d.commit}`; list(); status(); }
+      catch (e) { m.className = 'er'; m.textContent = (e as Error).message; }
+    });
+    $('del').addEventListener('click', async () => {
+      if (!cur?.sha || !confirm(`Видалити запис ${cur.slug}? Його можна буде повернути тільки з історії git.`)) return;
+      try { await api('/api/admin/posts', { method: 'DELETE', body: JSON.stringify({ slug: cur.slug, sha: cur.sha }) }); $('ed').hidden = true; cur = null; list(); status(); }
+      catch (e) { $('edmsg').className = 'er'; $('edmsg').textContent = (e as Error).message; }
+    });
+    $('out').addEventListener('click', async () => { await fetch('/api/admin/logout', { method: 'POST' }); location.href = '/admin/login'; });
+    status(); list();
+  </script>
+</AdminShell>

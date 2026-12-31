@@ -26,8 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # GitHub Pages не запускає серверний код: прибираємо API-маршрути, сайт перейде на запасні джерела
-      - run: rm -rf src/pages/api
+      # GitHub Pages не запускає серверний код: прибираємо API, адмінку і middleware, на Pages їх немає взагалі
+      - run: rm -rf src/pages/api src/pages/admin src/middleware.ts src/lib/admin.ts
       - run: npx astro build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

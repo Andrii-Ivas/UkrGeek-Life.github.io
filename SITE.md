@@ -29,3 +29,27 @@ npm run check   # перевірка TypeScript
 - `GEMINI_MODEL` — за замовчуванням `gemini-3.5-flash`.
 - `CHAT_DAILY_LIMIT` — повідомлень на відвідувача на день, за замовчуванням 20.
 - `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` — платна опція, не обовʼязкова.
+
+## Адмінка (/admin) — тільки на Vercel
+
+На GitHub Pages адмінки немає взагалі: workflow видаляє її перед збіркою. На Vercel вона захищена так:
+
+1. **IP.** Middleware пускає тільки адреси з `ADMIN_IPS`; для решти `/admin` відповідає 404, наче її не існує.
+2. **Пароль.** Хеш scrypt у `ADMIN_PASSWORD_HASH`, 5 невдалих спроб за 15 хвилин блокують адресу.
+3. **Сесія.** Кукі `HttpOnly; Secure; SameSite=Strict`, підписана HMAC (`ADMIN_SESSION_SECRET`), привʼязана до IP, живе 8 годин.
+4. **CSRF.** Зміни приймаються тільки із заголовком `Origin` цього ж сайту.
+5. **GitHub.** Записи блогу зберігаються комітом через `GITHUB_TOKEN` (fine-grained, тільки цей репозиторій, Contents: Read and write).
+
+Змінні в Vercel → Settings → Environment Variables (Production):
+
+| Змінна | Що це |
+|---|---|
+| `ADMIN_IPS` | твої IP через кому: `1.2.3.4` або `1.2.3.0/24`, IPv6 точно |
+| `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` | `node scripts/admin-hash.mjs` на своєму компʼютері |
+| `GITHUB_TOKEN` | fine-grained token на цей репозиторій |
+
+Поки хоч однієї з перших трьох немає, адмінка вимкнена повністю. Нічого з цього не комітиться в репозиторій.
+
+## Приватність радара
+
+Автоматично викликається тільки свій `/api/whoami`. ipapi.co, GPS, датчики й тест швидкості працюють лише після натискання і нічого не зберігають.

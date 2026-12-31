@@ -10,10 +10,15 @@
     <div class="rro"><span>CONTACT <b id="rt">NONE</b></span><span>BRG <b id="rb">---°</b></span><span>RANGE <b id="rr">--.- m</b></span></div>
     <div style="text-align:center"><button class="tg" id="snd" type="button" aria-pressed="false"><i class="fa-solid fa-volume-high"></i> ЗВУК ТРЕКЕРА</button></div>
     <div class="scanh"><h3 class="disp">SUBJECT SCAN // ТИ</h3><small>Усе визначає твій браузер. Нічого не зберігається.</small></div>
-    <div class="box"><span class="lab">NET / GEO</span><div class="rows" id="s-net"></div><button class="tg" id="gps" type="button"><i class="fa-solid fa-satellite-dish"></i> GPS-ЛОКАЦІЯ</button></div>
+    <div class="box"><span class="lab">NET / GEO</span><div class="rows" id="s-net"></div><div class="tgs"><button class="tg" id="netscan" type="button"><i class="fa-solid fa-network-wired"></i> СКАН МЕРЕЖІ</button><button class="tg" id="gps" type="button"><i class="fa-solid fa-satellite-dish"></i> GPS-ЛОКАЦІЯ</button></div>
+      <p class="honest" id="netnote">Скан мережі питає твою адресу й провайдера в ipapi.co, тому тільки після натискання.</p>
+      <div id="gmap" hidden></div></div>
+    <div class="box"><span class="lab">DEEP SCAN · З ТВОГО ДОЗВОЛУ</span><div class="rows" id="s-deep"></div>
+      <div class="tgs"><button class="tg" id="compass" type="button"><i class="fa-solid fa-compass"></i> КОМПАС І НАХИЛ</button><button class="tg" id="speed" type="button"><i class="fa-solid fa-gauge-high"></i> ШВИДКІСТЬ</button></div>
+      <p class="honest">Компас і нахил беруться з датчиків телефона, швидкість міряється завантаженням файлу з цього сайту. Нічого не зберігається і нікуди не відправляється.</p></div>
     <div class="box"><span class="lab">DEVICE</span><div class="rows" id="s-dev"></div><p class="honest">Це бачить будь-який сайт, який ти відкриваєш. Я нічого не зберігаю і не стежу за тобою між візитами.</p></div>
     <div class="box"><span class="lab">BEHAVIOUR · LIVE</span><div class="rows" id="s-live"></div>
-      <div class="fp" id="fp">--------</div><div class="c" style="font-size:12px">відбиток браузера (canvas + WebGL + шрифти)</div>
+      <div class="fp" id="fp">--------</div><div class="c" style="font-size:12px">відбиток цього браузера (canvas + WebGL + шрифти): рахується тут, нікуди не йде</div>
       <div class="bars"><div class="bar">SCROLL<i><u id="b-scroll"></u></i></div><div class="bar">ACTIVITY<i><u id="b-act"></u></i></div></div>
     </div>
   </div>

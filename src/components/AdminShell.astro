@@ -1,0 +1,29 @@
+---
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>{title} · UkrGeekLife</title>
+  <link rel="icon" href="/favicon.ico">
+  <style is:global>
+    :root{color-scheme:dark}
+    body{margin:0;background:#000;color:#00ff41;font:14px/1.5 ui-monospace,'JetBrains Mono',Consolas,monospace}
+    main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+    h1{font-size:1.2rem;letter-spacing:.12em;margin:0 0 4px}h2{font-size:1rem;color:#d8ffe1;margin:26px 0 10px}
+    .muted{color:#5f9c6e}.er{color:#ff5a5a}.ok{color:#7dffa0}
+    input,textarea,button,select{font:inherit;background:#001a07;color:#00ff41;border:1px solid rgba(0,255,65,.45);padding:8px 10px}
+    textarea{width:100%;box-sizing:border-box;min-height:340px;resize:vertical}
+    button{cursor:pointer}button:hover{background:#00ff41;color:#000}button.d{border-color:#ff5a5a;color:#ff5a5a}button.d:hover{background:#ff5a5a;color:#000}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.card{border:1px solid rgba(0,255,65,.3);padding:12px;margin:8px 0;background:rgba(0,20,6,.5)}
+    table{width:100%;border-collapse:collapse}td{border-bottom:1px solid rgba(0,255,65,.15);padding:6px 4px;vertical-align:top}
+    header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(0,255,65,.3);padding-bottom:10px;margin-bottom:10px}
+  </style>
+</head>
+<body><main><slot /></main></body>
+</html>

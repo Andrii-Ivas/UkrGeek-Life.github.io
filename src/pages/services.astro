@@ -1,12 +1,14 @@
 ---
 import SubPage from '../components/SubPage.astro';
-const cards = [
+type Card = { id: string; icon: string; h: string; p: string; live: boolean; href?: string; links?: [string, string][] };
+const cards: Card[] = [
+  { id: 'olx', icon: 'fa-camera', h: 'Фото для OLX', p: 'Покращити до 10 фото для оголошення і готовий промпт для ШІ. Усе в браузері.', live: false, href: '/olx' },
   { id: 'weather', icon: 'fa-cloud-sun-rain', h: 'Погода в Києві', p: 'Зараз і на три дні. Джерело: Open-Meteo, без ключів.', live: true },
   { id: 'air', icon: 'fa-wind', h: 'Повітря в Києві', p: 'Європейський індекс якості повітря, PM2.5 і PM10. Open-Meteo.', live: true },
   { id: 'fx', icon: 'fa-hryvnia-sign', h: 'Курс НБУ', p: 'Офіційний курс гривні до долара, євро і злотого на сьогодні.', live: true },
-  { id: 'power', icon: 'fa-bolt', h: 'Графіки світла', p: 'Шукаю відкрите безкоштовне джерело графіків для Києва. Підключу, коли знайду надійне.', live: false },
-  { id: 'water', icon: 'fa-faucet-drip', h: 'Вода', p: 'Відключення води в Києві. Джерело ще перевіряю.', live: false },
-  { id: 'alert', icon: 'fa-tower-broadcast', h: 'Повітряна тривога', p: 'Карта тривог по областях. Потрібен безкоштовний токен сервісу, підключу після перевірки.', live: false },
+  { id: 'power', icon: 'fa-bolt', h: 'Світло в Києві', p: 'Графік відключень за твоєю чергою на сьогодні й завтра. Оновлюється сам. Дані: Світлобот, CC BY 4.0.', live: true },
+  { id: 'water', icon: 'fa-faucet-drip', h: 'Вода в Києві', p: 'Відкритого машинного джерела відключень води поки немає. Тут офіційні сторінки, де їх публікують.', live: false, links: [['Новини КМДА', 'https://kyivcity.gov.ua/news/']] },
+  { id: 'alert', icon: 'fa-tower-broadcast', h: 'Повітряна тривога', p: 'Живих даних тут не показую, поки немає офіційного ключа API: застаріла позначка «тривоги немає» небезпечна. Офіційна мапа:', live: false, links: [['Мапа тривог', 'https://alerts.in.ua/']] },
   { id: 'offgrid', icon: 'fa-car-battery', h: 'Мій Off-Grid', p: 'Стан інвертора MUST PV18 і AGM-банку наживо, якщо колись виведу його в мережу.', live: false },
   { id: 'strava', icon: 'fa-person-biking', h: 'Strava', p: 'Мої заїзди і кілометри. Чекає посилання на профіль.', live: false }
 ];
@@ -16,10 +18,11 @@ const cards = [
   <p class="me">Корисне на день. Нічого не вантажиться, поки ти сам не натиснеш. Сайт лишається легким.</p>
   <div class="svc">
     {cards.map((c) => (
-      <article class={`svcc${c.live ? '' : ' soon'}`} data-svc={c.id}>
-        <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.live ? 'READY' : 'SOON'}</span></header>
+      <article class={`svcc${c.live || c.href ? '' : ' soon'}`} data-svc={c.id}>
+        <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.href || c.live ? 'READY' : c.links ? 'LINK' : 'SOON'}</span></header>
         <p>{c.p}</p>
-        {c.live ? <button type="button" class="svcb">▶ ЗАВАНТАЖИТИ</button> : <div class="todo">// TODO: джерело даних</div>}
+        {c.id === 'power' && <label class="pwg">Черга <select id="pwgroup" aria-label="Черга відключень"><option value="">обери після завантаження</option></select></label>}
+        {c.href ? <a class="svcb" href={c.href}>→ ВІДКРИТИ</a> : c.live ? <button type="button" class="svcb">▶ ЗАВАНТАЖИТИ</button> : c.links ? <div class="row">{c.links.map(([t, u]) => <a class="svcb" href={u} target="_blank" rel="noopener noreferrer">↗ {t}</a>)}</div> : <div class="todo">// TODO: джерело даних</div>}
         <div class="svco" aria-live="polite"></div>
       </article>
     ))}
@@ -29,6 +32,37 @@ const cards = [
     const KYIV = 'latitude=50.45&longitude=30.52&timezone=Europe%2FKyiv';
     const row = (k: string, v: string) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
     const loaders: Record<string, () => Promise<string>> = {
+      async power() {
+        const BASE = 'https://raw.githubusercontent.com/Svitlobot-official/timetables/main/';
+        const sel = document.getElementById('pwgroup') as HTMLSelectElement;
+        if (sel.options.length <= 1) {
+          const idx = await (await fetch(BASE + 'index.json')).json() as { groups: { region: string; group: string; file: string }[] };
+          const ks = idx.groups.filter((g) => g.region === 'kyiv').sort((a, b) => a.group.localeCompare(b.group, 'uk', { numeric: true }));
+          if (!ks.length) throw new Error('no kyiv');
+          sel.innerHTML = ks.map((g) => `<option value="${g.file}">${g.group}</option>`).join('');
+          const saved = localStorage.getItem('ug-power-group'); if (saved && ks.some((g) => g.file === saved)) sel.value = saved;
+          sel.onchange = () => { localStorage.setItem('ug-power-group', sel.value); (sel.closest('.svcc')!.querySelector('.svcb') as HTMLButtonElement).click(); };
+        }
+        if (!/^kyiv\/[\d.]+\.json$/.test(sel.value)) throw new Error('bad');
+        localStorage.setItem('ug-power-group', sel.value);
+        const r = await fetch(BASE + sel.value); if (!r.ok) throw new Error(String(r.status));
+        const d = await r.json() as { group: string; updated_at: string; days: { date: string; weekday: string; slots: (number[] | null); outages: ([string, string][] | null) }[] };
+        const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
+        const ymd = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+        const tom = new Date(now); tom.setDate(now.getDate() + 1);
+        const today = d.days.find((x) => x.date === ymd(now)), next = d.days.find((x) => x.date === ymd(tom));
+        const off = (slot: number, half: 0 | 1) => slot === 1 || (slot === 2 && half === 0) || (slot === 3 && half === 1);
+        const bar = (day?: typeof today) => !day || !day.slots ? '<p class="muted">графік ще не опубліковано</p>' :
+          `<div class="pwbar" role="img" aria-label="Графік на ${day.weekday}">${day.slots.map((s, h) => `<i class="${off(s, 0) ? 'off' : ''}" title="${h}:00"></i><i class="${off(s, 1) ? 'off' : ''}" title="${h}:30"></i>`).join('')}</div><div class="pwax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>` +
+          `<p>${day.outages && day.outages.length ? 'Без світла: ' + day.outages.map(([a, b]) => `${a}–${b}`).join(', ') : 'Відключень не заплановано'}</p>`;
+        let st = 'немає даних на сьогодні';
+        if (today?.slots) {
+          const h = now.getHours(), half = now.getMinutes() < 30 ? 0 : 1, isOff = off(today.slots[h], half as 0 | 1);
+          const nxt = (today.outages || []).map(([a, b]) => (isOff ? b : a)).find((t) => t > `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
+          st = isOff ? `зараз світла немає${nxt ? ', за графіком зʼявиться о ' + nxt : ''}` : `зараз світло є${nxt ? ', наступне відключення о ' + nxt : ''}`;
+        }
+        return `<p><b>Черга ${d.group}:</b> ${st}.</p><h3>Сьогодні</h3>${bar(today)}<h3>Завтра</h3>${bar(next)}<p class="muted">Оновлено ${new Date(d.updated_at).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' })}. Дані: <a href="https://svitlobot.in.ua" target="_blank" rel="noopener">Світлобот</a>, CC BY 4.0. Графік може змінитися, перевіряй у ДТЕК/YASNO.</p>`;
+      },
       async weather() {
         const r = await fetch(`https://api.open-meteo.com/v1/forecast?${KYIV}&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3`);
         if (!r.ok) throw new Error(String(r.status));
