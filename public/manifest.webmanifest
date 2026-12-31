@@ -1,0 +1,15 @@
+{
+  "name": "UkrGeekLife",
+  "short_name": "UkrGeekLife",
+  "description": "Сайт Андрія Івася: проєкти, медіа і корисні сервіси.",
+  "lang": "uk",
+  "start_url": "/services",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "/leila-eye-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

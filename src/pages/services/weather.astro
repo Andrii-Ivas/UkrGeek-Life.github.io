@@ -24,7 +24,7 @@ import SubPage from '../../components/SubPage.astro';
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
-  <a class="svc-back" href="/services">← усі сервіси</a>
+  <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
     import { cityPicker, getCity, row, esc, type City } from '../../scripts/svc';
     const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;

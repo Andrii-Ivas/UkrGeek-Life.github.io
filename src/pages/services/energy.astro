@@ -65,9 +65,9 @@ import SubPage from '../../components/SubPage.astro';
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
-  <a class="svc-back" href="/services">← усі сервіси</a>
+  <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
-    import { cityPicker, getCity, row, esc, loadJSON, saveJSON, kyivNow, ymd, type City } from '../../scripts/svc';
+    import { cityPicker, getCity, row, esc, loadJSON, saveJSON, kyivNow, ymd, changed, type City } from '../../scripts/svc';
     const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
     const num = (id: string) => Math.max(0, Number((document.getElementById(id) as HTMLInputElement).value.replace(',', '.')) || 0);
     const fmt = (n: number, d = 1) => n.toLocaleString('uk-UA', { maximumFractionDigits: d });
@@ -142,7 +142,7 @@ import SubPage from '../../components/SubPage.astro';
     const showGrid = async () => {
       const o = out('grid');
       if (!/^[a-z_]+\/[\d.]+\.json$/.test(grp.value)) { o.innerHTML = '<p class="er">Обери область і чергу.</p>'; return; }
-      localStorage.setItem('ug-grid-group', grp.value); localStorage.setItem('ug-grid-region', reg.value);
+      localStorage.setItem('ug-grid-group', grp.value); localStorage.setItem('ug-grid-region', reg.value); changed();
       o.innerHTML = '<p class="muted">завантажую…</p>';
       try {
         const r = await fetch(BASE + grp.value); if (!r.ok) throw new Error(String(r.status));

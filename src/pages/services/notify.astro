@@ -1,0 +1,130 @@
+---
+import SubPage from '../../components/SubPage.astro';
+type T = { id: string; h: string; p: string; need?: string };
+const topics: T[] = [
+  { id: 'grid', h: 'Відключення світла', p: 'Приблизно за 30 хвилин до вимкнення за графіком твоєї черги, з 7:00 до 23:00.', need: 'grid' },
+  { id: 'fx', h: 'Курс валют', p: 'Коли курс у Монобанку перетне твій поріг. Перевіряю кожні 15 хвилин.', need: 'fx' },
+  { id: 'weather', h: 'Погода на завтра', p: 'Увечері, якщо завтра ожеледиця, сильний мороз, спека, злива чи сильний вітер.', need: 'city' },
+  { id: 'solar', h: 'Мало сонця завтра', p: 'Увечері, якщо завтра панелі дадуть удвічі менше, ніж сьогодні.', need: 'city' },
+  { id: 'kp', h: 'Магнітні бурі', p: 'Увечері, якщо на завтра NOAA прогнозує Kp 5 і вище.' },
+  { id: 'silence', h: 'Хвилина мовчання', p: 'Близько 8:45, перед 9:00. Сервер перевіряє раз на 15 хвилин, тож іноді нагадування може не прийти вчасно.' },
+  { id: 'fop', h: 'Податки ФОП', p: 'За 3 дні до строку і в сам день, зранку.', need: 'fop' },
+  { id: 'util', h: 'День показників', p: 'Зранку в день, який ти обрав для лічильників.', need: 'util' },
+  { id: 'kit', h: 'Тривожна валізка', p: 'Раз на тиждень, коли від останньої перевірки минуло 90 днів.', need: 'kit' },
+];
+---
+<SubPage title="Сповіщення" path="/services/notify" section="/services" crumb="/services/notify" description="Сповіщення браузера від сервісів UkrGeekLife: світло, курс, погода, магнітні бурі, хвилина мовчання, ФОП і комуналка. Без реєстрації і стеження.">
+  <h1 class="t">/SERVICES/NOTIFY</h1>
+  <p class="me">Нагадування від сервісів сайту приходять як сповіщення браузера, навіть коли сайт закритий. Вмикаються окремо на кожному пристрої, без реєстрації.</p>
+  <div class="svc">
+    <article class="svcc" id="nt-state">
+      <header><i class="fa-solid fa-bell" aria-hidden="true"></i><h2>Стан на цьому пристрої</h2><span class="st">ДАНІ</span></header>
+      <div class="svco" id="nt-st" aria-live="polite"><p class="muted">перевіряю…</p></div>
+    </article>
+
+    <article class="svcc" id="nt-topics">
+      <header><i class="fa-solid fa-list-check" aria-hidden="true"></i><h2>Що надсилати</h2><span class="st">ДАНІ</span></header>
+      <fieldset class="fx nt-list">
+        <legend class="muted">Обери теми. Біля кожної видно, яких налаштувань їй бракує.</legend>
+        {topics.map((t) => (
+          <div class="nt-item">
+            <label class="chk"><input type="checkbox" name="topic" value={t.id} data-need={t.need ?? ''}> <b>{t.h}</b></label>
+            <p class="muted">{t.p}</p>
+            <p class="nt-need" data-for={t.id}></p>
+          </div>
+        ))}
+      </fieldset>
+      <div class="fx" id="nt-city">
+        <label>Місто для погоди і сонця<input class="city-q" type="text" autocomplete="address-level2" placeholder="наприклад: Львів"></label>
+        <button type="button" class="svcb city-go">ЗНАЙТИ МІСТО</button><div class="city-list"></div>
+        <div class="two">
+          <label>Панелі, кВт<input id="nt-kw" type="number" min="0.1" max="100" step="0.1" inputmode="decimal"></label>
+          <label>Група ФОП<select id="nt-fop"><option value="">не ФОП</option><option value="1">1 група</option><option value="2">2 група</option><option value="3">3 група</option></select></label>
+        </div>
+      </div>
+      <div class="row nt-btns">
+        <button type="button" class="svcb" id="nt-on">▶ УВІМКНУТИ</button>
+        <button type="button" class="svcb" id="nt-test">ТЕСТ</button>
+        <button type="button" class="svcb" id="nt-off">ВИМКНУТИ І СТЕРТИ</button>
+      </div>
+      <div class="svco" id="nt-out" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="nt-priv">
+      <header><i class="fa-solid fa-user-shield" aria-hidden="true"></i><h2>Що знає сервер</h2><span class="st">ДАНІ</span></header>
+      <p>Адресу підписки, яку видає твій браузер (через сервіс Google, Mozilla чи Apple), вибрані теми і тільки ті налаштування, що їм потрібні: місто з точністю близько кілометра, чергу світла, пороги курсу, групу ФОП, день показників і дату перевірки валізки.</p>
+      <p>Імені, пошти, телефону й IP сервер не зберігає. Дані лежать у сховищі Upstash при Vercel. Кнопка «Вимкнути і стерти» видаляє їх одразу, а якщо браузер сам відкличе підписку, сервер зітре її при наступній розсилці.</p>
+    </article>
+  </div>
+  <a class="svc-back" href="/services">← усі сервіси</a>
+  <style>
+    .nt-list{border:0;padding:0;margin:0 0 10px}.nt-item{border-bottom:1px dashed rgba(0,255,65,.15);padding:6px 0}.nt-item p{margin:2px 0 0 28px}
+    .nt-need{font-size:.8rem;color:#ffb000}.nt-need:empty{display:none}.nt-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  </style>
+  <script>
+    import { cityPicker, esc, loadJSON, saveJSON, getCity } from '../../scripts/svc';
+    import { disable, enable, getTopics, gridPick, isIOS, isOn, standalone, supported, test, API, type Topic } from '../../scripts/push';
+    const st = document.getElementById('nt-st')!, out = document.getElementById('nt-out')!;
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('input[name="topic"]')];
+    const kw = document.getElementById('nt-kw') as HTMLInputElement, fop = document.getElementById('nt-fop') as HTMLSelectElement;
+    kw.value = String(loadJSON('ug-sol-kw', 3)); fop.value = localStorage.getItem('ug-fop-g') || '';
+    kw.onchange = () => { const v = Number(kw.value.replace(',', '.')); if (v > 0) saveJSON('ug-sol-kw', v); needs(); };
+    fop.onchange = () => { if (fop.value) localStorage.setItem('ug-fop-g', fop.value); else localStorage.removeItem('ug-fop-g'); needs(); };
+    cityPicker(document.getElementById('nt-city')!, () => needs());
+    const saved = getTopics(); boxes.forEach((b) => { b.checked = saved.includes(b.value as Topic); b.onchange = needs; });
+
+    const NAMES: Record<string, string> = { '840': 'долар', '978': 'євро' };
+    const pl = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'тема' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'теми' : 'тем'}`;
+    let missing = new Set<string>();
+    function needs() {
+      const fx = loadJSON<{ cur: string; dir: string; v: number }[]>('ug-fx-th', []), g = gridPick(), c = getCity();
+      const msg: Record<string, string> = {
+        grid: g ? '' : 'Обери чергу на сторінці <a href="/services/energy">Енергія</a>.',
+        fx: fx.length ? '' : 'Додай поріг на сторінці <a href="/services/money">Гроші</a>.',
+        city: c ? '' : 'Знайди місто нижче.',
+        fop: fop.value ? '' : 'Обери групу ФОП нижче.',
+        util: loadJSON('ug-util-day', '') ? '' : 'Вкажи день показників на сторінці <a href="/services/money">Гроші</a>.',
+        kit: loadJSON('ug-kit-checked', 0) ? '' : 'Познач перевірку валізки на сторінці <a href="/services/safety">Безпека</a>.'
+      };
+      const info: Record<string, string> = {
+        grid: g ? esc(g.name) : '',
+        fx: fx.map((t) => `${NAMES[t.cur] || ''} ${t.dir === '>' ? 'вищий за' : 'нижчий за'} ${t.v}`).join(', '),
+        weather: c ? esc(c.name) : '', solar: c ? `${esc(c.name)}, ${esc(kw.value)} кВт` : ''
+      };
+      missing = new Set();
+      boxes.forEach((b) => {
+        const el = document.querySelector<HTMLElement>(`.nt-need[data-for="${b.value}"]`)!, need = b.dataset.need || '', m = need ? msg[need] : '';
+        if (m) missing.add(b.value);
+        el.innerHTML = m || info[b.value] || '';
+        el.style.color = m ? '' : '#5f9c6e';
+      });
+    }
+    needs();
+
+    async function state() {
+      if (!supported()) { st.innerHTML = '<p class="er">Цей браузер не підтримує сповіщень.</p>' + (isIOS() ? '<p>На iPhone і iPad сповіщення працюють лише з іконки на екрані «Додому»: у Safari натисни «Поділитися», потім «На екран Додому», і відкрий сайт звідти.</p>' : ''); return; }
+      if (isIOS() && !standalone()) st.innerHTML = '<p class="warn">На iPhone і iPad сповіщення працюють лише з іконки на екрані «Додому»: у Safari натисни «Поділитися», потім «На екран Додому», і відкрий цю сторінку звідти.</p>';
+      else st.innerHTML = '';
+      const perm = Notification.permission;
+      st.innerHTML += perm === 'denied' ? '<p class="er">Сповіщення для сайту заборонені в браузері. Дозволь їх у налаштуваннях сайту, потім онови сторінку.</p>'
+        : isOn() ? `<p class="ok">Увімкнено: ${pl(getTopics().length)}.</p>` : '<p>Вимкнено.</p>';
+      try { const r = await fetch(API + '/api/push/key', { cache: 'no-store' }); if (!r.ok) throw new Error(); }
+      catch { st.innerHTML += '<p class="muted">Сервер сповіщень ще готується, тож увімкнути їх поки не вийде.</p>'; }
+    }
+    state();
+
+    const busy = (on: boolean) => document.querySelectorAll<HTMLButtonElement>('.nt-btns button').forEach((b) => b.disabled = on);
+    document.getElementById('nt-on')!.onclick = async () => {
+      needs();
+      const picked = boxes.filter((b) => b.checked), ts = picked.filter((b) => !missing.has(b.value)).map((b) => b.value as Topic);
+      const skipped = picked.length - ts.length;
+      if (!ts.length) { out.innerHTML = '<p class="er">Обери хоча б одну тему з усіма налаштуваннями.</p>'; return; }
+      busy(true); out.innerHTML = '<p class="muted">вмикаю…</p>';
+      const e = await enable(ts); busy(false);
+      out.innerHTML = e ? `<p class="er">${esc(e)}</p>` : `<p class="ok">Готово: ${pl(ts.length)} на цьому пристрої. Натисни «Тест», щоб перевірити.</p>` + (skipped ? `<p class="warn">Пропущено: ${pl(skipped)}, бо бракує налаштувань.</p>` : '');
+      state();
+    };
+    document.getElementById('nt-test')!.onclick = async () => { busy(true); const e = await test(); busy(false); out.innerHTML = e ? `<p class="er">${esc(e)}</p>` : '<p class="ok">Тест надіслано. Сповіщення має зʼявитися за кілька секунд.</p>'; };
+    document.getElementById('nt-off')!.onclick = async () => { busy(true); const e = await disable(); busy(false); boxes.forEach((b) => b.checked = false); out.innerHTML = e ? `<p class="warn">${esc(e)}</p>` : '<p class="ok">Вимкнено, дані на сервері стерто.</p>'; state(); };
+  </script>
+</SubPage>

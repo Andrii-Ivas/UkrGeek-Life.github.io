@@ -1,0 +1,31 @@
+# Розсилка сповіщень UkrGeekLife: кожні 15 хвилин будить сервер на Vercel.
+# Без секретів: GitHub видає одноразовий підписаний токен (OIDC), сервер перевіряє, що він саме з цього репозиторію і цього файлу.
+# GitHub може запізнюватися з розкладом, а в публічному репозиторії вимикає його після 60 днів без комітів (тоді: Actions → Push notifications → Enable workflow).
+name: Push notifications
+
+on:
+  schedule:
+    - cron: '2,17,32,47 * * * *'
+    - cron: '43 5,6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: none
+  id-token: write
+
+concurrency:
+  group: push-cron
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Wake the notification server
+        run: |
+          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=ukrgeek-push" | jq -r .value)
+          CODE=$(curl -sS -o out.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" --max-time 60 https://ukr-geek-life.vercel.app/api/push/run || echo 000)
+          echo "HTTP $CODE"; cat out.json 2>/dev/null; echo
+          # 404 і 503 означають, що сервер сповіщень ще не налаштований: не валимо запуск, щоб не слати листи щочверть години
+          if [ "$CODE" = "401" ]; then echo "::warning::Сервер не прийняв токен GitHub"; fi

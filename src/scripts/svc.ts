@@ -3,7 +3,10 @@ export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': 
 export const row = (k: string, v: string) => `<div class="row"><span>${esc(k)}</span><b>${v}</b></div>`;
 export type City = { name: string; admin1?: string; lat: number; lon: number };
 export function loadJSON<T>(k: string, d: T): T { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } }
-export function saveJSON(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* приватний режим */ } }
+export function saveJSON(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* приватний режим */ } if (SYNC.has(k)) changed(); }
+// Якщо сповіщення увімкнені, зміна налаштувань сервісу тихо доходить і до сервера
+const SYNC = new Set(['ug-fx-th', 'ug-city', 'ug-sol-kw', 'ug-util-day', 'ug-kit-checked', 'ug-fop-g']);
+export function changed() { try { if (localStorage.getItem('ug-push-on') === '1') import('./push').then((m) => m.sync()); } catch { /* без сховища нічого синхронізувати */ } }
 export const getCity = () => loadJSON<City | null>('ug-city', null);
 export async function findCity(q: string): Promise<City[]> {
   const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=uk&countryCode=UA`);

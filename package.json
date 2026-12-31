@@ -17,7 +17,8 @@
     "@fontsource/orbitron": "^6.0.0",
     "astro": "^7.5.5",
     "firebase": "^12.19.0",
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
