@@ -266,7 +266,7 @@ const drawBig=t=>{if(!RW||!RH)return;rx.setTransform(RD,0,0,RD,0,0);drawTracker(
 const drawMini=t=>{hx.setTransform(2,0,0,2,0,0);hx.fillStyle='#040a06';hx.fillRect(0,0,42,42);drawTracker(hc,hx,42,42,true,t)};
 
 /* ================= core eye ================= */
-const eye=$('eye'),iris=$('iris'),hiris=$('hiris'),hcore=$('hcore');
+const eye=$('eye'),iris=$('iris');
 const look=(el,irisEl,max)=>{const b=el.getBoundingClientRect();if(!b.width)return;const dx=P.x-(b.left+b.width/2),dy=P.y-(b.top+b.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(max,d/12);irisEl.setAttribute('transform',`translate(${(dx/d*m).toFixed(1)} ${(dy/d*m).toFixed(1)})`)};
 
 /* ================= AI core: dialogue engine ================= */
@@ -609,7 +609,7 @@ const loop=t=>{
   const home=$('v-home').classList.contains('on');
   if(home&&!teaserOn)roomStep(t);
   if(openDr==='scan')drawBig(t);
-  look(hcore,hiris,9);if(openDr==='core')look(eye,iris,34);
+  if(openDr==='core')look(eye,iris,34);
   if(rainOn&&t-lr>55){lr=t;rainStep()}
   if(t-ln>60){ln=t;
     if(teaserOn)drawN(NZ.t);
@@ -665,7 +665,10 @@ let bootDone=false;
 const finishBoot=()=>{
   if(bootDone)return;bootDone=true;boot.classList.add('off');
   if(still){live();tvIntro();return}
-  pon.classList.add('go');setTimeout(()=>{pon.classList.remove('go');live();tvIntro()},900);
+  /* запуск як у MU-TH-UR («Чужий»): сітка цяток спалахує врозсип, мерехтить і гасне */
+  const cols=Math.max(16,Math.min(48,Math.round(innerWidth/34))),rows=Math.max(10,Math.round(innerHeight/34));
+  pon.innerHTML='<div class="pg" style="--c:'+cols+'">'+Array.from({length:cols*rows},()=>{const r=Math.random();return '<b class="'+(r<.07?'h':r<.4?'m':'')+'" style="--d:'+(Math.random()*.85).toFixed(2)+'s"></b>'}).join('')+'</div>';
+  pon.classList.add('go');setTimeout(()=>{pon.classList.remove('go');pon.innerHTML='';live();tvIntro()},1500);
 };
 show();
 if(seen){boot.classList.add('off');bootDone=true;live();tvNews()}

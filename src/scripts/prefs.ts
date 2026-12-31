@@ -89,6 +89,16 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && synth?.speaking) stopSpeak();
 });
 
+// Кнопка озвучки в шапці: читає сторінку або виділений текст, другий натиск зупиняє
+const ttsBtns = document.querySelectorAll<HTMLButtonElement>('[data-tts-toggle]');
+if (!synth) ttsBtns.forEach((b) => { b.hidden = true; });
+const markTts = (on: boolean) => ttsBtns.forEach((b) => { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Зупинити озвучку' : 'Озвучити сторінку'); });
+ttsBtns.forEach((b) => b.addEventListener('click', () => {
+  if (synth?.speaking) { stopSpeak(); markTts(false); return; }
+  readPage(); markTts(true);
+  const t = setInterval(() => { if (!synth?.speaking && !synth?.pending) { markTts(false); clearInterval(t); } }, 600);
+}));
+
 apply(getPrefs());
 (window as unknown as { ugPrefs: unknown }).ugPrefs = { get: getPrefs, set: setPrefs, speak, stop: stopSpeak };
 
