@@ -588,9 +588,3 @@ html.pref-nocrt .crt{animation:none;background:none}html.pref-nocrt .crt::after{
 html.pref-still .hb-track{animation:none}
 @media (max-width:700px){.hb-tick{display:none}.hudbar{justify-content:center}}
 .gopts{margin:10px 0}.olxf img.gi{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;display:block;background:#020}
-
-/* бренд: око «Лінза» замість текстового напису */
-.brand{display:inline-flex;align-items:center;flex:0 0 auto;line-height:0;border-radius:50%;outline-offset:3px}
-.brand img{width:44px;height:44px;display:block;filter:drop-shadow(0 0 6px rgba(255,30,20,.35))}
-.brand .eye-s{display:none}html.pref-still .brand .eye-a{display:none}html.pref-still .brand .eye-s{display:block}
-@media(max-width:560px){.brand img{width:36px;height:36px}}
