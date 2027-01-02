@@ -1,0 +1,53 @@
+---
+// Екран завантаження на кожній сторінці: CRT-термінал, рядки запуску і смужка прогресу, що йде за справжнім завантаженням.
+// Стилі й скрипт вбудовані, щоб екран малювався раніше за все інше. На головній під час першого візиту
+// його замінює повний запуск MU-TH-UR з Effects.astro. Натискання або будь-яка клавіша пропускає.
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+---
+<div id="ugpl" data-home={home ? '1' : undefined} aria-hidden="true">
+  <div class="ugpl-in">
+    <div class="ugpl-logo">UKRGEEKLIFE</div>
+    <pre id="ugpl-log"></pre>
+    <div class="ugpl-bar"><i id="ugpl-fill"></i></div>
+    <div class="ugpl-pct" id="ugpl-pct">0%</div>
+  </div>
+</div>
+<style is:inline>
+#ugpl{position:fixed;inset:0;z-index:95;background:#000;display:grid;place-items:center;cursor:pointer;color:#ffb000;font:13px/1.5 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;transition:opacity .28s ease}
+#ugpl::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#ugpl.out{opacity:0;pointer-events:none}#ugpl.gone{display:none}
+.ugpl-in{width:min(86vw,440px)}
+.ugpl-logo{font-weight:800;letter-spacing:.32em;font-size:clamp(18px,5vw,26px);color:#ffd27a;text-shadow:0 0 12px rgba(255,176,0,.7);margin-bottom:14px}
+#ugpl-log{margin:0 0 12px;min-height:6em;white-space:pre-wrap;text-shadow:0 0 8px rgba(255,176,0,.55)}
+.ugpl-bar{height:6px;border:1px solid rgba(255,176,0,.6);padding:1px}.ugpl-bar i{display:block;height:100%;width:0;background:#ffb000;box-shadow:0 0 10px #ffb000;transition:width .25s linear}
+.ugpl-pct{margin-top:6px;font-size:11px;color:#a07a2a;text-align:right}
+html.pref-still #ugpl,html.pref-still .ugpl-bar i{transition:none}
+html.pref-max #ugpl{color:#fff}html.pref-max .ugpl-logo{color:#fff;text-shadow:none}html.pref-max .ugpl-bar{border-color:#fff}html.pref-max .ugpl-bar i{background:#fff;box-shadow:none}
+@media print{#ugpl{display:none}}
+</style>
+<script is:inline>
+(function(){
+  var el=document.getElementById('ugpl');if(!el)return;
+  var seen=/(?:^|; )ug_intro=1/.test(document.cookie);try{seen=seen||localStorage.getItem('ug-intro')==='1'}catch(e){}
+  // Головна при першому візиті: там свій довгий запуск
+  if(el.dataset.home&&!seen){el.className='gone';return}
+  var log=document.getElementById('ugpl-log'),fill=document.getElementById('ugpl-fill'),pct=document.getElementById('ugpl-pct');
+  var L=['> UGL-OS BOOT','> MOUNTING /SERVICES...','> WAKING L.E.I.L.A...','> SYNCING SECTOR 27...','> ACCESS GRANTED.'];
+  var t0=Date.now(),p=0,i=0,done=false,still=document.documentElement.classList.contains('pref-still');
+  var set=function(v){p=Math.max(p,v);fill.style.width=p+'%';pct.textContent=Math.round(p)+'%'};
+  var line=function(){if(i<L.length-1&&!done){log.textContent+=(i?'\n':'')+L[i++]}};
+  line();set(12);
+  var tl=setInterval(function(){line();if(p<85)set(p+7+Math.random()*6)},still?400:220);
+  var end=function(){
+    if(done)return;done=true;clearInterval(tl);log.textContent+=(i?'\n':'')+L[L.length-1];set(100);
+    var wait=Math.max(0,(still?200:650)-(Date.now()-t0));
+    setTimeout(function(){el.classList.add('out');setTimeout(function(){el.className='gone'},still?0:300)},wait);
+  };
+  document.addEventListener('DOMContentLoaded',function(){set(70)});
+  window.addEventListener('load',end);
+  el.addEventListener('click',end);addEventListener('keydown',end,{once:true});
+  setTimeout(end,2500);
+  if(document.readyState==='complete')end();
+})();
+</script>
