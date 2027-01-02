@@ -1,6 +1,6 @@
 // Service worker UkrGeekLife: сповіщення і офлайн-режим. Нічого не відстежує.
 // Сторінки: спершу мережа, без неї збережена копія. Статика Astro: з кешу. Дані сервісів: мережа, а без неї останні збережені.
-const V = 'ugl-v2', PAGES = V + '-pages', ASSETS = V + '-assets', DATA = V + '-data';
+const V = 'ugl-v3', PAGES = V + '-pages', ASSETS = V + '-assets', DATA = V + '-data';
 const PRECACHE = ['/', '/services/', '/cabinet/', '/services/energy/', '/services/safety/'];
 const DATA_HOSTS = ['raw.githubusercontent.com', 'api.monobank.ua', 'api.open-meteo.com', 'services.swpc.noaa.gov', 'bank.gov.ua', 'air-quality-api.open-meteo.com'];
 
@@ -14,7 +14,8 @@ const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error('
 async function networkFirst(req, cacheName, ms) {
   const c = await caches.open(cacheName);
   try {
-    const r = await Promise.race([fetch(req), timeout(ms)]);
+    // Сторінки завжди перевіряються на сервері (304, якщо не змінились), щоб після оновлення сайту не показувати стару версію
+    const r = await Promise.race([fetch(req, cacheName === PAGES ? { cache: 'no-cache' } : undefined), timeout(ms)]);
     if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()).catch(() => undefined);
     return r;
   } catch (_) {
