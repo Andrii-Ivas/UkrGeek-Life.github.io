@@ -30,7 +30,7 @@ const here = section ?? path;
     <NewYear />
     <nav class="pnav" aria-label="Сторінки">
       <a href="/">/HOME</a>
-      {PAGES.map((p) => <a href={p.href} aria-current={p.href === here ? 'page' : undefined}>{p.n}</a>)}
+      {PAGES.map((p) => <a href={p.href} aria-current={p.href.replace(/\/$/, '') === here ? 'page' : undefined}>{p.n}</a>)}
     </nav>
     <main id="main" tabindex="-1">
       <section class="view on spv">

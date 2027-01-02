@@ -186,3 +186,18 @@ document.addEventListener('click', (e) => {
   const a = (e.target as Element).closest?.('a[data-leila]'); if (!a || (e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey) return;
   e.preventDefault(); import('./voice').then((m) => m.openLeila());
 });
+
+/* Горизонтальні стрічки (підменю, фільтри, вкладки): тінь-підказка з того боку, куди ще можна гортати */
+const HS = '.subnav,.pnav,.filt,.vtabs,.cab-tabs';
+function hsEdge(n: HTMLElement) {
+  const max = n.scrollWidth - n.clientWidth;
+  n.classList.toggle('hs-l', max > 2 && n.scrollLeft > 2);
+  n.classList.toggle('hs-r', max > 2 && n.scrollLeft < max - 2);
+}
+function hsAll() { document.querySelectorAll<HTMLElement>(HS).forEach(hsEdge); }
+document.addEventListener('scroll', (e) => { const t = e.target; if (t instanceof HTMLElement && t.matches(HS)) hsEdge(t); }, { capture: true, passive: true });
+addEventListener('resize', hsAll, { passive: true });
+addEventListener('hashchange', () => setTimeout(hsAll, 60));
+let hsT = 0;
+new MutationObserver(() => { if (!hsT) hsT = window.setTimeout(() => { hsT = 0; hsAll(); }, 120); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-current', 'aria-pressed'] });
+setTimeout(hsAll, 0);

@@ -837,3 +837,65 @@ header{background:#000;backdrop-filter:blur(6px)}
 .ugtr .ugtr-go{background:var(--g);color:#000}
 .pr-sel{font:inherit;background:var(--bg2);color:var(--g);border:1px solid rgba(var(--gr),.4);min-height:40px;padding:0 8px;max-width:100%}
 .prn{font-size:12px;margin:4px 0 10px}
+
+/* ===== v5.4 · UX-прохід: однакові блоки на всіх екранах, телефон першим ===== */
+/* Горизонтальні стрічки: без смуги прокрутки, тінь показує, куди гортати */
+.subnav,.pnav,.cab-tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.subnav::-webkit-scrollbar,.pnav::-webkit-scrollbar,.filt::-webkit-scrollbar,.vtabs::-webkit-scrollbar,.cab-tabs::-webkit-scrollbar{display:none}
+.hs-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.hs-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+.hs-l.hs-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+
+/* Підписи читаються: контраст не нижче 4.5:1 */
+.row span{color:var(--mut)}
+#dosk .row span{color:var(--mut);font-size:12px}
+.row b{line-height:1.45}
+
+/* Налаштування: підпис зліва з підказкою, кнопка однакової ширини справа */
+.setr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 0}
+.setr:last-child{border-bottom:0}
+.setr>span{display:flex;flex-direction:column;gap:3px;min-width:0;color:var(--hi);font-weight:700;font-size:15px;line-height:1.25}
+.setr>span small{font-weight:400;font-size:12.5px;color:var(--mut);line-height:1.35}
+.setr .tg{width:112px;min-width:0;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:0;font-size:13px;letter-spacing:.06em}
+.tg[aria-pressed]{position:relative}
+.tg[aria-pressed]::before{content:"";display:inline-block;vertical-align:-1px;margin-right:8px;flex:none;width:10px;height:10px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.tg[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#000}
+.tg[aria-pressed=true]::before{background:#000;border-color:#000}
+.tg[aria-pressed=false]{border-color:#3d5a45;color:var(--lab)}
+.tg[aria-pressed=false]:hover{border-color:var(--g);color:var(--g);background:none}
+
+/* Про сайт і досьє: значення читаються зліва направо */
+#about .row b,#dosk .row b{text-align:left}
+#about .row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:baseline}
+
+/* Як користуватись: клавіші ховаються на сенсорних екранах */
+@media (hover:none) and (pointer:coarse){.keysg .kb{display:none}}
+
+/* Кнопка «Зберегти проєкт» під палець */
+.pjsave{min-width:44px!important;min-height:44px!important;font-size:18px}
+
+@media (max-width:640px){
+  main{padding:12px 8px 32px}
+  .view{padding:16px 14px}
+  .box{padding:16px 14px}
+  h1.t{margin-bottom:16px}
+  p,.lead,li{text-align:left}
+  #rain{opacity:.1}
+  /* стрічки в один рядок з гортанням замість трьох рядків кнопок */
+  .filt,.vtabs,.cab-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+  .filt button,.vtabs button,.cab-tabs button{flex:none;white-space:nowrap}
+  .subnav{margin-bottom:14px}
+  /* ключ-значення: підпис над значенням */
+  #about .row,#dosk .row{display:flex;flex-direction:column;gap:3px;padding:10px 0}
+  #dosk .row{padding:10px 12px}
+  #about .row b,#dosk .row b{font-size:14px}
+  .keysg div{flex-direction:column;gap:2px}
+  .keysg kbd{min-width:0}
+  /* відеоекран: написи-декорації не перекривають кнопки YouTube */
+  .tov b{display:none}
+  .setr .tg{width:104px}
+}
+@media (max-width:380px){
+  .setr{grid-template-columns:1fr;gap:10px}
+  .setr .tg{width:100%}
+}

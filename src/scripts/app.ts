@@ -83,6 +83,7 @@ const show=()=>{
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
   document.querySelectorAll('#mnav a').forEach(a=>{if(a.dataset.r===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.querySelectorAll('.subnav a').forEach(a=>a.setAttribute('aria-current',String(a.dataset.v===view&&a.dataset.s===sub)));
+  document.querySelectorAll('.subnav a[aria-current=true]').forEach(a=>{const n=a.parentElement;if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2;});
   const vel=$('v-'+view),pth=vel.querySelector(':scope > .path');if(pth)pth.textContent=`root@ukrgeek:~/${view}/${sub}$ ls`;
   const sn=m.subs.find(x=>x[0]===sub);
   document.title=(view==='home'?'':m.n+(sub!==m.subs[0][0]?' / '+sn[1]:'')+' · ')+'UkrGeekLife — Andrii Ivas';
@@ -206,12 +207,12 @@ $('dexp').innerHTML=DEXP.map(([h,a])=>`<article><h3>${h}</h3><ul>${a.map(x=>`<li
 $('tl').innerHTML=TL.map(([d,h,p])=>`<li><div class="d">[${d}]</div><b>${h}</b><p>${esc(p)}</p></li>`).join('');
 $('cult').innerHTML=CULT.map(([h,p,n])=>`<div><b>${h}</b>${esc(p)}<small>// ${n}</small></div>`).join('');
 $('ints').innerHTML=INTS.map(([i,h,p])=>`<div><i class="fa-solid ${i}" aria-hidden="true"></i><span><b>${h}</b><p>${p}</p></span></div>`).join('');
-$('keysg').innerHTML=KEYS.map(([k,v])=>`<div><kbd>${esc(k)}</kbd><span>${esc(v)}</span></div>`).join('');
+$('keysg').innerHTML=KEYS.map(([k,v])=>`<div${/^(T|V|0 – 6|Esc)$/.test(k)?' class="kb"':''}><kbd>${esc(k)}</kbd><span>${esc(v)}</span></div>`).join('');
 $('chlog').innerHTML=CHLOG.map(([d,v,t])=>`<li><div class="d">[${d}] ${v}</div><p style="margin:4px 0 0">${esc(t)}</p></li>`).join('');
 $('road').innerHTML=ROAD.map(t=>`<li>${esc(t)}</li>`).join('');
 $('collab').innerHTML=COLLAB.map(t=>`<li>${esc(t)}</li>`).join('');
 $('chan').innerHTML=CHANS.map(([i,n,h,u])=>`<a href="${u}" target="_blank" rel="noopener"><i class="${i}" aria-hidden="true"></i><span>${n}<small>${esc(h)}</small></span></a>`).join('');
-$('about').innerHTML=[['Версія','5.3 · 31.12.2026'],['Код','Astro + TypeScript, Leaflet; серверні функції на Vercel, статика на GitHub Pages'],['Графіка','Canvas 2D, SVG, CSS 3D'],['Звук і голос','Web Audio, Speech Synthesis'],['Шрифти','JetBrains Mono, Orbitron, Inter (усі на самому сайті, без Google Fonts)'],['Вхід','Firebase Authentication, пароль сайт не зберігає'],['Доступність','озвучка, три рівні контрасту, розмір тексту, читабельний шрифт, зупинка анімацій'],['Іконки','Font Awesome'],['Приватність','скан рахується у браузері й не зберігається; ipapi.co питаю тільки після натискання СКАН МЕРЕЖІ'],['Кількість розділів',MENU.length+' розділів, '+MENU.reduce((a,m)=>a+m.subs.length,0)+' підрозділів']].map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+$('about').innerHTML=[['Версія',CHLOG[0][1].replace(/^v/,'')+' · '+CHLOG[0][0]],['Код','Astro + TypeScript, Leaflet; серверні функції на Vercel, статика на GitHub Pages'],['Графіка','Canvas 2D, SVG, CSS 3D'],['Звук і голос','Web Audio, Speech Synthesis'],['Шрифти','JetBrains Mono, Orbitron, Inter (усі на самому сайті, без Google Fonts)'],['Вхід','Firebase Authentication, пароль сайт не зберігає'],['Доступність','озвучка, три рівні контрасту, розмір тексту, читабельний шрифт, зупинка анімацій'],['Іконки','Font Awesome'],['Приватність','скан рахується у браузері й не зберігається; ipapi.co питаю тільки після натискання СКАН МЕРЕЖІ'],['Кількість розділів',MENU.length+' розділів, '+MENU.reduce((a,m)=>a+m.subs.length,0)+' підрозділів']].map(([k,v])=>`<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
 /* ================= clock ================= */
 const fmt=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');

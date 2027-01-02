@@ -23,7 +23,7 @@ const cards: Card[] = [
   <div class="svc">
     {cards.map((c) => (
       <article class={`svcc${c.live || c.href ? '' : ' soon'}`} data-svc={c.id}>
-        <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.href || c.live ? 'ДАНІ' : c.links ? 'ПОСИЛАННЯ' : 'СКОРО'}</span></header>
+        <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.href ? 'РОЗДІЛ' : c.live ? 'ДАНІ' : c.links ? 'ПОСИЛАННЯ' : 'СКОРО'}</span></header>
         <p>{c.p}</p>
         {c.id === 'power' && <label class="pwg">Черга <select id="pwgroup" aria-label="Черга відключень"><option value="">обери після завантаження</option></select></label>}
         {c.href ? <a class="svcb" href={c.href}>→ ВІДКРИТИ</a> : c.live ? <button type="button" class="svcb">▶ ЗАВАНТАЖИТИ</button> : c.links ? <div class="row">{c.links.map(([t, u]) => <a class="svcb" href={u} target="_blank" rel="noopener noreferrer">↗ {t}</a>)}</div> : <div class="todo">// TODO: джерело даних</div>}
