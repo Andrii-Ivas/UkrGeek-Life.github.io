@@ -868,8 +868,6 @@ header{background:#000;backdrop-filter:blur(6px)}
 #about .row b,#dosk .row b{text-align:left}
 #about .row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:baseline}
 
-/* Як користуватись: клавіші ховаються на сенсорних екранах */
-@media (hover:none) and (pointer:coarse){.keysg .kb{display:none}}
 
 /* Кнопка «Зберегти проєкт» під палець */
 .pjsave{min-width:44px!important;min-height:44px!important;font-size:18px}
@@ -900,3 +898,50 @@ header{background:#000;backdrop-filter:blur(6px)}
   .setr .tg{width:100%}
 }
 .pstat{color:var(--mut)}
+
+/* ===== Головний екран як ранній ламповий телевізор: дерев'яний корпус, кремова маска кінескопа, латунь ===== */
+.mon.main.tvm{background:
+  linear-gradient(90deg,rgba(0,0,0,.35),transparent 7%,transparent 93%,rgba(0,0,0,.4)),
+  linear-gradient(rgba(255,220,170,.10),transparent 18%,transparent 82%,rgba(0,0,0,.35)),
+  repeating-linear-gradient(92deg,#5b3419 0 5px,#6e4020 5px 8px,#4f2b13 8px 13px,#633a1c 13px 21px);
+  border-radius:22px 22px 16px 16px;padding:16px 16px 12px!important;
+  box-shadow:0 24px 50px rgba(0,0,0,.85),inset 0 2px 0 rgba(255,220,170,.25),inset 0 -4px 0 rgba(0,0,0,.45),0 0 0 2px #2a170a}
+.mon.main.tvm::after{content:"";position:absolute;left:12%;right:12%;bottom:-10px;height:10px;pointer-events:none;
+  background:linear-gradient(90deg,#2a170a 0 7%,transparent 7% 93%,#2a170a 93%);border-radius:0 0 4px 4px}
+.tvm .tvscr{border:12px solid #dccfae;border-radius:30px/38px;
+  box-shadow:inset 0 0 0 2px #6b5a3a,inset 0 0 50px rgba(var(--gr),.18),inset 0 0 6px #000,0 0 0 2px #8e7d57,0 3px 0 4px rgba(0,0,0,.25);
+  background:radial-gradient(ellipse 90% 80% at 50% 45%,#0d3016,#020a04 78%)}
+.tvm .tvscr::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 60% 35% at 30% 18%,rgba(255,255,255,.10),transparent 70%),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55) 100%)}
+.tvm .crt{border-radius:18px/26px}
+.tvm .tvbar{margin-top:10px;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:10px}
+.tvbrand{font:700 12px/1 'Orbitron','JetBrains Mono',monospace;letter-spacing:.24em;color:#3a2410;padding:5px 9px;border-radius:3px;
+  background:linear-gradient(#f0d58a,#b8913e);box-shadow:inset 0 1px 0 #fff3c4,0 1px 2px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:2px}
+.tvbrand small{font-size:7px;letter-spacing:.3em;color:#5a3c16}
+.tvgrill{height:22px;border-radius:3px;background:repeating-linear-gradient(90deg,#2b1a0c 0 2px,#a8916a 2px 3px,#2b1a0c 3px 5px);
+  box-shadow:inset 0 0 6px rgba(0,0,0,.8);opacity:.9}
+.tvm .tvk2{color:#3a2a14;background:linear-gradient(#f4ead0,#c8b48a);border:1px solid #7a6440;border-radius:4px;
+  box-shadow:0 2px 0 #6a5230,inset 0 1px 0 #fff;padding:4px 8px;font-size:10px}
+.tvm .tvk2:active{transform:translateY(2px);box-shadow:0 0 0 #6a5230}
+.tvm .tvk2[aria-pressed=true]{background:linear-gradient(#ffe08a,#e0a52a);color:#2a1800;box-shadow:0 1px 0 #6a5230,inset 0 1px 3px rgba(0,0,0,.35);transform:translateY(1px)}
+.tvm .pl{bottom:10px;right:18px;width:9px;height:9px;background:#ffb000;box-shadow:0 0 8px #ffb000,0 0 2px #fff}
+/* довгі передбачення: менший кегль замість обрізання */
+.tvs .orcq{-webkit-line-clamp:unset;display:block;overflow:visible}
+.tvs .orcq.long{font-size:clamp(15px,1.8vw,24px)}
+@media (max-width:860px){
+  .mid .mon.main.tvm{aspect-ratio:auto}
+  .tvm .tvscr{flex:none;aspect-ratio:4/3;min-height:0;border-width:10px}
+  .tvm .tvn{position:relative;inset:auto;min-height:100%}
+  .tvm .tvsl{flex:1 0 auto}
+  .tvs{overflow:visible}
+  .tvt{-webkit-line-clamp:unset;display:block}
+}
+@media (max-width:640px){
+  .tvs .orcq{font-size:clamp(15px,4.4vw,19px)}
+  .tvs .orcq.long{font-size:clamp(14px,4vw,17px)}
+  .tvm .tvbar{grid-template-columns:auto 1fr}
+  .tvm .tvbar .tvbrand{display:flex}
+  .tvm .tvgrill{display:none}
+  .tvm .tvctl{grid-column:1/-1;justify-content:flex-start}
+  .tvm .tvk2{min-height:32px;display:inline-flex;align-items:center}
+}

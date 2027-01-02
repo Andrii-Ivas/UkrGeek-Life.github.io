@@ -681,8 +681,8 @@ const slideHTML=s=>`<a class="tvs" href="${esc(s.href)}"${s.ext?' target="_blank
 /* Канали екрана: НОВИНИ і ОРАКУЛ 2027 (передбачення друкуються, як титри інтро). Вибір памʼятаємо. */
 let tvCh=(()=>{try{return localStorage.getItem('ug-tvch')}catch(e){return null}})()||(Date.now()<Date.parse('2027-01-16T00:00:00+02:00')?'oracle':'news');
 const ORD=[...ORACLE.keys()].sort(()=>Math.random()-.5);let orcI=0,orcT=0;
-const orcHTML=i=>`<div class="tvs orc2"><span class="tvk">CH 02 · ОРАКУЛ L.E.I.L.A. · ${String(i+1).padStart(2,'0')}/${ORACLE.length}</span><b class="disp orcq">${esc(ORACLE[i])}</b><span class="tvgo">ТОЧНІСТЬ: ЯК У ГРАФІКА ВІДКЛЮЧЕНЬ</span></div>`;
-const typeIn=b=>{clearInterval(orcT);if(still||document.documentElement.classList.contains('pref-still'))return;const t=b.textContent;b.setAttribute('aria-label',t);b.textContent='';let n=0;
+const orcHTML=i=>`<div class="tvs orc2"><span class="tvk">CH 02 · ОРАКУЛ L.E.I.L.A. · ${String(i+1).padStart(2,'0')}/${ORACLE.length}</span><b class="disp orcq${ORACLE[i].length>60?' long':''}">${esc(ORACLE[i])}</b><span class="tvgo">ТОЧНІСТЬ: ЯК У ГРАФІКА ВІДКЛЮЧЕНЬ</span></div>`;
+const typeIn=b=>{clearInterval(orcT);if(still||document.documentElement.classList.contains('pref-still'))return;const t=b.textContent;b.classList.toggle('long',t.length>60);b.style.minHeight=b.offsetHeight+'px';b.setAttribute('aria-label',t);b.textContent='';let n=0;
   orcT=setInterval(()=>{n+=2;b.textContent=t.slice(0,n)+(n<t.length?'▌':'');if(n>=t.length){clearInterval(orcT);b.removeAttribute('aria-label')}},28)};
 const showSlide=(i,manual)=>{const sl=tvn.querySelector('.tvsl');sl.setAttribute('aria-live',manual?'polite':'off');
   if(tvCh==='oracle'){orcI=(i+ORD.length)%ORD.length;sl.classList.remove('in');sl.innerHTML=orcHTML(ORD[orcI]);void sl.offsetWidth;sl.classList.add('in');typeIn(sl.querySelector('.orcq'));if(manual)unlock('oracle');return}
