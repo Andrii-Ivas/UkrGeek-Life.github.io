@@ -1,6 +1,25 @@
 // Моє: збережене, продовжити перегляд, історія розмов з L.E.I.L.A.
 import { Card, useLs, dt } from './ui';
 import type { Saved, Watch, Chat } from '../../scripts/store';
+import { PersChoice } from './ForYou';
+import { load, score, LABEL, wipe, type Int } from '../../scripts/interest';
+import { useEffect, useState } from 'preact/hooks';
+
+function Knows() {
+  const [x, setX] = useState<Int>(load());
+  useEffect(() => { const f = () => setX(load()); ['ug-local-change', 'ug-synced', 'ug-consent'].forEach((e) => addEventListener(e, f)); return () => ['ug-local-change', 'ug-synced', 'ug-consent'].forEach((e) => removeEventListener(e, f)); }, []);
+  const now = Date.now(), tp = Object.entries(x.t).map(([id, e]) => ({ id, s: score(e, now) })).filter((e) => e.s > 0.05).sort((a, b) => b.s - a.s).slice(0, 8), max = tp[0]?.s || 1;
+  const hi = x.hours.indexOf(Math.max(...x.hours));
+  return <Card icon="fa-user-secret" h="Що сайт про мене знає" id="knows">
+    <PersChoice />
+    {tp.length ? <>
+      <ul class="cab-bars">{tp.map((e) => <li><span>{LABEL[e.id] || e.id}</span><i style={{ width: `${Math.max(6, e.s / max * 100)}%` }} aria-label={`${Math.round(e.s / max * 100)}%`} /></li>)}</ul>
+      <p class="muted">Візитів: {x.visits}. {x.visits > 2 ? `Найчастіше заходиш о ${hi}:00–${(hi + 1) % 24}:00.` : ''} Переглянуто матеріалів: {Object.keys(x.seen).length}. Інтерес слабшає вдвічі за 14 днів.</p>
+      <button type="button" class="svcb" onClick={() => { if (confirm('Стерти профіль інтересів? Налаштування і збережене лишаться.')) wipe(); }}>СТЕРТИ ПРОФІЛЬ</button>
+    </> : <p class="muted">Профіль порожній.</p>}
+    <p class="muted">Профіль рахує лише теми, які ти відкриваєш на цьому сайті. Без IP, без місцезнаходження, без сторонніх трекерів.</p>
+  </Card>;
+}
 
 const TYPE: Record<string, string> = { video: 'Відео', reel: 'Рілс', post: 'Запис', project: 'Проєкт' };
 export default function Mine() {
@@ -11,6 +30,7 @@ export default function Mine() {
   const playYt = async (x: Watch) => { const { play } = await import('../../scripts/player'); const id = x.id.split(':')[1]; play({ src: 'yt', id, title: x.title, href: 'https://www.youtube.com/watch?v=' + id }); };
   const playSaved = async (s: Saved) => { if (s.id.startsWith('yt:')) { const { play } = await import('../../scripts/player'); play({ src: 'yt', id: s.id.slice(3), title: s.title, href: s.href }); } else location.href = s.href; };
   return <div class="svc">
+    <Knows />
     <Card icon="fa-play" h="Продовжити перегляд" st={String(w.length)}>
       {w.length ? <ul class="cab-list">{w.map((x) => <li>
         <button type="button" class="lnk" onClick={() => x.src === 'yt' ? playYt(x) : undefined}>{x.title}</button>

@@ -1,4 +1,5 @@
 // Плеєр на сайті: YouTube (youtube-nocookie) і відео Instagram. Памʼятає, де ти зупинився, дає зберегти і відреагувати.
+import { track, videoTopics } from './interest';
 import { setWatch, watches, toggleSave, isSaved } from './store';
 import { REACT } from '../data/ach';
 export type Clip = { src: 'yt' | 'ig'; id: string; title: string; href: string; mp4?: string; poster?: string; short?: boolean };
@@ -33,6 +34,7 @@ function stop() {
 }
 
 export function play(c: Clip) {
+  track(videoTopics(c.title), c.src + ':' + c.id);
   if (!dlg) build();
   if (dlg!.open) dlg!.close();
   cur = c; t = 0; d = 0;

@@ -1,4 +1,5 @@
 import { visitService } from './ach';
+import { track, SVC_TOPIC } from './interest';
 // Спільне для нових сервісів: безпечний вивід, місто, збереження в браузері.
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 export const row = (k: string, v: string) => `<div class="row"><span>${esc(k)}</span><b>${v}</b></div>`;
@@ -35,3 +36,4 @@ export const kyivNow = () => new Date(new Date().toLocaleString('en-US', { timeZ
 export const ymd = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 
 visitService(location.pathname);
+track(SVC_TOPIC[location.pathname.split('/').filter(Boolean)[1] || ''] || '', 'svc:' + location.pathname.replace(/\/$/, ''));

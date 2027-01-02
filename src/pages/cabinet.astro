@@ -1,6 +1,10 @@
 ---
 import SubPage from '../components/SubPage.astro';
 import CabinetApp from '../components/cab/CabinetApp';
+import type { MarkdownInstance } from 'astro';
+// Список записів блогу для блоку «Для тебе»: збирається під час побудови, без запитів
+const all = import.meta.glob<MarkdownInstance<{ title: string; date: string }>>('../content/blog/*.md', { eager: true });
+const feed = { posts: Object.values(all).map((p) => ({ slug: p.file.split('/').pop()!.replace(/\.md$/, ''), title: p.frontmatter.title, date: p.frontmatter.date })).sort((a, b) => b.date.localeCompare(a.date)) };
 ---
 <SubPage title="Кабінет" path="/cabinet" crumb="/cabinet" description="Особистий кабінет UkrGeekLife: вхід, реєстрація, налаштування.">
   <h1 class="t">/CABINET</h1>
@@ -24,6 +28,7 @@ import CabinetApp from '../components/cab/CabinetApp';
   </div>
 
   <div id="me" class="cab" hidden>
+    <script type="application/json" id="cab-feed" set:html={JSON.stringify(feed).replace(/</g, '\\u003c')}></script>
     <CabinetApp client:only="preact" />
     <noscript><p>Кабінет потребує JavaScript.</p></noscript>
   </div>

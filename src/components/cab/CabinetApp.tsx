@@ -16,6 +16,8 @@ const TABS = [['today', 'Сьогодні', 'fa-gauge-high'], ['profile', 'Пр�
 type Tab = typeof TABS[number][0];
 const fromHash = (): Tab => { const h = location.hash.replace('#t-', ''); return (TABS.find((t) => t[0] === h)?.[0]) || 'today'; };
 
+const nickOf = (dn: string | null) => { let n = ''; try { n = JSON.parse(localStorage.getItem('ug-nick') || '""'); } catch { n = localStorage.getItem('ug-nick') || ''; } return (n || dn || '').trim().split(/\s+/)[0] || 'друже'; };
+
 export default function CabinetApp() {
   const [user, setUser] = useState<User | null>(null), [tab, setTab] = useState<Tab>(fromHash()), [cloud, setCloud] = useState(state.cloud);
   useEffect(() => {
@@ -43,7 +45,7 @@ export default function CabinetApp() {
       <span class={`cab-cloud ${cloud}`} title="Стан хмари кабінету">{cloud === 'on' ? '☁ синхронізовано' : cloud === 'down' ? '☁ хмара вимкнена, дані лише тут' : '☁ …'}</span>
     </div>
     <div id="cab-panel" role="tabpanel" aria-labelledby={'tab-' + tab}>
-      {tab === 'today' && <Dashboard />}
+      {tab === 'today' && <Dashboard name={nickOf(user.displayName)} />}
       {tab === 'profile' && <Profile user={user} />}
       {tab === 'mine' && <Mine />}
       {tab === 'home' && <Household user={user} />}

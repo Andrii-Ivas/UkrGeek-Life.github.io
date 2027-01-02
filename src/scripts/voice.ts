@@ -3,23 +3,15 @@
 // озвучує відповіді пристрій (speechSynthesis). Розумні відповіді йдуть у /api/chat (Gemini) тільки з окремою згодою.
 import { unlock } from './ach';
 import { addChat } from './store';
+import { track } from './interest';
 import { LEILA_SVG } from '../data/leila-svg';
 import { initLeilaEye } from './leila-eye.js';
 
-export type Consent = { v: 1; mic: boolean; tts: boolean; llm: boolean; at: number };
-const CK = 'ug-consent';
+import { consent, saveConsent, type Consent } from './consent';
+export { consent, type Consent };
 import { API } from './api';
 export { API };
 
-export function consent(): Consent | null {
-  try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); return c && c.v === 1 ? c : null; } catch { return null; }
-}
-function saveConsent(c: Omit<Consent, 'v' | 'at'>) {
-  const full: Consent = { v: 1, ...c, at: Date.now() };
-  localStorage.setItem(CK, JSON.stringify(full));
-  dispatchEvent(new CustomEvent('ug-consent', { detail: full }));
-  return full;
-}
 
 type Rec = { lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number; start(): void; stop(): void; abort(): void;
   onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
@@ -44,6 +36,11 @@ export function askConsent(): Promise<Consent | null> {
     <label class="ugc-o"><input type="checkbox" name="mic" ${c?.mic ? 'checked' : ''} ${canListen ? '' : 'disabled'}><span><b>Говорити голосом (мікрофон).</b> Мікрофон працює, лише поки горить червоний індикатор. Мову розпізнає твій браузер: Chrome надсилає звук у Google, Edge у Microsoft, Safari в Apple. Сайт звук не отримує і не зберігає.${canListen ? '' : ' <i>Цей браузер не вміє розпізнавати мову, пиши текстом.</i>'}</span></label>
     <label class="ugc-o"><input type="checkbox" name="tts" ${!c || c.tts ? 'checked' : ''} ${canSpeak ? '' : 'disabled'}><span><b>Озвучувати відповіді.</b> Голос синтезує твій пристрій, назовні нічого не йде.</span></label>
     <label class="ugc-o"><input type="checkbox" name="llm" ${c?.llm ? 'checked' : ''}><span><b>Розумні відповіді (Google Gemini).</b> Текст питання йде на сервер сайту і в Google Gemini, щоб скласти відповідь. Без цього L.E.I.L.A. відповідає за вбудованим сценарієм.</span></label>
+    <fieldset class="ugc-o ugc-f"><legend><b>Персоналізація кабінету.</b></legend><span>Сайт запамʼятовує, які розділи, сервіси, відео й записи ти відкриваєш, і підлаштовує під тебе дашборд і блок «Для тебе». Стороннім сервісам нічого не йде. Переглянути чи стерти профіль: Кабінет → Моє.</span>
+      <label><input type="radio" name="pers" value="off" ${(c?.pers || 'off') === 'off' ? 'checked' : ''}> Вимкнено</label>
+      <label><input type="radio" name="pers" value="local" ${c?.pers === 'local' ? 'checked' : ''}> Лише в цьому браузері</label>
+      <label><input type="radio" name="pers" value="account" ${c?.pers === 'account' ? 'checked' : ''}> В акаунті: на всіх моїх пристроях (потрібен вхід)</label>
+    </fieldset>
     <p class="muted">Геолокацію і сповіщення сайт просить окремо і лише тоді, коли ти сам натискаєш відповідну кнопку. Вибір можна змінити будь-коли кнопкою «Приватність» у вікні L.E.I.L.A.</p>
     <div class="ugc-a">
       ${canListen ? '<button value="voice" class="svcb ugc-p">▶ ДОЗВОЛИТИ ГОЛОС І ГОВОРИТИ</button>' : ''}
@@ -56,9 +53,10 @@ export function askConsent(): Promise<Consent | null> {
     const f = d.querySelector('form')!;
     d.addEventListener('close', () => {
       const v = d.returnValue, get = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).checked;
+      const pv = ((f.querySelector('input[name=pers]:checked') as HTMLInputElement | null)?.value || 'off') as 'off' | 'local' | 'account';
       d.remove(); consentDlg = null;
-      if (v === 'voice') resolve(saveConsent({ mic: true, tts: canSpeak && get('tts'), llm: get('llm') }));
-      else if (v === 'save') resolve(saveConsent({ mic: canListen && get('mic'), tts: canSpeak && get('tts'), llm: get('llm') }));
+      if (v === 'voice') resolve(saveConsent({ mic: true, tts: canSpeak && get('tts'), llm: get('llm'), pers: pv }));
+      else if (v === 'save') resolve(saveConsent({ mic: canListen && get('mic'), tts: canSpeak && get('tts'), llm: get('llm'), pers: pv }));
       else resolve(null);
     });
     d.showModal();
@@ -187,7 +185,7 @@ async function mic() {
   set('listen', 'Говори, я слухаю…');
   try {
     const t = await listen((s) => set('listen', s || 'Говори, я слухаю…'));
-    unlock('leila'); await send(t);
+    unlock('leila'); track('leila'); await send(t);
   } catch (e) {
     const k = (e as Error).message;
     set('idle', LISTEN_ERR[k] ?? 'Не вдалося розпізнати. Пиши текстом.');

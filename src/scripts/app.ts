@@ -4,6 +4,8 @@
 import { MENU, PJ, VID, INTRO, LEGACY, DOSK, TL, CULT, STACK, INTS, CHLOG, ROAD, COLLAB, CHANS, KEYS, CAT, DEXP, PAGES } from '../data/site';
 import { addChat, chat, toggleSave, isSaved } from './store';
 import { igList, igImg, igReels } from './ig';
+import { track } from './interest';
+const SEC_T={identity:'about',arsenal:'hardware',media:'video',log:'blog',system:'leila',contact:'about'},SUB_T={code:'code',pw:'power',media:'media',photo:'photo',music:'music',reels:'photo'};
 import { ORACLE } from '../data/oracle';
 import { consent, askConsent, openLeila, listen, canListen, LISTEN_ERR, API } from './voice';
 import { unlock } from './ach';
@@ -85,6 +87,7 @@ const show=()=>{
   const sn=m.subs.find(x=>x[0]===sub);
   document.title=(view==='home'?'':m.n+(sub!==m.subs[0][0]?' / '+sn[1]:'')+' · ')+'UkrGeekLife — Andrii Ivas';
   try{const seen=new Set(JSON.parse(localStorage.getItem('ug-seen')||'[]'));seen.add(view);localStorage.setItem('ug-seen',JSON.stringify([...seen]));if(MENU.every(x=>seen.has(x.id)))unlock('sections')}catch(e){}
+  if(view!=='home')track([SEC_T[view],SUB_T[sub]].filter(Boolean));
   if(view==='arsenal')applyFilter(sub);
   if(view==='media'){mountVideo();if(['popular','streams','shorts','reels'].includes(sub)&&vtab!==sub){vtab=sub;renderV()}}
   if(view==='system'&&sub==='terminal')setTimeout(()=>$('cmd').focus({preventScroll:true}),60);

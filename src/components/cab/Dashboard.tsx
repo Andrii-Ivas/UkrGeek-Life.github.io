@@ -1,6 +1,9 @@
 // «Сьогодні»: живі віджети з твоїми налаштуваннями. Порядок і видимість зберігаються в 'ug-dash'.
 import { useEffect, useState } from 'preact/hooks';
 import { Card, Row, useLs, getJSON, kyivYmd, kyivMin, fmt, ls } from './ui';
+import ForYou from './ForYou';
+import { top } from '../../scripts/interest';
+import { pers } from '../../scripts/consent';
 import { fopEvents, usableWh, gridNow, gridFile, SVITLO, hhmm, ENERGY0, type Energy, type GridDay } from './calc';
 
 type W = { id: string; h: string; icon: string; C: () => preact.JSX.Element };
@@ -83,14 +86,26 @@ const ALL: W[] = [
   { id: 'silence', h: 'Хвилина мовчання', icon: 'fa-dove', C: Silence }, { id: 'notify', h: 'Сповіщення', icon: 'fa-bell', C: Notify }
 ];
 
-export default function Dashboard() {
-  const [cfg, setCfg] = useLs<{ order: string[]; hidden: string[] }>('ug-dash', { order: ALL.map((w) => w.id), hidden: [] });
+// Вага віджета з профілю інтересів і часу доби: зранку погода і світло вище
+const W_T: Record<string, string[]> = { power: ['power'], energy: ['power'], weather: ['weather'], kp: ['weather'], fx: ['money'], fop: ['money'], silence: ['safety'], notify: ['notify'] };
+function autoOrder(): string[] {
+  const s = Object.fromEntries(top(20).map((e) => [e.id, e.s])), h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+  const base = ALL.map((w, i) => ({ id: w.id, v: (W_T[w.id] || []).reduce((a, t) => a + (s[t] || 0), 0) + (h >= 6 && h < 11 && (w.id === 'weather' || w.id === 'power') ? 1.5 : 0) - i * 0.01 }));
+  return base.sort((a, b) => b.v - a.v).map((x) => x.id);
+}
+export default function Dashboard({ name = '' }: { name?: string }) {
+  const [cfg, setCfg] = useLs<{ order: string[]; hidden: string[]; manual?: boolean }>('ug-dash', { order: ALL.map((w) => w.id), hidden: [] });
+  const auto = !cfg.manual && pers() !== 'off';
   const [edit, setEdit] = useState(false);
-  const order = [...cfg.order.filter((id) => ALL.some((w) => w.id === id)), ...ALL.map((w) => w.id).filter((id) => !cfg.order.includes(id))];
-  const move = (i: number, d: number) => { const o = [...order]; const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; setCfg({ ...cfg, order: o }); };
+  const src = auto ? autoOrder() : cfg.order;
+  const order = [...src.filter((id) => ALL.some((w) => w.id === id)), ...ALL.map((w) => w.id).filter((id) => !src.includes(id))];
+  const move = (i: number, d: number) => { const o = [...order]; const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; setCfg({ ...cfg, order: o, manual: true }); };
   const toggle = (id: string) => setCfg({ ...cfg, order, hidden: cfg.hidden.includes(id) ? cfg.hidden.filter((x) => x !== id) : [...cfg.hidden, id] });
   return <>
-    <div class="cab-bar"><button type="button" class="tg" aria-pressed={edit} onClick={() => setEdit(!edit)}>{edit ? '✓ ГОТОВО' : '⇅ НАЛАШТУВАТИ ВІДЖЕТИ'}</button></div>
+    <ForYou name={name} />
+    <div class="cab-bar"><button type="button" class="tg" aria-pressed={edit} onClick={() => setEdit(!edit)}>{edit ? '✓ ГОТОВО' : '⇅ НАЛАШТУВАТИ ВІДЖЕТИ'}</button>
+      {auto && <span class="muted">Порядок підлаштовано під тебе.</span>}
+      {cfg.manual && pers() !== 'off' && <button type="button" class="lnk" onClick={() => setCfg({ ...cfg, manual: false })}>Повернути автоматичний порядок</button>}</div>
     <div class="svc">
       {order.map((id, i) => {
         const w = ALL.find((x) => x.id === id)!, hidden = cfg.hidden.includes(id);

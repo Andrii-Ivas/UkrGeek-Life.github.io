@@ -814,3 +814,16 @@ header .hid .brand{min-width:0;overflow:hidden}
   .tvbar .tag{display:none}.tvchs .tvk2{padding:2px 5px}
 }
 .tvc .tvb{min-width:44px;min-height:40px;display:inline-grid;place-items:center;font-size:16px}
+/* Персоналізація: «Для тебе», вибір сховища профілю, що сайт знає */
+.cab-fy{border:1px solid rgba(var(--gr),.35);padding:14px 16px;margin-bottom:14px;background:rgba(var(--gr),.04)}
+.cab-fy h2{margin:0 0 4px;font-size:18px;color:var(--w);letter-spacing:.06em}
+.cab-fyl{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.cab-fyl li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.cab-fyl i{color:var(--g);font-size:18px;margin-top:2px;text-align:center}
+.cab-fyl a,.cab-fyl .lnk{font-weight:700;text-align:left;padding:0}.cab-fyl small{display:block;margin-top:2px}
+.cab-pers{border:0;padding:0;margin:8px 0;display:grid;gap:6px}.cab-pers legend{font-weight:700;margin-bottom:4px}
+.cab-pers label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:40px;cursor:pointer;padding:4px 8px;border:1px solid #163a22}
+.cab-pers label:has(input:checked){border-color:var(--g)}.cab-pers input{width:18px;height:18px;accent-color:var(--g)}
+.cab-bars{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.cab-bars li{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:8px;align-items:center;font-size:13px}
+.cab-bars i{display:block;height:10px;background:var(--g);box-shadow:0 0 8px rgba(var(--gr),.4)}
+.ugc-f{display:grid;gap:6px}.ugc-f legend{padding:0 4px}.ugc-f label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}.ugc-f input{width:18px;height:18px;accent-color:var(--g)}

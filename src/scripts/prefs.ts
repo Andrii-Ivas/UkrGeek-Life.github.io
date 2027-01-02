@@ -141,6 +141,8 @@ try {
 } catch { /* без сховища */ }
 addEventListener('ug-synced', () => { const p = getPrefs(); apply(p); sync(p); });
 
+// Персоналізація: одна відмітка візиту за сесію, лише з дозволу
+import('./interest').then((m) => m.visit());
 // Офлайн-режим: service worker кешує сторінки і останні дані сервісів на випадок відключень
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined); });
 addEventListener('offline', () => { import('./ach').then((m) => m.toast('Немає інтернету', 'Показую збережені сторінки й останні дані.')); });

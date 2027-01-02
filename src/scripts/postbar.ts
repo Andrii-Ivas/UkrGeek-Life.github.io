@@ -1,8 +1,10 @@
 // Панель під записом блогу: зберегти і реакції
 import { toggleSave, isSaved } from './store';
 import { REACT } from '../data/ach';
+import { track } from './interest';
 for (const bar of document.querySelectorAll<HTMLElement>('.postbar')) {
   const id = bar.dataset.id!, title = bar.dataset.title!, href = bar.dataset.href!;
+  track('blog', id);
   bar.innerHTML = '<button type="button" class="svcb pb-s"></button><span class="pb-r" aria-label="Реакції"></span><p class="muted pb-m" aria-live="polite"></p>';
   const sb = bar.querySelector<HTMLButtonElement>('.pb-s')!, msg = bar.querySelector<HTMLElement>('.pb-m')!;
   const draw = (on: boolean) => { sb.textContent = on ? '★ ЗБЕРЕЖЕНО' : '☆ ЗБЕРЕГТИ'; sb.setAttribute('aria-pressed', String(on)); };
