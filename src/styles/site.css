@@ -820,3 +820,4 @@ header .hid .brand{min-width:0;overflow:hidden}
   .tvs .orcq{font-size:clamp(15px,4.4vw,19px);-webkit-line-clamp:5}
   .tvbar .tag{display:none}.tvchs .tvk2{padding:2px 5px}
 }
+.tvc .tvb{min-width:44px;min-height:40px;display:inline-grid;place-items:center;font-size:16px}
