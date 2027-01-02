@@ -1,15 +1,17 @@
 ---
-// Новорічне вітання: само показується 31 грудня 2026 – 2 січня 2027 за київським часом, його можна закрити
+// Новорічне вітання: показується з 31 грудня 2026 до 14 січня 2027 (Старий Новий рік) за київським часом, його можна закрити.
+// Побажання і бонус складаються під відвідувача (src/scripts/nywish.ts): гостю щоразу випадкові, після входу під нього.
 ---
 <div class="ny" id="ny" role="region" aria-label="Новорічне вітання" hidden>
   <span class="ny-sp" aria-hidden="true">✦</span>
-  <p><b id="ny-h">З Новим 2027 роком!</b> <span id="ny-t">Світла без графіків, тепла вдома і перемоги Україні.</span></p>
+  <p><b id="ny-h">З Новим 2027 роком!</b> <span id="ny-t">Світла без графіків, тепла вдома і перемоги Україні.</span> <span class="ny-b" id="ny-b" hidden></span></p>
   <button type="button" class="ny-x" id="ny-x" aria-label="Закрити вітання">✕</button>
 </div>
 <style>
   .ny{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:8px 12px;border:1px solid #ffd500;background:linear-gradient(90deg,rgba(0,87,183,.35),rgba(0,0,0,.85) 45%,rgba(255,213,0,.18));color:#ffe680;font:13px/1.45 'JetBrains Mono',monospace;position:relative;overflow:hidden}
   .ny[hidden]{display:none}
   .ny p{margin:0;flex:1}.ny b{color:#fff3a6}
+  .ny-b{display:block;margin-top:2px;color:#fff3a6}
   .ny-sp{color:#ffd500;font-size:1.1rem;animation:nysp 2.4s ease-in-out infinite}
   .ny-x{background:none;border:1px solid rgba(255,213,0,.5);color:#ffe680;min-width:32px;min-height:32px;cursor:pointer;font:inherit}
   .ny-x:hover,.ny-x:focus-visible{background:#ffd500;color:#000;outline:none}
@@ -18,16 +20,19 @@
   :global(html.pref-max) .ny{background:#000;color:#fff;border-color:#fff}
 </style>
 <script>
+  import { nyWish } from '../scripts/nywish';
   const el = document.getElementById('ny')!;
   const ymd = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date());
   const d = ymd();
   let closed = false; try { closed = localStorage.getItem('ug-ny-2027') === '1'; } catch { /* приватний режим */ }
-  if (!closed && d >= '2026-12-31' && d <= '2027-01-02') {
+  if (!closed && d >= '2026-12-31' && d <= '2027-01-14') {
     el.hidden = false;
+    const w = nyWish(), bx = document.getElementById('ny-b')!;
+    document.getElementById('ny-t')!.textContent = w.t; bx.textContent = '🎁 Бонус року: ' + w.b; bx.hidden = false;
     const h = document.getElementById('ny-h')!;
     // 31 грудня: зворотний відлік до опівночі за Києвом
     const tick = () => {
-      if (ymd() !== '2026-12-31') { h.textContent = 'З Новим 2027 роком!'; return false; }
+      if (ymd() !== '2026-12-31') { h.textContent = w.h; return false; }
       const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
       const left = 86400 - (+p.hour * 3600 + +p.minute * 60 + +p.second), pad = (n: number) => String(n).padStart(2, '0');
       h.textContent = `До Нового 2027 року: ${pad(Math.floor(left / 3600))}:${pad(Math.floor(left / 60) % 60)}:${pad(left % 60)}.`;
