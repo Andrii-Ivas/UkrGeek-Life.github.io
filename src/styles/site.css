@@ -945,3 +945,49 @@ header{background:#000;backdrop-filter:blur(6px)}
   .tvm .tvctl{grid-column:1/-1;justify-content:flex-start}
   .tvm .tvk2{min-height:32px;display:inline-flex;align-items:center}
 }
+
+/* ===== Робочий телевізор: ручки, живлення, гасіння кінескопа ===== */
+.tvm #tvsnd{display:none!important}
+.tvpanel{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,1.6vw,18px);margin-top:10px;padding:8px 10px 6px;border-radius:8px;
+  background:linear-gradient(#3e2410,#2a170a);box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,220,170,.15)}
+.knobw{display:flex;flex-direction:column;align-items:center;gap:5px}
+.knobw>span,.tvpow>span{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:#e8d3a2}
+.knob{--a:0deg;position:relative;width:clamp(38px,3.6vw,48px);aspect-ratio:1;border-radius:50%;cursor:grab;touch-action:none;outline:none;
+  background:radial-gradient(circle at 35% 30%,#8a6a4a,#3a2414 55%,#1c0f06 100%);
+  box-shadow:0 3px 5px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,230,190,.35),0 0 0 3px #1a0e05,0 0 0 4px #7a5a30}
+.knob::before{content:"";position:absolute;inset:-9px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from -135deg,#e8d3a2 0 1.5deg,transparent 1.5deg 27deg);
+  -webkit-mask:radial-gradient(circle,transparent 62%,#000 63% 70%,transparent 71%);mask:radial-gradient(circle,transparent 62%,#000 63% 70%,transparent 71%);
+  clip-path:polygon(50% 50%,0 100%,0 0,100% 0,100% 100%)}
+.knob::after{content:"";position:absolute;inset:18%;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(0,0,0,.35) 0 6deg,rgba(255,255,255,.05) 6deg 12deg);box-shadow:inset 0 0 4px rgba(0,0,0,.6)}
+.knob i{position:absolute;inset:0;transform:rotate(var(--a));transition:transform .12s ease-out}
+.knob i::before{content:"";position:absolute;left:50%;top:7%;width:3px;height:32%;margin-left:-1.5px;border-radius:2px;background:#f4e2b8;box-shadow:0 0 4px rgba(255,220,150,.6)}
+.knob:active{cursor:grabbing}
+.knob:focus-visible{box-shadow:0 3px 5px rgba(0,0,0,.7),0 0 0 3px #1a0e05,0 0 0 5px #ffd500}
+.tvpow{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;margin-left:4px}
+.tvpow i{width:30px;height:30px;border-radius:6px;background:linear-gradient(#f4ead0,#c8b48a);box-shadow:0 3px 0 #6a5230,inset 0 1px 0 #fff;position:relative}
+.tvpow i::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ffb000;box-shadow:0 0 8px #ffb000}
+.tvpow[aria-pressed=false] i{transform:translateY(2px);box-shadow:0 1px 0 #6a5230,inset 0 1px 3px rgba(0,0,0,.35)}
+.tvpow[aria-pressed=false] i::after{background:#4a3010;box-shadow:none}
+.tvpow:focus-visible i{outline:3px solid #ffd500;outline-offset:3px}
+/* яскравість з ручки */
+.tvm .tvscr>:is(#mnoise,.tvp,.tvn,.tvmsg){filter:brightness(var(--tvb,1))}
+/* вимкнення: промінь стискається в лінію, потім у точку, як у кінескопа */
+.tvm.off .tvscr>:is(#mnoise,.tvp,.tvn,.tvmsg){animation:tvoff .55s ease-in forwards}
+.tvm.off .tvscr .crt{opacity:.25}
+.tvm.off .tvscr{background:#020402}
+.tvm.off .tvscr::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#e8fff0;box-shadow:0 0 12px 4px rgba(200,255,220,.6);z-index:7;animation:tvdot 1.4s .5s ease-out forwards;opacity:0}
+.tvm.off .pl{background:#3a2508!important;box-shadow:none!important}
+.tvm.warm .tvscr>:is(#mnoise,.tvp,.tvn){animation:tvon .7s ease-out}
+@keyframes tvoff{0%{transform:scale(1,1);filter:brightness(var(--tvb,1))}55%{transform:scale(1,.008);filter:brightness(4)}100%{transform:scale(0,0);filter:brightness(6);opacity:0}}
+@keyframes tvdot{0%{opacity:1}100%{opacity:0;transform:scale(.3)}}
+@keyframes tvon{0%{transform:scale(1,.01);filter:brightness(5)}40%{transform:scale(1,1);filter:brightness(2)}100%{filter:brightness(var(--tvb,1))}}
+html.pref-still .tvm.off .tvscr>*,html.pref-still .tvm.warm .tvscr>*{animation:none!important}
+html.pref-still .tvm.off .tvscr>:is(#mnoise,.tvp,.tvn,.tvmsg){opacity:0}
+/* вітання в кімнаті не наїжджає на монітори */
+@media (min-width:861px){
+  .room{height:clamp(640px,86vh,900px)}
+  .hudt .type{font-size:clamp(13px,1.2vw,16px);min-height:4.8em}
+  .mid{top:clamp(214px,22vw,272px)}
+}
