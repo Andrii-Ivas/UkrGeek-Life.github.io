@@ -827,3 +827,13 @@ header .hid .brand{min-width:0;overflow:hidden}
 .cab-bars{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.cab-bars li{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:8px;align-items:center;font-size:13px}
 .cab-bars i{display:block;height:10px;background:var(--g);box-shadow:0 0 8px rgba(var(--gr),.4)}
 .ugc-f{display:grid;gap:6px}.ugc-f legend{padding:0 4px}.ugc-f label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}.ugc-f input{width:18px;height:18px;accent-color:var(--g)}
+/* Шапка непрозора: текст сторінки не просвічує; якорі не ховаються під шапкою і підменю */
+header{background:#000;backdrop-filter:blur(6px)}
+.subnav{background:#030a06}
+@media(min-width:900px){html{scroll-padding-top:132px}.view .sec,.view [id^=s-]{scroll-margin-top:132px}}
+/* Банер перекладу */
+.ugtr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:8px 14px;background:#001a07;border-bottom:1px solid var(--g);color:var(--hi);font-size:14px;position:relative;z-index:45}
+.ugtr button{background:none;border:1px solid var(--g);color:var(--g);font:inherit;font-weight:700;min-height:40px;padding:0 12px;cursor:pointer}
+.ugtr .ugtr-go{background:var(--g);color:#000}
+.pr-sel{font:inherit;background:var(--bg2);color:var(--g);border:1px solid rgba(var(--gr),.4);min-height:40px;padding:0 8px;max-width:100%}
+.prn{font-size:12px;margin:4px 0 10px}

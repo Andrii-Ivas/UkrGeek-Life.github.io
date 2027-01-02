@@ -141,6 +141,24 @@ try {
 } catch { /* без сховища */ }
 addEventListener('ug-synced', () => { const p = getPrefs(); apply(p); sync(p); });
 
+// Переклад мовою відвідувача: модуль вантажимо, лише якщо мова не українська або відкрито налаштування
+{
+  let m = 'auto'; try { m = localStorage.getItem('ug-lang') || 'auto'; } catch { /* */ }
+  const bl = (navigator.languages?.[0] || navigator.language || 'uk').toLowerCase().split('-')[0];
+  if (m !== 'uk' && (m !== 'auto' || bl !== 'uk')) { const go = () => import('./translate').then((t) => t.boot()); 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200); }
+  const sel = document.getElementById('pr-lang') as HTMLSelectElement | null;
+  if (sel) {
+    import('./translate').then((t) => {
+      for (const [v, n] of t.LANGS) { const o = document.createElement('option'); o.value = v; o.textContent = n; sel.append(o); }
+      sel.options[0].textContent = 'Автоматично: ' + (new Intl.DisplayNames(['uk'], { type: 'language' }).of(t.browserLang()) || t.browserLang());
+      sel.value = t.mode();
+      sel.addEventListener('change', async () => {
+        t.setMode(sel.value); t.restore(); const l = t.target();
+        if (l) { const r = await t.start(l, true); if (r === 'unsupported') alert('Цей браузер не вміє перекладати на пристрої. Скористайся вбудованим перекладом браузера (меню ⋮ → Перекласти).'); }
+      });
+    });
+  }
+}
 // Персоналізація: одна відмітка візиту за сесію, лише з дозволу
 import('./interest').then((m) => m.visit());
 // Офлайн-режим: service worker кешує сторінки і останні дані сервісів на випадок відключень
