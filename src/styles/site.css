@@ -1053,25 +1053,6 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .shl .row b a{font-weight:400}
 html.pref-still .fbar i{transition:none}
 .fx .chk input{flex:none}
-/* Меню на сторінках: плитки і розділи, що розгортаються */
-#menu.smenu .smnav{display:block;margin:0 0 16px}
-#menu.smenu .smh{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--lab,#7a9a82);margin:18px 0 8px}
-#menu.smenu .smh:first-child{margin-top:0}
-#menu.smenu .smtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:8px}
-@media(max-width:420px){#menu.smenu .smtiles{grid-template-columns:1fr 1fr}}
-#menu.smenu .smtiles a{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border:1px solid rgba(var(--gr),.3);background:rgba(0,30,10,.5);color:#cfe;text-decoration:none;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
-#menu.smenu .smtiles a i{color:var(--g);width:18px;text-align:center;flex:none}
-#menu.smenu .smtiles a:hover,#menu.smenu .smtiles a:focus-visible{border-color:var(--g);color:var(--g)}
-#menu.smenu .smtiles a[aria-current=page]{border-color:var(--g);color:var(--g);background:rgba(0,80,25,.45)}
-#menu.smenu .smacc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
-#menu.smenu .smacc details{border:1px solid rgba(var(--gr),.25)}
-#menu.smenu .smacc summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 12px;color:var(--g);font:700 13px 'JetBrains Mono',monospace;letter-spacing:.08em;list-style:none}
-#menu.smenu .smacc summary::-webkit-details-marker{display:none}
-#menu.smenu .smacc summary::after{content:'+';margin-left:auto;font-size:18px}
-#menu.smenu .smacc details[open] summary::after{content:'−'}
-#menu.smenu .smacc details>div{padding:0 12px 8px}
-#menu.smenu .smacc details a{display:flex;align-items:center;min-height:44px;color:#cfe;text-decoration:none;font-size:15px;border-top:1px dashed rgba(var(--gr),.15)}
-#menu.smenu .smacc details a:hover,#menu.smenu .smacc details a:focus-visible{color:var(--g)}
 /* Халява */
 .fplat{margin:6px 0 8px}.fplat .svcb{min-height:40px}.fplat .svcb[aria-pressed=true]{background:var(--g);color:#000}
 .fhide{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:.86rem;min-height:40px}
