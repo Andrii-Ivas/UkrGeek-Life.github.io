@@ -3,6 +3,7 @@
 // Дані типізовані в src/data/site.ts; цей файл перенесено з v4 як є і типізується поступово.
 import { MENU, PJ, VID, INTRO, LEGACY, DOSK, TL, CULT, STACK, INTS, CHLOG, ROAD, COLLAB, CHANS, KEYS, CAT, DEXP, PAGES } from '../data/site';
 import { addChat, chat, toggleSave, isSaved } from './store';
+import { consent, askConsent, openLeila, listen, canListen, LISTEN_ERR, API } from './voice';
 import { unlock } from './ach';
 import { play } from './player';
 
@@ -65,7 +66,7 @@ const closeD=quiet=>{
   scrim.classList.remove('on');openDr=null;if(!quiet)b.focus();
 };
 $('b-scan').addEventListener('click',()=>openDr==='scan'?closeD():openD('scan'));
-$('b-core').addEventListener('click',()=>openDr==='core'?closeD():openD('core'));
+$('b-core').addEventListener('click',()=>{if(openDr==='core'){closeD();return}openLeila()});
 scrim.addEventListener('click',()=>closeD());
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeD()));
 
@@ -281,15 +282,16 @@ const look=(el,irisEl,max)=>{const b=el.getBoundingClientRect();if(!b.width)retu
 /* ================= AI core: dialogue engine ================= */
 const log=$('log');let voiceOn=false,speakT=0,pendingQ=null,greeted=false,lastTalk=Date.now(),userName='';
 $('voice').addEventListener('click',()=>{voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',String(voiceOn));if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}});
-const speak=t=>{
+const speak=(t,mute)=>{
   document.body.classList.add('talk');$('estat').textContent='STATUS: TRANSMITTING';
   clearTimeout(speakT);speakT=setTimeout(()=>{document.body.classList.remove('talk');$('estat').textContent='STATUS: OBSERVING'},Math.min(9000,600+t.length*45));
-  if(!voiceOn)return;
+  if(!voiceOn||mute)return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='uk-UA';u.rate=.86;u.pitch=.6;const v=speechSynthesis.getVoices().find(v=>/^uk/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
 };
 const addMsg=(t,who)=>{const p=document.createElement('p');p.className='m '+who;log.append(p);
   if(who==='ai'&&!still){let i=0;const s=()=>{p.textContent=t.slice(0,++i);log.scrollTop=log.scrollHeight;if(i<t.length)setTimeout(s,14)};s()}else{p.textContent=t;log.scrollTop=log.scrollHeight}};
-const say2=t=>{addMsg(t,'ai');addChat('a',t);speak(t);lastTalk=Date.now();return t};
+let sayWait=null,muteOnce=false;
+const say2=t=>{addMsg(t,'ai');addChat('a',t);speak(t,muteOnce);muteOnce=false;lastTalk=Date.now();if(sayWait){const f=sayWait;sayWait=null;f(t)}return t};
 // Історія розмови з ядром: останні репліки з цього браузера або з кабінету
 chat().slice(-8).forEach(m=>{const p=document.createElement('p');p.className='m '+(m.r==='u'?'me':'ai');p.textContent=m.t;log.append(p)});
 const pick=a=>a[Math.random()*a.length|0];
@@ -351,15 +353,23 @@ const answer=(raw,viaTerm)=>{
 const llmHist=[];let llmOn=!SANDBOX;
 const think=()=>{const d=addMsg('…','ai');return d};
 const askLLM=async q=>{
-  const local=KB.find(([re,,act])=>act&&re.test(q));if(local||!llmOn||pendingQ){answer(q);return}
+  const local=KB.find(([re,,act])=>act&&re.test(q));if(local||!llmOn||pendingQ||!consent()?.llm){answer(q);return}
   llmHist.push({role:'user',content:q});
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
-  try{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:llmHist.slice(-12)}),signal:ac.signal});clearTimeout(to);
+  try{const r=await fetch(API+'/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:llmHist.slice(-12)}),signal:ac.signal});clearTimeout(to);
     if(r.status===429){llmHist.pop();say2('Ліміт розмов на сьогодні вичерпано. Далі працюю за протоколом.');return}
     const d=r.ok?await r.json():null;if(!d||!d.reply)throw 0;
     llmHist.push({role:'assistant',content:d.reply});$('llmst').textContent='РЕЖИМ: LLM · '+(d.model||'online');say2(d.reply);
   }catch(e){clearTimeout(to);llmHist.pop();llmOn=false;$('llmst').textContent='РЕЖИМ: СКРИПТ';answer(q)}};
-$('askf').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;addMsg(q,'me');addChat('u',q);$('q').value='';$('t9').innerHTML='';setTimeout(()=>askLLM(q),250)});
+$('askf').addEventListener('submit',async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;addMsg(q,'me');addChat('u',q);$('q').value='';$('t9').innerHTML='';if(llmOn&&!consent())await askConsent();setTimeout(()=>askLLM(q),250)});
+/* Голос: мікрофон у чаті і вікно L.E.I.L.A. з хедера */
+const micB=$('mic');if(micB){micB.hidden=!canListen;micB.addEventListener('click',async()=>{
+  let c=consent();if(!c?.mic){c=await askConsent();if(!c?.mic)return}
+  micB.setAttribute('aria-pressed','true');$('estat').textContent='STATUS: LISTENING';
+  try{const t=await listen(s=>{$('q').value=s});$('q').value=t;$('askf').requestSubmit()}
+  catch(err){const m=LISTEN_ERR[err.message];if(m)say2(m)}
+  finally{micB.setAttribute('aria-pressed','false');$('estat').textContent='STATUS: OBSERVING'}})}
+window.ugLeila={ask:q=>new Promise(res=>{addMsg(q,'me');addChat('u',q);sayWait=res;muteOnce=true;askLLM(q);setTimeout(()=>{if(sayWait===res){sayWait=null;res('…')}},25000)}),openChat:()=>openD('core')};
 /* T9: predictive suggestions */
 const T9V=['Хто ти?','Хто такий Андрій?','Що ти знаєш про мене?','Покажи проєкти','Запусти інтро','Що за живлення в Андрія?','Які ігри він любить?','Що він вміє паяти?','Розкажи про канал','Як підтримати?','Яка в тебе оцінка Інтерстеллару?','Python і OpenCV','ESP32 і LED','Вимкнись','Відкрий двері','Слава Україні'];
 const T9W=[...new Set(T9V.join(' ').toLowerCase().replace(/[?,.!]/g,'').split(/\s+/).filter(w=>w.length>3))];

@@ -34,7 +34,7 @@ import LeilaEye from './LeilaEye.astro';
       <div class="estat" id="estat">STATUS: OBSERVING</div>
     </div>
     <div id="log" aria-live="polite"></div>
-    <form class="ask" id="askf" autocomplete="off"><input id="q" type="text" placeholder="Скажи щось ядру…" aria-label="Повідомлення для L.E.I.L.A." maxlength="500"><button type="submit">SEND</button></form><div class="t9" id="t9" aria-label="Підказки"></div><div class="llm" id="llmst">РЕЖИМ: СКРИПТ</div>
+    <form class="ask" id="askf" autocomplete="off"><input id="q" type="text" placeholder="Скажи щось ядру…" aria-label="Повідомлення для L.E.I.L.A." maxlength="500"><button type="button" id="mic" aria-pressed="false" aria-label="Сказати голосом" title="Сказати голосом" hidden><i class="fa-solid fa-microphone" aria-hidden="true"></i></button><button type="submit">SEND</button></form><div class="t9" id="t9" aria-label="Підказки"></div><div class="llm" id="llmst">РЕЖИМ: СКРИПТ</div>
     <div class="qs" id="qs"></div>
     <button class="tg" id="voice" type="button" aria-pressed="false"><i class="fa-solid fa-volume-high"></i> ГОЛОС ЯДРА</button>
   </div>

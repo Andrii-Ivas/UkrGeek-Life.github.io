@@ -14,6 +14,7 @@ export default defineConfig({
   adapter: onVercel ? vercel() : undefined,
   integrations: [preact(), sitemap({ filter: (page) => !page.includes('/admin') })],
   build: { inlineStylesheets: 'auto' },
+  // PUBLIC_API_BASE: куди стукати по /api/chat зі статичного сайту на GitHub Pages (Vercel відповідає з CORS лише цьому домену).
   // Чи є серверні маршрути: клієнт не стукає в /api/whoami на GitHub Pages, де його немає. Карти коду в продакшн не потрапляють.
-  vite: { define: { 'import.meta.env.PUBLIC_HAS_API': JSON.stringify(onVercel ? '1' : '') }, build: { sourcemap: false } }
+  vite: { define: { 'import.meta.env.PUBLIC_HAS_API': JSON.stringify(onVercel ? '1' : ''), 'import.meta.env.PUBLIC_API_BASE': JSON.stringify(onVercel ? '' : 'https://ukr-geek-life.vercel.app') }, build: { sourcemap: false } }
 });

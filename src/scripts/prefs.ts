@@ -145,3 +145,9 @@ addEventListener('ug-synced', () => { const p = getPrefs(); apply(p); sync(p); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined); });
 addEventListener('offline', () => { import('./ach').then((m) => m.toast('Немає інтернету', 'Показую збережені сторінки й останні дані.')); });
 addEventListener('online', () => { import('./ach').then((m) => m.toast('Звʼязок відновлено', '')); });
+
+// L.E.I.L.A. у хедері підсторінок: вікно розмови замість переходу на головну (без JS лишається посилання)
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.('a[data-leila]'); if (!a || (e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey) return;
+  e.preventDefault(); import('./voice').then((m) => m.openLeila());
+});

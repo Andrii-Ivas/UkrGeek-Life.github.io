@@ -72,7 +72,21 @@ async function askClaude(messages: Msg[], model: string) {
   }
 }
 
-export const POST: APIRoute = async ({ request, clientAddress }) => {
+// Статичний сайт на GitHub Pages стукає сюди з іншого домену: дозволяємо тільки свої адреси
+const ORIGINS = ['https://ukrgeek-life.pp.ua', 'https://www.ukrgeek-life.pp.ua'];
+const cors = (req: Request): Record<string, string> => {
+  const o = req.headers.get('origin') || '';
+  return ORIGINS.includes(o) ? { 'access-control-allow-origin': o, vary: 'Origin', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } : {};
+};
+export const OPTIONS: APIRoute = ({ request }) => new Response(null, { status: 204, headers: cors(request) });
+
+export const POST: APIRoute = async (ctx) => {
+  const res = await handle(ctx.request, ctx.clientAddress);
+  for (const [k, v] of Object.entries(cors(ctx.request))) res.headers.set(k, v);
+  return res;
+};
+
+async function handle(request: Request, clientAddress: string): Promise<Response> {
   const env = process.env;
   if (!env.GEMINI_API_KEY && !env.ANTHROPIC_API_KEY) return json(503, { error: 'no key' });
 
@@ -97,4 +111,4 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   } catch {
     return json(500, { error: 'server' });
   }
-};
+}
