@@ -6,7 +6,8 @@ import { addChat } from './store';
 
 export type Consent = { v: 1; mic: boolean; tts: boolean; llm: boolean; at: number };
 const CK = 'ug-consent';
-export const API = (import.meta.env.PUBLIC_API_BASE as string) || '';
+import { API } from './api';
+export { API };
 
 export function consent(): Consent | null {
   try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); return c && c.v === 1 ? c : null; } catch { return null; }

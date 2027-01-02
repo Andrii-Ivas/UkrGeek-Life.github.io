@@ -798,3 +798,5 @@ html.pref-still .ugl-eye *{animation:none!important}
 .ugl-b{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px}
 #mic{min-width:42px}#mic[aria-pressed=true]{color:#ff6a50;border-color:#ff2a10}
 html.pref-max .ugc,html.pref-max .ugl{background:#000!important;color:#fff!important;border-color:#fff!important}
+.frame.ig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.frame.ig em{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;background:rgba(0,0,0,.7);font-style:normal;font-size:11px;color:var(--lab);text-align:left}
+.vth.ig img{object-fit:cover}

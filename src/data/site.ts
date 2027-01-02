@@ -9,7 +9,7 @@ export const MENU: MenuItem[] = [
  {id:'home',n:'/HOME',d:'Головна',subs:[['room','Головний екран'],['oracle','Передбачення на 2027'],['index','Коротко про мене'],['guide','Як користуватись']]},
  {id:'identity',n:'/IDENTITY',d:'Про мене',subs:[['protocol','Мої принципи'],['dossier','Хто я'],['timeline','Мій шлях'],['stack','Навички'],['interests','Що я люблю'],['uplink','Соцмережі']]},
  {id:'arsenal',n:'/ARSENAL',d:'Проєкти',subs:[['all','Усі проєкти'],['hw','Залізо'],['pw','Живлення'],['code','Код'],['media','Медіа і ШІ'],['social','Волонтерство']]},
- {id:'media',n:'/MEDIA',d:'Канал, відео, фото, музика',subs:[['intro','Інтро каналу'],['popular','Популярні відео'],['streams','Стріми'],['shorts','Shorts'],['photo','Фото'],['music','Музика']]},
+ {id:'media',n:'/MEDIA',d:'Канал, відео, фото, музика',subs:[['intro','Інтро каналу'],['popular','Популярні відео'],['streams','Стріми'],['shorts','Shorts'],['reels','Reels з Instagram'],['photo','Фото'],['music','Музика']]},
  {id:'log',n:'/LOG',d:'Записи, зміни сайту, плани',subs:[['blog','Блог'],['changelog','Зміни сайту'],['roadmap','Плани']]},
  {id:'system',n:'/SYSTEM',d:'Термінал, трекер, ядро, налаштування',subs:[['terminal','Термінал'],['tracker','Трекер руху'],['core','L.E.I.L.A.'],['settings','Налаштування'],['about','Про сайт']]},
  {id:'contact',n:'/CONTACT',d:'Контакти',subs:[['channels','Де мене знайти'],['collab','Співпраця'],['donate','Донат']]}

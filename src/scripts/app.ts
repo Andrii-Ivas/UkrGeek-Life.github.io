@@ -3,6 +3,7 @@
 // Дані типізовані в src/data/site.ts; цей файл перенесено з v4 як є і типізується поступово.
 import { MENU, PJ, VID, INTRO, LEGACY, DOSK, TL, CULT, STACK, INTS, CHLOG, ROAD, COLLAB, CHANS, KEYS, CAT, DEXP, PAGES } from '../data/site';
 import { addChat, chat, toggleSave, isSaved } from './store';
+import { igList, igImg, igReels } from './ig';
 import { consent, askConsent, openLeila, listen, canListen, LISTEN_ERR, API } from './voice';
 import { unlock } from './ach';
 import { play } from './player';
@@ -84,10 +85,10 @@ const show=()=>{
   document.title=(view==='home'?'':m.n+(sub!==m.subs[0][0]?' / '+sn[1]:'')+' · ')+'UkrGeekLife — Andrii Ivas';
   try{const seen=new Set(JSON.parse(localStorage.getItem('ug-seen')||'[]'));seen.add(view);localStorage.setItem('ug-seen',JSON.stringify([...seen]));if(MENU.every(x=>seen.has(x.id)))unlock('sections')}catch(e){}
   if(view==='arsenal')applyFilter(sub);
-  if(view==='media'){mountVideo();if(['popular','streams','shorts'].includes(sub)&&vtab!==sub){vtab=sub;renderV()}}
+  if(view==='media'){mountVideo();if(['popular','streams','shorts','reels'].includes(sub)&&vtab!==sub){vtab=sub;renderV()}}
   if(view==='system'&&sub==='terminal')setTimeout(()=>$('cmd').focus({preventScroll:true}),60);
   const first=sub===m.subs[0][0];
-  const el=view==='media'&&['popular','streams','shorts'].includes(sub)?$('s-media-videos'):$(`s-${view}-${sub}`);
+  const el=view==='media'&&['popular','streams','shorts','reels'].includes(sub)?$('s-media-videos'):$(`s-${view}-${sub}`);
   if(view!==curView||first)scrollTo({top:0});
   if(!first&&el)setTimeout(()=>el.scrollIntoView({behavior:still?'auto':'smooth',block:'start'}),view!==curView?80:10);
   curView=view;
@@ -147,20 +148,31 @@ $('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 /* photo */
 $('grid8').innerHTML=[...Array(8)].map((_,i)=>`<a class="frame" href="https://www.instagram.com/andrii_photographer/" target="_blank" rel="noopener"><span><i class="fa-solid fa-camera-retro"></i>IMG_${String(i+1).padStart(3,'0')}<br>Відкрити в Instagram</span></a>`).join('');
 /* videos */
-const VT=[['popular','ПОПУЛЯРНІ'],['streams','СТРІМИ'],['shorts','SHORTS']];
+const VT=[['popular','ПОПУЛЯРНІ'],['streams','СТРІМИ'],['shorts','SHORTS'],['reels','INSTAGRAM']];
+let reels=null,reelsLoad=false;
+// Фото з Instagram замість заглушок, коли сервер підключений
+const igDate=s=>{try{return new Date(s).toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+igList('photo').then(it=>{const ph=(it||[]).filter(x=>x.t!=='video').slice(0,12);if(!ph.length)return;
+  $('grid8').innerHTML=ph.map(x=>`<a class="frame ig" href="${esc(x.link)}" target="_blank" rel="noopener"><img src="${esc(igImg(x))}" alt="${esc(x.cap?'Фото: '+x.cap:'Фото Андрія з Instagram')}" loading="lazy" decoding="async"><em>${esc(igDate(x.ts))}${x.t==='album'?' · альбом':''}</em></a>`).join('')});
 let vtab='popular';
 // Зберегти проєкт у кабінет
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.pjsave');if(!b)return;const on=toggleSave({id:b.dataset.save,type:'project',title:b.dataset.title,href:'/#arsenal'});b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on))});
 document.querySelectorAll('#cards .pjsave').forEach(b=>{if(isSaved(b.dataset.save)){b.textContent='★';b.setAttribute('aria-pressed','true')}});
 const renderV=()=>{
   $('vtabs').innerHTML=VT.map(([k,l])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===vtab}">${l}</button>`).join('');
+  if(vtab==='reels'){
+    if(!reels&&!reelsLoad){reelsLoad=true;$('vl').innerHTML='<li class="muted">Завантажую reels…</li>';igReels().then(r=>{reels=r||[];reelsLoad=false;if(vtab==='reels')renderV()});return}
+    if(reelsLoad)return;
+    $('vl').innerHTML=reels.length?reels.map(v=>`<li><a href="${esc(v.link)}" target="_blank" rel="noopener" data-ig="${esc(v.id)}" data-title="${esc(v.cap||'Reel з Instagram')}"><span class="vth ig"><i class="fa-solid fa-play"></i><img src="${esc(igImg(v))}" alt="" loading="lazy"><em>${esc(igDate(v.ts))}</em></span><span>${esc(v.cap||'Reel з Instagram')}</span></a></li>`).join('')
+      :'<li class="muted">Reels зʼявляться тут, щойно Instagram буде підключено. Поки дивись <a href="https://www.instagram.com/andrii_photographer/" target="_blank" rel="noopener">профіль в Instagram</a>.</li>';
+    return}
   $('vl').innerHTML=VID[vtab].map(v=>{const url=v[2]==='short'?'https://www.youtube.com/shorts/'+v[0]:'https://www.youtube.com/watch?v='+v[0];
     return `<li><a href="${url}" target="_blank" rel="noopener" data-yt="${esc(v[0])}" data-short="${v[2]==='short'?1:''}" data-title="${esc(v[1])}"><span class="vth"><i class="fa-solid fa-play"></i><img src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg" alt="" loading="lazy"><em>${v[2]==='short'?'SHORT':v[2]}</em></span><span>${esc(v[1])}</span></a></li>`}).join('');
 };
 $('vtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){vtab=b.dataset.t;renderV();history.replaceState(null,'','#media-'+vtab);document.querySelectorAll('.subnav a').forEach(a=>a.setAttribute('aria-current',String(a.dataset.v==='media'&&a.dataset.s===vtab)))}});
 $('vl').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 // Відео грає прямо на сайті і памʼятає, де ти зупинився. Ctrl/Cmd-клік відкриває YouTube.
-$('vl').addEventListener('click',e=>{const a=e.target.closest('a[data-yt]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();play({src:'yt',id:a.dataset.yt,title:a.dataset.title,href:a.href,short:!!a.dataset.short})});
+$('vl').addEventListener('click',e=>{const g=e.target.closest('a[data-ig]');if(g&&!(e.ctrlKey||e.metaKey||e.shiftKey||e.button)){const v=(reels||[]).find(x=>x.id===g.dataset.ig);if(v){e.preventDefault();play({src:'ig',id:v.id,title:g.dataset.title,href:v.link,mp4:v.mp4,poster:igImg(v),short:true})}return}const a=e.target.closest('a[data-yt]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();play({src:'yt',id:a.dataset.yt,title:a.dataset.title,href:a.href,short:!!a.dataset.short})});
 renderV();
 let vMounted=false;
 const embed=(box,auto,snd)=>{box.innerHTML='';const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${INTRO}?rel=0&modestbranding=1&playsinline=1${auto?'&autoplay=1'+(snd?'':'&mute=1'):''}`;f.title='Інтро каналу Ukrainian GeekLife';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';box.append(f)};
