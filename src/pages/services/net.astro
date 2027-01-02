@@ -103,8 +103,8 @@ import PrivacyNote from '../../components/PrivacyNote.astro';
     const CLS: Record<string, string> = { bad: 'погано', poor: 'слабко', average: 'середньо', good: 'добре', great: 'відмінно' };
     const verdictOf = (m: number) => m >= 100 ? 'вистачить на 4K, ігри і кілька пристроїв одночасно' : m >= 25 ? 'вистачить на відео у Full HD, дзвінки й ігри' : m >= 5 ? 'вистачить на дзвінки і відео в середній якості' : 'повільно: навіть відеодзвінки можуть переривати';
     // Запасний тест до самого сайту, якщо Cloudflare недоступний (блокувальник, мережа)
-    const localTest = async (o: HTMLElement, big: HTMLElement) => {
-      let res = '<p class="muted">Cloudflare недоступний, тому міряю до цього сайту.</p>';
+    const localTest = async (o: HTMLElement, big: HTMLElement, why = '') => {
+      let res = `<p class="muted">Cloudflare недоступний${why ? ' (' + esc(why.slice(0, 120)) + ')' : ''}, тому міряю до цього сайту.</p>`;
       const p = await pingSeries('/favicon.ico', 8, 100);
       res += row('Пінг до сайту', ms(p.med)) + row('Джитер', ms(p.jitter)); o.innerHTML = res;
       const d = await download(8000, (v) => { big.textContent = '⬇ ' + mbps(v); });
@@ -113,6 +113,7 @@ import PrivacyNote from '../../components/PrivacyNote.astro';
       big.textContent = '⬇ ' + mbps(d.mbps);
       o.innerHTML = res + `<p class="muted">Швидкість ${esc(verdictOf(d.mbps))}.</p>`;
     };
+    let lastErr = '';
     $('sp-go').onclick = async () => {
       const b = $<HTMLButtonElement>('sp-go'), big = $('sp-big'), o = out('speed'); busy(b, true, '… ТЕСТУЮ');
       big.textContent = 'пінг…'; o.innerHTML = '';
@@ -134,7 +135,7 @@ import PrivacyNote from '../../components/PrivacyNote.astro';
             { type: 'upload', bytes: 2.5e7, count: 1 }
           ]
         });
-        let errs = 0;
+        let errs = 0; lastErr = '';
         const draw = () => {
           const s = t.results.getSummary();
           let r = '';
@@ -149,7 +150,7 @@ import PrivacyNote from '../../components/PrivacyNote.astro';
           return s;
         };
         t.onResultsChange = () => { draw(); };
-        t.onError = () => { if (++errs > 6) t.pause(); };
+        t.onError = (m: string, st?: number) => { lastErr = String(m) + (st ? ' ' + st : ''); if (++errs > 6) t.pause(); };
         await new Promise<void>((res, rej) => {
           t.onFinish = () => res();
           t.onRunningChange = (run: boolean) => { if (!run && !t.isFinished) rej(new Error('stopped')); };
@@ -162,8 +163,8 @@ import PrivacyNote from '../../components/PrivacyNote.astro';
         let sc = '';
         try { const S = t.results.getScores(); const nm: Record<string, string> = { streaming: 'Відео', gaming: 'Ігри', rtc: 'Дзвінки' }; sc = Object.entries(S).filter(([k]) => nm[k]).map(([k, v]) => row(nm[k], CLS[v.classificationName] || v.classificationName)).join(''); } catch { /* оцінки не обовʼязкові */ }
         o.insertAdjacentHTML('beforeend', sc + `<p class="muted">Швидкість ${esc(verdictOf(s.download / 1e6))}. Через Wi-Fi вона зазвичай нижча, ніж по кабелю. Оцінки від Cloudflare без перевірки втрат пакетів.</p>`);
-      } catch {
-        try { await localTest(o, big); } catch { o.innerHTML = '<p class="er">Тест перервався. Перевір звʼязок і спробуй ще раз.</p>'; big.textContent = '—'; }
+      } catch (err) {
+        try { await localTest(o, big, lastErr || String((err as Error)?.message || '')); } catch { o.innerHTML = '<p class="er">Тест перервався. Перевір звʼязок і спробуй ще раз.</p>'; big.textContent = '—'; }
       }
       busy(b, false, '↻ ЩЕ РАЗ');
     };
