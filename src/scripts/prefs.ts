@@ -122,7 +122,7 @@ if (dlg) {
     setPrefs({ [k]: i.type === 'radio' ? i.value : i.checked } as Partial<Prefs>);
   });
   dlg.querySelector('[data-prefs-reset]')?.addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch { /* */ } setPrefs({}); });
-  dlg.querySelector('#prefs-read')?.addEventListener('click', () => { dlg.close(); setTimeout(readPage, 150); });
+  dlg.querySelector('#prefs-read')?.addEventListener('click', () => { dlg.close(); unlock('tts'); setTimeout(readPage, 150); });
   dlg.querySelector('#prefs-stop')?.addEventListener('click', stopSpeak);
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
