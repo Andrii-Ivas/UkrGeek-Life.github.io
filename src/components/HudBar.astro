@@ -3,7 +3,7 @@
 import type { News } from '../data/news';
 import free from '../data/freebies.json';
 const F = free as unknown as { games: unknown[]; epic: { now: { t: string }[] } };
-const nFree = F.games.length + F.epic.now.length;
+const nFree = (F.games as { end?: string }[]).filter((g) => !g.end || +new Date(g.end.replace(' ', 'T') + 'Z') > Date.now()).length + F.epic.now.length;
 interface Props { news: News[] }
 const { news } = Astro.props;
 const items = news.map((n) => ({ ...n, href: n.href }));

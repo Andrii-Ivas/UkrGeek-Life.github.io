@@ -21,7 +21,7 @@ for (const type of ['game', 'loot']) {
     out.src['gamerpower_' + type] = status;
     if (!Array.isArray(body)) continue;
     const list = body.filter((g) => g && g.status === 'Active' && g.title).map((g) => ({
-      id: Number(g.id) || 0, t: txt(g.title, 120), w: g.worth && g.worth !== 'N/A' ? txt(g.worth, 16) : '',
+      id: Number(g.id) || 0, t: txt(g.title, 120).replace(/\s+Giveaway$/i, ''), w: g.worth && g.worth !== 'N/A' ? txt(g.worth, 16) : '',
       p: txt(g.platforms, 120), end: g.end_date && g.end_date !== 'N/A' ? txt(g.end_date, 25) : '',
       u: https(g.open_giveaway_url) || https(g.gamerpower_url), d: txt(g.description, 220)
     })).filter((g) => g.id && g.u).slice(0, 60);
@@ -41,7 +41,7 @@ try {
       if (!now && !next) continue;
       const slug = e?.catalogNs?.mappings?.[0]?.pageSlug || e?.productSlug || e?.urlSlug || '';
       const item = { t: txt(e.title, 120), u: /^[a-z0-9-]+$/.test(slug) ? `https://store.epicgames.com/uk/p/${slug}` : 'https://store.epicgames.com/uk/free-games',
-        w: txt(e?.price?.totalPrice?.fmtPrice?.originalPrice, 20), from: txt((now || next).startDate, 30), to: txt((now || next).endDate, 30) };
+        w: /[1-9]/.test(String(e?.price?.totalPrice?.fmtPrice?.originalPrice ?? '')) ? txt(e.price.totalPrice.fmtPrice.originalPrice, 20) : '', from: txt((now || next).startDate, 30), to: txt((now || next).endDate, 30) };
       (now ? out.epic.now : out.epic.next).push(item);
     }
   }

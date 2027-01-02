@@ -1085,3 +1085,4 @@ html.pref-still .fbar i{transition:none}
 @keyframes hbfade{from{opacity:0}to{opacity:1}}
 html.pref-still .hb-live a.cur{animation:none}
 .hb-live a[hidden]{display:none!important}
+.svco .row.fg{align-items:flex-start}.svco .row.fg>span{flex:1;min-width:0;overflow-wrap:anywhere}.svco .row.fg>b{flex:none}
