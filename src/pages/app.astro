@@ -1,0 +1,61 @@
+---
+import SubPage from '../components/SubPage.astro';
+// Посилання на Google Play зʼявиться тут, щойно застосунок пройде перевірку
+const PLAY_URL = '';
+---
+<SubPage title="Застосунок" path="/app" crumb="/app" description="Застосунок UkrGeekLife для Android і iPhone: графік світла, курс, погода, сповіщення, кабінет і L.E.I.L.A.">
+  <h1 class="t">/APP</h1>
+  <p id="app-on" class="ok" hidden>✓ Застосунок уже встановлено на цьому пристрої.</p>
+  <p>Той самий UkrGeekLife, але окремою іконкою: відкривається без браузера, працює без інтернету зі збереженими даними і надсилає сповіщення про світло, курс і бурі.</p>
+
+  <div class="svc">
+    <article class="svcc" id="android">
+      <header><i class="fa-brands fa-android" aria-hidden="true"></i><h2>Android</h2></header>
+      {PLAY_URL
+        ? <a class="svcb" href={PLAY_URL} rel="noopener">▶ GOOGLE PLAY</a>
+        : <p class="muted">У Google Play застосунок зʼявиться після перевірки. Поки можна встановити просто з браузера, це той самий застосунок.</p>}
+      <button type="button" class="svcb" id="app-install" hidden>⤓ ВСТАНОВИТИ З БРАУЗЕРА</button>
+      <ol class="app-steps" id="app-manual">
+        <li>Відкрий сайт у Chrome.</li>
+        <li>Натисни меню <b>⋮</b> праворуч угорі.</li>
+        <li>Обери <b>Додати на головний екран</b> або <b>Установити застосунок</b>.</li>
+      </ol>
+    </article>
+
+    <article class="svcc" id="ios">
+      <header><i class="fa-brands fa-apple" aria-hidden="true"></i><h2>iPhone і iPad</h2></header>
+      <ol class="app-steps">
+        <li>Відкрий сайт у <b>Safari</b>.</li>
+        <li>Натисни <b>Поділитися</b> <i class="fa-solid fa-arrow-up-from-bracket" aria-label="значок Поділитися"></i> внизу екрана.</li>
+        <li>Прокрути і обери <b>На початковий екран</b>, потім <b>Додати</b>.</li>
+        <li>Відкривай UkrGeekLife з іконки на екрані Додому.</li>
+      </ol>
+      <p class="muted">Сповіщення на iPhone працюють з iOS 16.4 і лише в застосунку, встановленому так. Увімкни їх у <a href="/services/notify">Сповіщеннях</a> вже з іконки.</p>
+    </article>
+
+    <article class="svcc">
+      <header><i class="fa-solid fa-list-check" aria-hidden="true"></i><h2>Що всередині</h2></header>
+      <ul class="app-steps">
+        <li>Графік світла за твоєю чергою і запас енергії</li>
+        <li>Курс, календар ФОП, лічильники</li>
+        <li>Погода, магнітні бурі, хвилина мовчання</li>
+        <li>Приватність: чистка посилань, паролі, шифрування</li>
+        <li>Кабінет з добіркою «Для тебе» і L.E.I.L.A. голосом</li>
+      </ul>
+      <p class="muted"><a href="/privacy-policy">Політика конфіденційності</a></p>
+    </article>
+  </div>
+  <style>.app-steps{margin:6px 0 10px;padding-left:22px;line-height:1.7}#app-on{font-weight:700}</style>
+  <script>
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+    if (standalone) document.getElementById('app-on')!.hidden = false;
+    // На iPhone спершу показуємо інструкцію для iOS
+    if (ios) { const a = document.getElementById('android')!, i = document.getElementById('ios')!; i.parentNode!.insertBefore(i, a); }
+    let ev: (Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }) | null = null;
+    const btn = document.getElementById('app-install') as HTMLButtonElement;
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e as typeof ev; btn.hidden = false; document.getElementById('app-manual')!.hidden = true; });
+    btn.addEventListener('click', async () => { if (!ev) return; await ev.prompt(); const r = await ev.userChoice; if (r.outcome === 'accepted') { btn.hidden = true; document.getElementById('app-on')!.hidden = false; } ev = null; });
+    addEventListener('appinstalled', () => { btn.hidden = true; document.getElementById('app-on')!.hidden = false; });
+  </script>
+</SubPage>

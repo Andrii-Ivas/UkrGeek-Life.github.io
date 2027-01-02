@@ -64,6 +64,7 @@ export const PAGES: Page[] = [
   { href: '/services', n: '/SERVICES', d: 'Фото для OLX, енергія і світло по областях, гроші, безпека, погода й магнітні бурі, приватність, сповіщення браузера. Вантажиться тільки на запит.', icon: 'fa-toolbox' },
   { href: '/blog', n: '/BLOG', d: 'Записи, зміни, думки. Без маркетингу.', icon: 'fa-pen-nib' },
   { href: '/cabinet', n: '/CABINET', d: 'Вхід через Google або пошту, профіль і налаштування.', icon: 'fa-user-astronaut' },
+  { href: '/app', n: '/APP', d: 'Застосунок для Android і iPhone: Google Play або встановлення з браузера.', icon: 'fa-mobile-screen' },
   { href: '/map', n: '/MAP', d: 'Уся карта сайту на одній сторінці.', icon: 'fa-sitemap' }
 ];
 

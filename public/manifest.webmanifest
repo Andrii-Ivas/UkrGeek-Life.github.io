@@ -1,15 +1,29 @@
 {
-  "name": "UkrGeekLife",
+  "id": "/",
+  "name": "UkrGeekLife — Andrii Ivas",
   "short_name": "UkrGeekLife",
-  "description": "Сайт Андрія Івася: проєкти, медіа і корисні сервіси.",
+  "description": "Сайт Андрія Івася: графік світла, курс, погода, приватність, кабінет, відео й ШІ-ядро L.E.I.L.A.",
   "lang": "uk",
-  "start_url": "/services",
+  "dir": "ltr",
+  "start_url": "/?src=app",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#000000",
   "theme_color": "#000000",
+  "categories": ["utilities", "lifestyle", "entertainment"],
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "/leila-eye-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Світло за моєю чергою", "short_name": "Світло", "url": "/services/energy?src=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Мій кабінет", "short_name": "Кабінет", "url": "/cabinet?src=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Сповіщення", "short_name": "Сповіщення", "url": "/services/notify?src=app", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "L.E.I.L.A.", "short_name": "L.E.I.L.A.", "url": "/#system-core", "icons": [{ "src": "/icons/shortcut-leila.png", "sizes": "96x96" }] }
   ]
 }
