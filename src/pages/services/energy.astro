@@ -76,7 +76,7 @@ import SubPage from '../../components/SubPage.astro';
   </div>
   <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
-    import { cityPicker, getCity, row, esc, loadJSON, saveJSON, kyivNow, ymd, changed, type City } from '../../scripts/svc';
+    import { cityPicker, getCity, curPlace, row, esc, loadJSON, saveJSON, kyivNow, ymd, changed, type City } from '../../scripts/svc';
     const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
     const num = (id: string) => Math.max(0, Number((document.getElementById(id) as HTMLInputElement).value.replace(',', '.')) || 0);
     const fmt = (n: number, d = 1) => n.toLocaleString('uk-UA', { maximumFractionDigits: d });
@@ -85,11 +85,11 @@ import SubPage from '../../components/SubPage.astro';
     const solar = document.getElementById('solar')!;
     const runSolar = async (c: City | null) => {
       const o = out('solar');
-      if (!c) { o.innerHTML = '<p class="er">Спершу знайди й обери місто.</p>'; return; }
+      if (!c) { o.innerHTML = '<p class="er">Знайди місто або натисни «ДЕ Я ЗАРАЗ».</p>'; return; }
       const kw = num('sol-kw'); saveJSON('ug-sol-kw', kw);
       o.innerHTML = '<p class="muted">рахую…</p>';
       try {
-        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=Europe%2FKyiv&daily=shortwave_radiation_sum,cloud_cover_mean&forecast_days=4`);
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=auto&daily=shortwave_radiation_sum,cloud_cover_mean&forecast_days=4`);
         if (!r.ok) throw new Error(String(r.status));
         const d = await r.json() as { daily: { time: string[]; shortwave_radiation_sum: number[]; cloud_cover_mean?: number[] } };
         // МДж/м² → кВт·год/м²; панель видає приблизно кВт × кВт·год/м² × 0,8 (втрати, нахил, температура)
@@ -102,8 +102,8 @@ import SubPage from '../../components/SubPage.astro';
       } catch { o.innerHTML = '<p class="er">Open-Meteo зараз не відповідає. Спробуй за хвилину.</p>'; }
     };
     (document.getElementById('sol-kw') as HTMLInputElement).value = String(loadJSON('ug-sol-kw', 3));
-    cityPicker(solar, (c) => runSolar(c));
-    document.getElementById('sol-go')!.onclick = () => runSolar(getCity());
+    cityPicker(solar, (c) => runSolar(c), { geo: true });
+    document.getElementById('sol-go')!.onclick = () => runSolar(curPlace());
 
     // Автономність
     const auType = document.getElementById('au-type') as HTMLSelectElement, auCap = document.getElementById('au-cap') as HTMLInputElement, auV = document.getElementById('au-v') as HTMLInputElement;

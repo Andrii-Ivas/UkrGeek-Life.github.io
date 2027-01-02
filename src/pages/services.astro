@@ -7,26 +7,24 @@ const cards: Card[] = [
   { id: 'safety', icon: 'fa-shield-halved', h: 'Безпека', p: 'Хвилина мовчання, тривожна валізка, перевірка злитого пароля і очищення фото від геолокації.', live: false, href: '/services/safety' },
   { id: 'sky', icon: 'fa-cloud-sun', h: 'Погода і магнітні бурі', p: 'Погода для будь-якого міста України з попередженнями і магнітні бурі за даними NOAA.', live: false, href: '/services/weather' },
   { id: 'privacy', icon: 'fa-user-secret', h: 'Приватність', p: 'Очищення посилань від трекерів, перевірка фішингу, метадані і розмиття фото, генератор паролів, шифрування тексту.', live: false, href: '/services/privacy' },
-  { id: 'training', icon: 'fa-person-military-rifle', h: 'Військова підготовка', p: 'Посібники БЗВП 242 центру підготовки для курсантів і мобілізованих, корисне цивільним, права й відповідальність військового.', live: false, href: '/services/training' },
+  { id: 'training', icon: 'fa-person-military-rifle', h: 'Військова підготовка', p: 'Посібники 242 центру підготовки окремо для мобілізованого, військовослужбовця і цивільного: безпека, тактична медицина, мінна безпека, права військового.', live: false, href: '/services/training' },
   { id: 'notify', icon: 'fa-bell', h: 'Сповіщення', p: 'Нагадування від сервісів у браузері: світло, курс, погода, бурі, хвилина мовчання, ФОП і комуналка. Без реєстрації.', live: false, href: '/services/notify' },
   { id: 'olx', icon: 'fa-camera', h: 'Фото для OLX', p: 'Покращити до 10 фото, отримати промпт і згенерувати нові кадри.', live: false, href: '/olx' },
-  { id: 'weather', icon: 'fa-cloud-sun-rain', h: 'Погода в Києві', p: 'Зараз і на три дні. Джерело: Open-Meteo, без ключів.', live: true },
-  { id: 'air', icon: 'fa-wind', h: 'Повітря в Києві', p: 'Європейський індекс якості повітря, PM2.5 і PM10. Open-Meteo.', live: true },
+  { id: 'weather', icon: 'fa-cloud-sun-rain', h: 'Погода поруч', p: 'Зараз і на три дні там, де ти є. Браузер спитає дозвіл на геолокацію. Джерело: Open-Meteo.', live: true },
+  { id: 'air', icon: 'fa-wind', h: 'Повітря поруч', p: 'Європейський індекс якості повітря, PM2.5 і PM10 там, де ти є. Браузер спитає дозвіл на геолокацію. Open-Meteo.', live: true },
   { id: 'fx', icon: 'fa-hryvnia-sign', h: 'Курс НБУ', p: 'Офіційний курс гривні до долара, євро і злотого на сьогодні.', live: true },
-  { id: 'power', icon: 'fa-bolt', h: 'Світло в Києві', p: 'Графік відключень за твоєю чергою на сьогодні й завтра. Оновлюється сам. Дані: Світлобот, CC BY 4.0.', live: true },
-  { id: 'water', icon: 'fa-faucet-drip', h: 'Вода в Києві', p: 'Київводоканал не дає автоматичного доступу до даних, тому тут прямі офіційні джерела: список аварійних і планових відключень, чат-бот і телефон 15-81.', live: false, links: [['Відключення', 'https://vodokanal.kyiv.ua/shutoffs'], ['Чат-бот', 'https://t.me/vodokanalkiev_bot']] },
+  { id: 'power', icon: 'fa-bolt', h: 'Світло за твоєю чергою', p: 'Графік відключень для 18 областей: обери область і чергу на сторінці «Енергія». Дані: Світлобот, CC BY 4.0.', live: false, href: '/services/energy#grid' },
   { id: 'alert', icon: 'fa-tower-broadcast', h: 'Повітряна тривога', p: 'Живих даних тут не показую, поки немає офіційного ключа API: застаріла позначка «тривоги немає» небезпечна. Офіційна мапа:', live: false, links: [['Мапа тривог', 'https://alerts.in.ua/']] },
 ];
 ---
-<SubPage title="Сервіси" path="/services" crumb="/services" description="Корисне на день від UkrGeekLife: погода і повітря в Києві, курс НБУ, світло і вода. Кожен віджет вантажиться тільки на запит.">
+<SubPage title="Сервіси" path="/services" crumb="/services" description="Корисне на день від UkrGeekLife: погода і повітря там, де ти є, курс НБУ, світло за чергою, військова підготовка. Кожен віджет вантажиться тільки на запит.">
   <h1 class="t">/SERVICES</h1>
-  <p class="me">Корисне на кожен день. Дані завантажуються тільки після натискання кнопки.</p>
+  <p class="me">Корисне на кожен день. Дані завантажуються тільки після натискання кнопки, місце визначає твій браузер, якщо ти дозволиш.</p>
   <div class="svc">
     {cards.map((c) => (
       <article class={`svcc${c.live || c.href ? '' : ' soon'}`} data-svc={c.id}>
         <header><i class={`fa-solid ${c.icon}`} aria-hidden="true"></i><h2>{c.h}</h2><span class="st">{c.href ? 'РОЗДІЛ' : c.live ? 'ДАНІ' : c.links ? 'ПОСИЛАННЯ' : 'СКОРО'}</span></header>
         <p>{c.p}</p>
-        {c.id === 'power' && <label class="pwg">Черга <select id="pwgroup" aria-label="Черга відключень"><option value="">обери після завантаження</option></select></label>}
         {c.href ? <a class="svcb" href={c.href}>→ ВІДКРИТИ</a> : c.live ? <button type="button" class="svcb">▶ ЗАВАНТАЖИТИ</button> : c.links ? <div class="row">{c.links.map(([t, u]) => <a class="svcb" href={u} target="_blank" rel="noopener noreferrer">↗ {t}</a>)}</div> : <div class="todo">// TODO: джерело даних</div>}
         <div class="svco" aria-live="polite"></div>
       </article>
@@ -34,54 +32,34 @@ const cards: Card[] = [
   </div>
   <script>
     const WMO: Record<number, string> = { 0: 'ясно', 1: 'переважно ясно', 2: 'хмарно з проясненнями', 3: 'похмуро', 45: 'туман', 48: 'паморозь', 51: 'мряка', 53: 'мряка', 55: 'сильна мряка', 61: 'дощ', 63: 'дощ', 65: 'злива', 71: 'сніг', 73: 'сніг', 75: 'сильний сніг', 80: 'зливи', 81: 'зливи', 82: 'сильні зливи', 95: 'гроза' };
-    const KYIV = 'latitude=50.45&longitude=30.52&timezone=Europe%2FKyiv';
+    
+    import { myPlace, getCity, geoErr, esc, type City } from '../scripts/svc';
     const row = (k: string, v: string) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
+    class NoPlace extends Error {}
+    // Спершу геолокація (браузер питає дозволу), якщо відмовлено, то обране раніше місто. Києва за замовчуванням немає.
+    const where = async (): Promise<City & { geo?: boolean }> => {
+      try { return { ...(await myPlace()), geo: true }; }
+      catch (e) { const c = getCity(); if (c) return c; throw new NoPlace(geoErr(e)); }
+    };
+    const qs = (p: City) => `latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
+    const place = (p: City & { geo?: boolean }) => `<p class="muted">${p.geo ? '📍 За твоєю геолокацією' : '📍 ' + esc(p.name) + ', обране місто'}</p>`;
     const loaders: Record<string, () => Promise<string>> = {
-      async power() {
-        const BASE = 'https://raw.githubusercontent.com/Svitlobot-official/timetables/main/';
-        const sel = document.getElementById('pwgroup') as HTMLSelectElement;
-        if (sel.options.length <= 1) {
-          const idx = await (await fetch(BASE + 'index.json')).json() as { groups: { region: string; group: string; file: string }[] };
-          const ks = idx.groups.filter((g) => g.region === 'kyiv').sort((a, b) => a.group.localeCompare(b.group, 'uk', { numeric: true }));
-          if (!ks.length) throw new Error('no kyiv');
-          sel.innerHTML = ks.map((g) => `<option value="${g.file}">${g.group}</option>`).join('');
-          const saved = localStorage.getItem('ug-power-group'); if (saved && ks.some((g) => g.file === saved)) sel.value = saved;
-          sel.onchange = () => { localStorage.setItem('ug-power-group', sel.value); (sel.closest('.svcc')!.querySelector('.svcb') as HTMLButtonElement).click(); };
-        }
-        if (!/^kyiv\/[\d.]+\.json$/.test(sel.value)) throw new Error('bad');
-        localStorage.setItem('ug-power-group', sel.value);
-        const r = await fetch(BASE + sel.value); if (!r.ok) throw new Error(String(r.status));
-        const d = await r.json() as { group: string; updated_at: string; days: { date: string; weekday: string; slots: (number[] | null); outages: ([string, string][] | null) }[] };
-        const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
-        const ymd = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-        const tom = new Date(now); tom.setDate(now.getDate() + 1);
-        const today = d.days.find((x) => x.date === ymd(now)), next = d.days.find((x) => x.date === ymd(tom));
-        const off = (slot: number, half: 0 | 1) => slot === 1 || (slot === 2 && half === 0) || (slot === 3 && half === 1);
-        const bar = (day?: typeof today) => !day || !day.slots ? '<p class="muted">графік ще не опубліковано</p>' :
-          `<div class="pwbar" role="img" aria-label="Графік на ${day.weekday}">${day.slots.map((s, h) => `<i class="${off(s, 0) ? 'off' : ''}" title="${h}:00"></i><i class="${off(s, 1) ? 'off' : ''}" title="${h}:30"></i>`).join('')}</div><div class="pwax"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>` +
-          `<p>${day.outages && day.outages.length ? 'Без світла: ' + day.outages.map(([a, b]) => `${a}–${b}`).join(', ') : 'Відключень не заплановано'}</p>`;
-        let st = 'немає даних на сьогодні';
-        if (today?.slots) {
-          const h = now.getHours(), half = now.getMinutes() < 30 ? 0 : 1, isOff = off(today.slots[h], half as 0 | 1);
-          const nxt = (today.outages || []).map(([a, b]) => (isOff ? b : a)).find((t) => t > `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
-          st = isOff ? `зараз світла немає${nxt ? ', за графіком зʼявиться о ' + nxt : ''}` : `зараз світло є${nxt ? ', наступне відключення о ' + nxt : ''}`;
-        }
-        return `<p><b>Черга ${d.group}:</b> ${st}.</p><h3>Сьогодні</h3>${bar(today)}<h3>Завтра</h3>${bar(next)}<p class="muted">Оновлено ${new Date(d.updated_at).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' })}. Дані: <a href="https://svitlobot.in.ua" target="_blank" rel="noopener">Світлобот</a>, CC BY 4.0. Графік може змінитися, перевіряй у ДТЕК/YASNO.</p>`;
-      },
       async weather() {
-        const r = await fetch(`https://api.open-meteo.com/v1/forecast?${KYIV}&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3`);
+        const p = await where();
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?${qs(p)}&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3`);
         if (!r.ok) throw new Error(String(r.status));
         const d = await r.json();
         const c = d.current;
         const days = d.daily.time.map((t: string, i: number) => row(new Date(t).toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric' }), `${Math.round(d.daily.temperature_2m_min[i])}…${Math.round(d.daily.temperature_2m_max[i])}°, опади ${d.daily.precipitation_probability_max[i] ?? '—'}%`)).join('');
-        return row('Зараз', `${Math.round(c.temperature_2m)}° (відчувається ${Math.round(c.apparent_temperature)}°), ${WMO[c.weather_code] ?? 'код ' + c.weather_code}`) + row('Вітер', `${Math.round(c.wind_speed_10m)} км/год`) + days;
+        return place(p) + row('Зараз', `${Math.round(c.temperature_2m)}° (відчувається ${Math.round(c.apparent_temperature)}°), ${WMO[c.weather_code] ?? 'код ' + c.weather_code}`) + row('Вітер', `${Math.round(c.wind_speed_10m)} км/год`) + days;
       },
       async air() {
-        const r = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${KYIV}&current=european_aqi,pm2_5,pm10`);
+        const p = await where();
+        const r = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${qs(p)}&current=european_aqi,pm2_5,pm10`);
         if (!r.ok) throw new Error(String(r.status));
         const c = (await r.json()).current;
         const lvl = c.european_aqi <= 20 ? 'добре' : c.european_aqi <= 40 ? 'нормально' : c.european_aqi <= 60 ? 'помірно' : c.european_aqi <= 80 ? 'погано' : 'дуже погано';
-        return row('Індекс EAQI', `${c.european_aqi} · ${lvl}`) + row('PM2.5', `${c.pm2_5} мкг/м³`) + row('PM10', `${c.pm10} мкг/м³`);
+        return place(p) + row('Індекс EAQI', `${c.european_aqi} · ${lvl}`) + row('PM2.5', `${c.pm2_5} мкг/м³`) + row('PM10', `${c.pm10} мкг/м³`);
       },
       async fx() {
         const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json');
@@ -99,7 +77,7 @@ const cards: Card[] = [
       btn.addEventListener('click', async () => {
         btn.disabled = true; btn.textContent = '… ЗАВАНТАЖУЮ';
         try { out.innerHTML = await load(); btn.textContent = '↻ ОНОВИТИ'; }
-        catch { out.innerHTML = '<p class="er">Джерело не відповіло. Спробуй пізніше.</p>'; btn.textContent = '↻ ЩЕ РАЗ'; }
+        catch (e) { out.innerHTML = e instanceof NoPlace ? `<p class="er">${esc(e.message)}</p><p><a href="/services/weather">Знайти місто вручну →</a></p>` : '<p class="er">Джерело не відповіло. Спробуй пізніше.</p>'; btn.textContent = '↻ ЩЕ РАЗ'; }
         btn.disabled = false;
       });
     });

@@ -7,7 +7,7 @@ const items = news.map((n) => ({ ...n, href: n.href }));
 ---
 <div class="hudbar" aria-label="Статус і новини">
   <div class="hb-info">
-    <a href="/services" id="hb-w" title="Погода в Києві">☁ KYIV —°</a>
+    <a href="/services/weather" id="hb-w" title="Погода у твоєму місці" hidden>☁ —°</a>
     <a href="/services" id="hb-fx" title="Курс НБУ">USD —</a>
     <a href="/services" id="hb-pw" title="Світло за твоєю чергою" hidden>⚡ —</a>
   </div>

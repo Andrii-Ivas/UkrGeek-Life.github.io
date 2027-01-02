@@ -26,16 +26,16 @@ import SubPage from '../../components/SubPage.astro';
   </div>
   <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
-    import { cityPicker, getCity, row, esc, type City } from '../../scripts/svc';
+    import { cityPicker, getCity, curPlace, row, esc, type City } from '../../scripts/svc';
     const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
     const WMO: Record<number, string> = { 0: 'ясно', 1: 'переважно ясно', 2: 'хмарно з проясненнями', 3: 'похмуро', 45: 'туман', 48: 'паморозь', 51: 'мряка', 53: 'мряка', 55: 'сильна мряка', 56: 'крижана мряка', 57: 'крижана мряка', 61: 'дощ', 63: 'дощ', 65: 'злива', 66: 'крижаний дощ', 67: 'крижаний дощ', 71: 'сніг', 73: 'сніг', 75: 'сильний сніг', 77: 'снігова крупа', 80: 'зливи', 81: 'зливи', 82: 'сильні зливи', 85: 'снігопад', 86: 'сильний снігопад', 95: 'гроза', 96: 'гроза з градом', 99: 'гроза з градом' };
     const wx = document.getElementById('wx')!;
     const runWx = async (c: City | null) => {
       const o = out('wx');
-      if (!c) { o.innerHTML = '<p class="er">Спершу знайди й обери місто.</p>'; return; }
+      if (!c) { o.innerHTML = '<p class="er">Знайди місто або натисни «ДЕ Я ЗАРАЗ».</p>'; return; }
       o.innerHTML = '<p class="muted">завантажую…</p>';
       try {
-        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=Europe%2FKyiv&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&forecast_days=3`);
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=auto&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&forecast_days=3`);
         if (!r.ok) throw new Error(String(r.status));
         const d = await r.json() as { current: { temperature_2m: number; apparent_temperature: number; wind_speed_10m: number; weather_code: number }; daily: { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: number[]; wind_speed_10m_max: number[] } };
         const dd = d.daily, warn: string[] = [];
@@ -55,8 +55,8 @@ import SubPage from '../../components/SubPage.astro';
           '<p class="muted">Попередження сайт рахує сам за прогнозом. Офіційні попередження дає Укргідрометцентр. Дані: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>';
       } catch { o.innerHTML = '<p class="er">Open-Meteo зараз не відповідає. Спробуй за хвилину.</p>'; }
     };
-    cityPicker(wx, (c) => runWx(c));
-    document.getElementById('wx-go')!.onclick = () => runWx(getCity());
+    cityPicker(wx, (c) => runWx(c), { geo: true });
+    document.getElementById('wx-go')!.onclick = () => runWx(curPlace());
 
     // Магнітні бурі: NOAA SWPC, інтервали по 3 години в UTC
     document.getElementById('kp-go')!.onclick = async () => {

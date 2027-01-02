@@ -9,9 +9,21 @@ async function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
 const set = (id: string, text: string) => { const el = document.getElementById(id); if (el) { el.textContent = text; el.hidden = false; } };
 const WMO = (c: number) => (c === 0 ? '☀' : c <= 2 ? '🌤' : c === 3 ? '☁' : c <= 48 ? '🌫' : c <= 67 || (c >= 80 && c <= 82) ? '🌧' : c <= 77 || c === 85 || c === 86 ? '❄' : c >= 95 ? '⛈' : '☁');
 
+type Place = { name: string; lat: number; lon: number };
+const knownPlace = (): Place | null => {
+  try {
+    const g = JSON.parse(localStorage.getItem('ug-geo') || 'null') as { lat: number; lon: number; t: number } | null;
+    if (g && Date.now() - g.t < 12 * 3600e3) return { name: 'тут', lat: g.lat, lon: g.lon };
+    return JSON.parse(localStorage.getItem('ug-city') || 'null') as Place | null;
+  } catch { return null; }
+};
+// Погода тільки для місця, яке відвідувач сам дав: геолокація з «Сервісів» або обране місто. Без дозволу нічого не показую.
 async function weather() {
-  const d = await cached('hb-w', async () => { const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.45&longitude=30.52&timezone=Europe%2FKyiv&current=temperature_2m,weather_code'); if (!r.ok) throw 0; return (await r.json()).current as { temperature_2m: number; weather_code: number }; });
-  set('hb-w', `${WMO(d.weather_code)} KYIV ${d.temperature_2m > 0 ? '+' : ''}${Math.round(d.temperature_2m)}°`);
+  const p = knownPlace(); if (!p) return;
+  const k = `hb-w:${p.lat},${p.lon}`;
+  const d = await cached(k, async () => { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&timezone=auto&current=temperature_2m,weather_code`); if (!r.ok) throw 0; return (await r.json()).current as { temperature_2m: number; weather_code: number }; });
+  const lbl = p.name === 'тут' ? 'ТУТ' : p.name.toUpperCase().slice(0, 14);
+  set('hb-w', `${WMO(d.weather_code)} ${lbl} ${d.temperature_2m > 0 ? '+' : ''}${Math.round(d.temperature_2m)}°`);
 }
 async function fx() {
   const d = await cached('hb-fx', async () => { const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json'); if (!r.ok) throw 0; const a = await r.json() as { cc: string; rate: number }[]; return ['USD', 'EUR'].map((c) => a.find((x) => x.cc === c)?.rate ?? 0); });
@@ -19,8 +31,8 @@ async function fx() {
 }
 // Тільки якщо відвідувач сам обрав свою чергу на /services. Нічого не вшито в код.
 async function power() {
-  const g = localStorage.getItem('ug-power-group');
-  if (!g || !/^kyiv\/[\d.]+\.json$/.test(g)) return;
+  const g = (localStorage.getItem('ug-grid-group') || localStorage.getItem('ug-power-group') || '').replace(/"/g, '');
+  if (!g || !/^[a-z_]+\/[\d.]+\.json$/.test(g)) return;
   const d = await cached('hb-pw:' + g, async () => { const r = await fetch('https://raw.githubusercontent.com/Svitlobot-official/timetables/main/' + g); if (!r.ok) throw 0; return await r.json() as { group: string; days: { date: string; slots: number[] | null; outages: [string, string][] | null }[] }; });
   const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
   const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;

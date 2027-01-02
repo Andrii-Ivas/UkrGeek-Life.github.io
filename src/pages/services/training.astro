@@ -3,7 +3,7 @@ import SubPage from '../../components/SubPage.astro';
 const SITE = 'https://242.mil.gov.ua/';
 const PDF = 'https://242.mil.gov.ua/public/fydnmtfmdkri1cvibkw0/';
 const DONATE = 'https://subscribetoarmy.com/brygady/242-tsentr-pidhotovky-pidrozdiliv';
-// Посібники БЗВП 242 ЦПП: [назва, файл, що там, коротко]
+// Посібники БЗВП 242 ЦПП: [назва, файл, що там]
 const BZVP: [string, string, string][] = [
   ['Тактична підготовка', 'DM_STI_000G__B__06_L.pdf', 'дії окремого бійця: укриття, пересування, спостереження'],
   ['Тактична підготовка у складі підрозділу', 'DM_STI_000__G_B__06__L.pdf', 'дії в складі відділення і групи'],
@@ -26,12 +26,33 @@ const BZVP: [string, string, string][] = [
   ['Основи кібербезпеки', 'DM_STI_000G__B__97__L.pdf', 'телефон, соцмережі, геолокація, фішинг'],
   ['Комплексне тактичне заняття', 'DM_STI_000G__B__100L.pdf', 'усе разом у підсумковому занятті'],
 ];
-const CIV: [string, string][] = [
-  ['Тактична догоспітальна підготовка', 'DM_STI_000G__B__21L.pdf'],
-  ['Інженерна підготовка (мінна безпека)', 'DM_STI_000G__B__16__L.pdf'],
-  ['Психологічна підготовка', 'DM_STI_000G__B__22L.pdf'],
-  ['Основи кібербезпеки', 'DM_STI_000G__B__97__L.pdf'],
-  ['Виживання', 'DM_STI_000G__B__53L.pdf'],
+const ICON: Record<string, string> = {
+  'Тактична підготовка': 'fa-person-rifle', 'Тактична підготовка у складі підрозділу': 'fa-people-group', 'Вогнева підготовка': 'fa-bullseye', 'Вогнева підготовка у складі відділення': 'fa-crosshairs',
+  'Тактична догоспітальна підготовка': 'fa-kit-medical', 'Статути Збройних Сил України': 'fa-book', 'Національно-патріотична підготовка': 'fa-flag', 'Міжнародне гуманітарне право': 'fa-scale-balanced',
+  'Правова підготовка': 'fa-gavel', 'Заходи безпеки': 'fa-helmet-safety', 'Розвідувальна підготовка у складі підрозділу': 'fa-binoculars', 'Звʼязок та комунікація': 'fa-walkie-talkie',
+  'Радіаційний, хімічний і біологічний захист': 'fa-radiation', 'Інженерна підготовка (мінна безпека)': 'fa-triangle-exclamation', 'Військова топографія': 'fa-map-location-dot', 'Психологічна підготовка': 'fa-brain',
+  'Спеціальна підготовка': 'fa-screwdriver-wrench', 'Виживання': 'fa-campground', 'Основи кібербезпеки': 'fa-user-shield', 'Комплексне тактичне заняття': 'fa-flag-checkered',
+};
+const by = (names: string[]) => names.map((n) => BZVP.find((b) => b[0] === n)!).filter(Boolean);
+// Мобілізованому: з чого почати в перші тижні, у порядку важливості
+const MOB = by(['Заходи безпеки', 'Тактична догоспітальна підготовка', 'Вогнева підготовка', 'Тактична підготовка', 'Інженерна підготовка (мінна безпека)', 'Статути Збройних Сил України', 'Психологічна підготовка', 'Основи кібербезпеки', 'Військова топографія', 'Звʼязок та комунікація']);
+// Військовослужбовцю: дії у складі підрозділу, право, фах
+const SOL = by(['Тактична підготовка у складі підрозділу', 'Вогнева підготовка у складі відділення', 'Розвідувальна підготовка у складі підрозділу', 'Радіаційний, хімічний і біологічний захист', 'Виживання', 'Міжнародне гуманітарне право', 'Правова підготовка', 'Спеціальна підготовка', 'Національно-патріотична підготовка', 'Комплексне тактичне заняття']);
+// Цивільному: те, що знадобиться без служби
+const CIV = by(['Тактична догоспітальна підготовка', 'Інженерна підготовка (мінна безпека)', 'Психологічна підготовка', 'Основи кібербезпеки', 'Виживання', 'Радіаційний, хімічний і біологічний захист', 'Військова топографія']);
+const CIVNOTE: Record<string, string> = {
+  'Тактична догоспітальна підготовка': 'зупинити кровотечу і дочекатися медиків',
+  'Інженерна підготовка (мінна безпека)': 'що робити, якщо бачиш підозрілий предмет',
+  'Психологічна підготовка': 'як тримати себе в руках під обстрілом і після',
+  'Основи кібербезпеки': 'як не видати себе і близьких через телефон',
+  'Виживання': 'тепло, вода і їжа без світла й газу',
+  'Радіаційний, хімічний і біологічний захист': 'дії при хімічній чи радіаційній загрозі',
+  'Військова топографія': 'орієнтування за картою і компасом без звʼязку',
+};
+const AUD = [
+  { id: 'mob', icon: 'fa-person-walking-arrow-right', h: 'Мобілізованому', sub: 'З чого почати до і під час БЗВП' },
+  { id: 'sol', icon: 'fa-person-military-rifle', h: 'Військовослужбовцю', sub: 'Підрозділ, право, фах' },
+  { id: 'civ', icon: 'fa-people-roof', h: 'Цивільному', sub: 'Корисне без служби' },
 ];
 const MENU: [string, string][] = [
   ['Навчально-методичні матеріали', 'топографія, вогнева, інженерна, звʼязок, зенітники, мінометники, протитанкісти, РХБЗ, логістика, психологія, розвідка, тактична медицина, тактика, фізична підготовка'],
@@ -46,39 +67,79 @@ const RIGHTS: [string, string][] = [
   ['Що важливо памʼятати', 'за скаргу не можна покарати. Але скарга не звільняє від виконання наказів і не подається на варті, в наряді, у строю чи на занятті.'],
 ];
 ---
-<SubPage title="Військова підготовка" path="/services/training" section="/services" crumb="/services/training" description="Відкриті навчальні матеріали 242 центру підготовки підрозділів для курсантів, мобілізованих і цивільних: посібники БЗВП, тактична медицина, права й відповідальність військового.">
+<SubPage title="Військова підготовка" path="/services/training" section="/services" crumb="/services/training" description="Відкриті навчальні матеріали 242 центру підготовки підрозділів для мобілізованих, військовослужбовців і цивільних: посібники БЗВП, тактична медицина, мінна безпека, права й відповідальність військового.">
   <h1 class="t">/SERVICES/TRAINING</h1>
-  <p class="me">Відкриті навчальні матеріали <a href={SITE} target="_blank" rel="noopener noreferrer">242 центру підготовки підрозділів</a> для курсантів, мобілізованих і цивільних. Посібники лежать на офіційному сайті центру, тут зібрані прямі посилання й короткий зміст своїми словами.</p>
+  <p class="me">Відкриті посібники <a href={SITE} target="_blank" rel="noopener noreferrer">242 центру підготовки підрозділів</a>, розкладені для трьох читачів. Файли PDF лежать на офіційному сайті центру, тут прямі посилання і суть кожного своїми словами.</p>
 
-  <div class="box"><span class="lab">ПІДТРИМАЙ 242 ЦПП</span><p>Центр, який викладає ці матеріали, збирає на навчання через Subscribe to Army. Можна підписатися на регулярний донат від 10 ₴.</p><a class="svcb" href={DONATE} target="_blank" rel="noopener noreferrer">↗ ДОНАТ 242 ЦПП</a></div>
+  <div class="aud" role="tablist" aria-label="Для кого">
+    {AUD.map((a, i) => <button type="button" class="audb" role="tab" id={`tab-${a.id}`} aria-controls={`p-${a.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-aud={a.id}><i class={`fa-solid ${a.icon}`} aria-hidden="true"></i><b>{a.h}</b><small>{a.sub}</small></button>)}
+  </div>
 
-  <h2 class="h2s" id="bzvp">Курсанту й мобілізованому: посібники БЗВП</h2>
-  <p class="c">Базова загальновійськова підготовка, 20 посібників PDF з офіційного сайту центру. Файли відкриваються в новій вкладці.</p>
-  <ol class="dlist trl">
-    {BZVP.map(([h, f, d]) => <li><a href={PDF + f} target="_blank" rel="noopener noreferrer">{h}</a>: {d}</li>)}
-  </ol>
+  <section class="audp" id="p-mob" role="tabpanel" aria-labelledby="tab-mob">
+    <h2 class="h2s">Мобілізованому</h2>
+    <p class="c">Десять посібників, з яких варто почати, у порядку важливості. Безпека зі зброєю і перша допомога першими, бо вони рятують життя з першого дня.</p>
+    <div class="trg">{MOB.map(([h, f, d], i) => <a class="trc" href={PDF + f} target="_blank" rel="noopener noreferrer"><span class="n">{String(i + 1).padStart(2, '0')}</span><i class={`fa-solid ${ICON[h]}`} aria-hidden="true"></i><b>{h}</b><span class="d">{d}</span><span class="pdf">PDF ↗</span></a>)}</div>
+    <div class="box"><span class="lab">ПРАВА Й ВІДПОВІДАЛЬНІСТЬ</span>
+      <ul class="dlist trl">{RIGHTS.map(([h, d]) => <li><b>{h}:</b> {d}</li>)}</ul>
+      <p class="c">Коротко своїми словами за матеріалами розділу «Курсанту» на сайті центру. Точні формулювання і строки дивись у чинних законах: <a href="https://zakon.rada.gov.ua/laws/show/2341-14" target="_blank" rel="noopener noreferrer">Кримінальний кодекс</a>, розділ XIX, і <a href="https://zakon.rada.gov.ua/laws/show/551-14" target="_blank" rel="noopener noreferrer">Дисциплінарний статут ЗСУ</a>.</p>
+    </div>
+  </section>
 
-  <h2 class="h2s" id="civil">Цивільним теж знадобиться</h2>
-  <p class="c">Пʼять посібників, корисних і без військової служби: перша допомога при пораненнях, мінна безпека, стрес, цифрова безпека і виживання.</p>
-  <ul class="dlist trl">
-    {CIV.map(([h, f]) => <li><a href={PDF + f} target="_blank" rel="noopener noreferrer">{h}</a></li>)}
-  </ul>
-  <p class="c">Посібник не замінює курс з інструктором. Накладати джгут і працювати з аптечкою краще навчитися наживо.</p>
+  <section class="audp" id="p-sol" role="tabpanel" aria-labelledby="tab-sol">
+    <h2 class="h2s">Військовослужбовцю</h2>
+    <p class="c">Дії у складі відділення і групи, право війни та підготовка за фахом.</p>
+    <div class="trg">{SOL.map(([h, f, d]) => <a class="trc" href={PDF + f} target="_blank" rel="noopener noreferrer"><i class={`fa-solid ${ICON[h]}`} aria-hidden="true"></i><b>{h}</b><span class="d">{d}</span><span class="pdf">PDF ↗</span></a>)}</div>
+    <div class="box"><span class="lab">БІЛЬШЕ НА САЙТІ ЦЕНТРУ</span>
+      <p class="c">Ці розділи відкриваються тільки через меню сайту, пряме посилання веде на головну. Відкрий <a href={SITE} target="_blank" rel="noopener noreferrer">242.mil.gov.ua</a> і знайди в меню зліва:</p>
+      <ul class="dlist trl">{MENU.map(([h, d]) => <li><b>{h}:</b> {d}</li>)}</ul>
+    </div>
+  </section>
 
-  <h2 class="h2s" id="rights">Права й відповідальність військового</h2>
-  <p class="c">Коротко своїми словами, за матеріалами розділу «Курсанту» на сайті центру. Точні формулювання і строки покарань дивись у чинних законах: <a href="https://zakon.rada.gov.ua/laws/show/2341-14" target="_blank" rel="noopener noreferrer">Кримінальний кодекс</a>, розділ XIX, і <a href="https://zakon.rada.gov.ua/laws/show/551-14" target="_blank" rel="noopener noreferrer">Дисциплінарний статут ЗСУ</a>.</p>
-  <ul class="dlist trl">
-    {RIGHTS.map(([h, d]) => <li><b>{h}:</b> {d}</li>)}
-  </ul>
+  <section class="audp" id="p-civ" role="tabpanel" aria-labelledby="tab-civ">
+    <h2 class="h2s">Цивільному</h2>
+    <p class="c">Військові посібники, корисні кожному: перша допомога, мінна безпека, стрес, цифрова безпека і виживання без світла.</p>
+    <div class="trg">{CIV.map(([h, f]) => <a class="trc" href={PDF + f} target="_blank" rel="noopener noreferrer"><i class={`fa-solid ${ICON[h]}`} aria-hidden="true"></i><b>{h}</b><span class="d">{CIVNOTE[h]}</span><span class="pdf">PDF ↗</span></a>)}</div>
+    <p class="c">Посібник не замінює курс з інструктором. Накладати джгут краще навчитися наживо, а підозрілий предмет не чіпати і дзвонити 101 або 102.</p>
+    <p class="c">Ще для цивільних: <a href="/services/safety">тривожна валізка і безпека</a>, <a href="/services/privacy">цифрова приватність</a>.</p>
+  </section>
 
-  <h2 class="h2s" id="more">Більше на сайті центру</h2>
-  <p class="c">Ці розділи відкриваються тільки через меню сайту, пряме посилання веде на головну. Відкрий <a href={SITE} target="_blank" rel="noopener noreferrer">242.mil.gov.ua</a> і знайди в меню зліва:</p>
-  <ul class="dlist trl">
-    {MENU.map(([h, d]) => <li><b>{h}:</b> {d}</li>)}
-  </ul>
-  <p class="c">Джерело всіх матеріалів: 242 центр підготовки підрозділів, Оперативне командування «Північ». UkrGeekLife не повʼязаний з центром і лише збирає посилання.</p>
+  <div class="box"><span class="lab">ПІДТРИМАЙ 242 ЦПП</span><p>Центр, який готує ці матеріали, збирає на навчання через Subscribe to Army. Можна підписатися на регулярний донат від 10 ₴.</p><a class="svcb" href={DONATE} target="_blank" rel="noopener noreferrer">↗ ДОНАТ 242 ЦПП</a></div>
+  <p class="c">Джерело всіх посібників: 242 центр підготовки підрозділів, Оперативне командування «Північ». UkrGeekLife не повʼязаний з центром і лише збирає посилання.</p>
+  <a class="svc-back" href="/services">← усі сервіси</a>
+
+  <script>
+    // Вкладки для трьох читачів. Без JS усі три розділи видно один під одним.
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('.audb')];
+    const show = (id: string, focus = false) => {
+      tabs.forEach((t) => { const on = t.dataset.aud === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+      document.querySelectorAll<HTMLElement>('.audp').forEach((p) => { p.hidden = p.id !== 'p-' + id; });
+      try { localStorage.setItem('ug-train-aud', id); } catch { /* */ }
+    };
+    document.documentElement.classList.add('aud-js');
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t.dataset.aud!));
+      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].dataset.aud!, true); } });
+    });
+    const h = location.hash.replace('#', ''); let saved = ''; try { saved = localStorage.getItem('ug-train-aud') || ''; } catch { /* */ }
+    show(['mob', 'sol', 'civ'].includes(h) ? h : ['mob', 'sol', 'civ'].includes(saved) ? saved : 'mob');
+  </script>
 </SubPage>
 <style>
-  .trl li{margin:6px 0;line-height:1.5;font-size:.9rem}
-  .trl a{color:var(--hi);text-decoration:underline;text-underline-offset:3px}
+  .aud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+  .audb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:rgba(0,20,6,.5);border:1px solid rgba(var(--gr),.3);color:var(--g);padding:14px;cursor:pointer;font:inherit;min-height:44px}
+  .audb i{font-size:22px}.audb b{font-size:.95rem;color:var(--hi)}.audb small{font-size:.72rem;color:var(--dim);line-height:1.35}
+  .audb[aria-selected=true]{border-color:var(--g);background:rgba(var(--gr),.1);box-shadow:inset 0 -3px 0 var(--g)}
+  .audb:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+  html:not(.aud-js) .aud{display:none}
+  .trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:12px 0}
+  .trc{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i b" "i d" "i p";column-gap:12px;row-gap:2px;align-items:start;padding:14px 14px 12px;border:1px solid rgba(var(--gr),.3);background:rgba(0,20,6,.5);text-decoration:none;color:inherit;transition:border-color .2s,background .2s}
+  .trc:hover,.trc:focus-visible{border-color:var(--g);background:rgba(var(--gr),.08)}
+  .trc i{grid-area:i;font-size:22px;color:var(--g);width:28px;text-align:center;margin-top:2px}
+  .trc b{grid-area:b;color:var(--hi);font-size:.9rem;line-height:1.3}
+  .trc .d{grid-area:d;font-size:.8rem;color:var(--dim);line-height:1.4}
+  .trc .pdf{grid-area:p;font-size:.68rem;letter-spacing:.12em;color:var(--amb);margin-top:6px}
+  .trc .n{position:absolute;top:8px;right:10px;font-size:.7rem;color:var(--dim)}
+  .trl li{margin:6px 0;line-height:1.5;font-size:.88rem}
+  .audp .box{margin-top:22px}
+  @media(max-width:560px){.aud{grid-template-columns:1fr}.audb{flex-direction:row;align-items:center;gap:10px}.audb small{display:none}}
 </style>
