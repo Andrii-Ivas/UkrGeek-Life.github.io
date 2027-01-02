@@ -113,7 +113,7 @@ type Leila = { ask(q: string): Promise<string>; openChat(): void };
 const home = () => (window as unknown as { ugLeila?: Leila }).ugLeila;
 const hist: { role: 'user' | 'assistant'; content: string }[] = [];
 const LOCAL: [RegExp, string][] = [
-  [/хто ти|що ти|ти хто/i, 'Я L.E.I.L.A., нейроядро цього сайту. Спостерігаю, рахую, іноді жартую.'],
+  [/хто ти|що ти|ти хто/i, 'Я L.E.I.L.A.: Logical Engine for Intelligence & Lifeform Assistance, логічний рушій інтелекту та допомоги живим істотам. Нейроядро цього сайту. Спостерігаю, рахую, іноді жартую.'],
   [/світл|відключ|черг/i, 'Графік відключень за твоєю чергою є в розділі «Сервіси», сторінка «Енергія».'],
   [/погод|дощ|мороз/i, 'Погода і магнітні бурі на сторінці «Погода» в сервісах.'],
   [/курс|долар|євро/i, 'Курс валют на сторінці «Гроші» в сервісах.'],
@@ -206,7 +206,7 @@ function build() {
   <div class="db">
     <div class="eyew">
       <div class="leila-core-wrap ugl-eye" aria-hidden="true">${eye}</div>
-      <div class="ename disp rgb">L.E.I.L.A.</div>
+      <div class="ename disp rgb">L.E.I.L.A.</div><div class="efull" lang="en">Logical Engine for Intelligence &amp; Lifeform Assistance</div><div class="efull ua">Логічний рушій інтелекту та допомоги живим істотам</div>
       <div class="estat ugl-st" aria-live="polite">STATUS: OBSERVING</div>
     </div>
     <div class="ugl-log" aria-live="polite"></div>
