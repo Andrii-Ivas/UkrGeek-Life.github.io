@@ -1,7 +1,8 @@
 // Профіль: нікнейм, аватар-око, тема і досягнення
 import { useState } from 'preact/hooks';
 import type { User } from 'firebase/auth';
-import { Card, Row, Avatar, useLs, Msg, dt } from './ui';
+import { Card, Row, useLs, Msg, dt } from './ui';
+import { getEye, setEye, eyeSVG, labelOf, COLORS, SHAPES, PUPILS, FRAMES, LABELS, FONTS, type Eye } from '../../scripts/eye';
 import { ACH } from '../../data/ach';
 import { fb } from '../../scripts/fb';
 
@@ -10,7 +11,8 @@ type P = { get(): { theme: string }; set(p: { theme: string }): void };
 
 export default function Profile({ user }: { user: User }) {
   const [nick, setNick] = useLs<string>('ug-nick', user.displayName || '');
-  const [seed, setSeed] = useLs<string>('ug-seed', user.uid);
+  const [eye, setE] = useState<Eye>(() => getEye());
+  const upd = (p: Partial<Eye>) => setE(setEye(p));
   const [draft, setDraft] = useState(nick);
   const [msg, setMsg] = useState<{ t: string; bad?: boolean } | null>(null);
   const [got] = useLs<Record<string, number>>('ug-ach', {});
@@ -19,7 +21,7 @@ export default function Profile({ user }: { user: User }) {
 
   const saveNick = async () => {
     const n = draft.replace(/[<>]/g, '').trim().slice(0, 30);
-    setNick(n);
+    setNick(n); setTimeout(() => dispatchEvent(new CustomEvent('ug-eye')), 50);
     try { const f = await fb(); await f.A.updateProfile(user, { displayName: n || null }); localStorage.setItem('ug-user', JSON.stringify({ name: n || (user.email || '').split('@')[0] })); setMsg({ t: 'Збережено.' }); }
     catch { setMsg({ t: 'Не вдалося зберегти імʼя на сервері входу, але на сайті воно вже змінилося.', bad: true }); }
   };
@@ -28,9 +30,9 @@ export default function Profile({ user }: { user: User }) {
 
   return <div class="svc">
     <Card icon="fa-id-badge" h="Профіль">
-      <div class="cab-prof"><Avatar seed={seed} size={88} /><div>
+      <div class="cab-prof"><span class="eyebig" dangerouslySetInnerHTML={{ __html: eyeSVG(eye, 88, 'Твій аватар') }} /><div>
         <p class="big">{nick || user.email?.split('@')[0] || 'Гість станції'}</p>
-        <button type="button" class="svcb" onClick={() => setSeed(Math.random().toString(36).slice(2))}>↻ ІНШЕ ОКО</button>
+        {labelOf(eye, nick) && <p class="eyelab" data-font={eye.t}>{labelOf(eye, nick)}</p>}
       </div></div>
       <div class="fx"><label>Нікнейм<input value={draft} maxLength={30} onInput={(e) => setDraft((e.target as HTMLInputElement).value)} autocomplete="nickname" /></label></div>
       <button type="button" class="svcb" onClick={saveNick}>ЗБЕРЕГТИ</button>
@@ -38,6 +40,18 @@ export default function Profile({ user }: { user: User }) {
       <Row k="Акаунт створено">{user.metadata.creationTime ? dt(Date.parse(user.metadata.creationTime)) : '—'}</Row>
       <Row k="ID акаунта"><button type="button" class="lnk" onClick={copyUid} title="Скопіювати">{user.uid.slice(0, 10)}…</button></Row>
       <Msg m={msg} />
+    </Card>
+    <Card icon="fa-eye" h="Твоє око" id="eye">
+      <p>Око показується в шапці на всіх сторінках, поки ти в акаунті. Натисни на нього там, і побачиш своє: черга світла, погода, інтереси, досягнення.</p>
+      <fieldset class="eyepick"><legend>Колір</legend><div class="eyecol">
+        {COLORS.map(([l, c1, c2], i) => <label title={l}><input type="radio" name="eye-c" checked={eye.c === i} onChange={() => upd({ c: i })} /><span style={{ background: i === 9 ? `linear-gradient(${c1} 50%, ${c2} 50%)` : `radial-gradient(${c2}, ${c1})` }} aria-hidden="true" /><span class="sr">{l}</span></label>)}
+      </div></fieldset>
+      {([['Форма ока', 'eye-s', SHAPES, 's'], ['Зіниця', 'eye-p', PUPILS, 'p'], ['Рамка', 'eye-f', FRAMES, 'f'], ['Підпис', 'eye-l', LABELS, 'l'], ['Шрифт підпису', 'eye-t', FONTS, 't']] as const).map(([lg, nm, list, key]) =>
+        <fieldset class="eyepick"><legend>{lg}</legend><div class="seg cab-seg">
+          {(list as readonly (readonly [string, string])[]).map(([v, l]) => <label><input type="radio" name={nm} checked={(eye as unknown as Record<string, string>)[key] === v} onChange={() => upd({ [key]: v } as Partial<Eye>)} />{l}</label>)}
+        </div></fieldset>)}
+      <div class="fx"><label class="chk"><input type="checkbox" checked={eye.b} onChange={(e) => upd({ b: (e.target as HTMLInputElement).checked })} /> Моргання (вимикається само, якщо в налаштуваннях вимкнено рух)</label></div>
+      <button type="button" class="svcb" onClick={() => upd({ seed: Math.random().toString(36).slice(2) })}>↻ ІНШИЙ ВІЗЕРУНОК РАЙДУЖКИ</button>
     </Card>
     <Card icon="fa-palette" h="Тема оформлення">
       <p>Тема діє на всьому сайті і переходить на інші твої пристрої.</p>

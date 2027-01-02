@@ -9,8 +9,8 @@ import PrivacyNote from '../../components/PrivacyNote.astro';
 
     <article class="svcc wide" id="speed">
       <header><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><h2>Швидкість інтернету</h2><span class="st">ТЕСТ</span></header>
-      <p>Пінг до сайту, завантаження з сайту в чотири потоки і вивантаження на сервер сайту. Тест триває близько 20 секунд і може витратити до 100 МБ мобільного трафіку.</p>
-      <div class="frow"><button type="button" class="svcb" id="sp-go">▶ ПОЧАТИ ТЕСТ</button></div>
+      <p>Вимірює рушій Cloudflare Speedtest (той самий, що на speed.cloudflare.com) до найближчого сервера Cloudflare: завантаження, вивантаження, пінг, джитер і пінг під навантаженням. Результати Cloudflare не надсилаю. Тест триває до 30 секунд і може витратити до 150 МБ мобільного трафіку.</p>
+      <div class="frow"><button type="button" class="svcb" id="sp-go">▶ ПОЧАТИ ТЕСТ</button><a class="svcb" href="https://fast.com/" target="_blank" rel="noopener">ПЕРЕВІРИТИ НА FAST.COM ↗</a></div>
       <div class="ftime" id="sp-big" aria-hidden="true">—</div>
       <div class="svco" aria-live="polite"></div>
     </article>
@@ -88,11 +88,11 @@ import PrivacyNote from '../../components/PrivacyNote.astro';
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
-  <PrivacyNote local={[]} out={[['Цей сайт (GitHub Pages)', 'запити для пінгу, стабільності й завантаження'], ['Сервер сайту на Vercel', 'випадкові байти для тесту вивантаження, які одразу викидаються'], ['Cloudflare і Google', 'порожні запити для пінгу; Cloudflare або Google також отримують домен, який ти перевіряєш у DNS'], ['ipify і ipapi.co', 'тільки в картці «Мій IP»'], ['STUN-сервер Google', 'тільки в перевірці витоку WebRTC'], ['rdap.org і реєстр зони', 'домен, який шукаєш у Whois']]} server="Нічого не зберігає. Тест вивантаження рахує байти і забуває їх." />
+  <PrivacyNote local={[]} out={[['Цей сайт (GitHub Pages)', 'запити для пінгу, стабільності й завантаження'], ['Cloudflare Speedtest (speed.cloudflare.com)', 'тестові файли для швидкості; Cloudflare бачить твою IP-адресу, як будь-який сайт, але підсумки тесту я їм не надсилаю'],  ['Cloudflare і Google', 'порожні запити для пінгу; Cloudflare або Google також отримують домен, який ти перевіряєш у DNS'], ['ipify і ipapi.co', 'тільки в картці «Мій IP»'], ['STUN-сервер Google', 'тільки в перевірці витоку WebRTC'], ['rdap.org і реєстр зони', 'домен, який шукаєш у Whois']]} server="Нічого не отримує і не зберігає." />
   <a class="svc-back" href="/services">← усі сервіси</a>
   <script>
     import { esc, row } from '../../scripts/svc';
-    import { pingSeries, pingOnce, download, upload, webrtcIPs, publicIP, dns, rdap, ipv4, ipv6, stats } from '../../scripts/net';
+    import { pingSeries, pingOnce, download, webrtcIPs, publicIP, dns, rdap, ipv4, ipv6, stats } from '../../scripts/net';
     const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
     const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
     const ms = (x: number) => Math.round(x) + ' мс';
@@ -100,23 +100,71 @@ import PrivacyNote from '../../components/PrivacyNote.astro';
     const busy = (b: HTMLButtonElement, on: boolean, t?: string) => { b.disabled = on; if (t) b.textContent = t; };
 
     /* Швидкість */
+    const CLS: Record<string, string> = { bad: 'погано', poor: 'слабко', average: 'середньо', good: 'добре', great: 'відмінно' };
+    const verdictOf = (m: number) => m >= 100 ? 'вистачить на 4K, ігри і кілька пристроїв одночасно' : m >= 25 ? 'вистачить на відео у Full HD, дзвінки й ігри' : m >= 5 ? 'вистачить на дзвінки і відео в середній якості' : 'повільно: навіть відеодзвінки можуть переривати';
+    // Запасний тест до самого сайту, якщо Cloudflare недоступний (блокувальник, мережа)
+    const localTest = async (o: HTMLElement, big: HTMLElement) => {
+      let res = '<p class="muted">Cloudflare недоступний, тому міряю до цього сайту.</p>';
+      const p = await pingSeries('/favicon.ico', 8, 100);
+      res += row('Пінг до сайту', ms(p.med)) + row('Джитер', ms(p.jitter)); o.innerHTML = res;
+      const d = await download(8000, (v) => { big.textContent = '⬇ ' + mbps(v); });
+      res += row('Завантаження', mbps(d.mbps));
+      ($('dt-speed') as HTMLInputElement).value = d.mbps.toFixed(1); drawDt();
+      big.textContent = '⬇ ' + mbps(d.mbps);
+      o.innerHTML = res + `<p class="muted">Швидкість ${esc(verdictOf(d.mbps))}.</p>`;
+    };
     $('sp-go').onclick = async () => {
       const b = $<HTMLButtonElement>('sp-go'), big = $('sp-big'), o = out('speed'); busy(b, true, '… ТЕСТУЮ');
-      let res = '';
+      big.textContent = 'пінг…'; o.innerHTML = '';
       try {
-        big.textContent = 'пінг…';
-        const p = await pingSeries('/favicon.ico', 8, 100);
-        res += row('Пінг до сайту', ms(p.med)) + row('Джитер', ms(p.jitter));
-        o.innerHTML = res;
-        const d = await download(8000, (v) => { big.textContent = '⬇ ' + mbps(v); });
-        res += row('Завантаження', mbps(d.mbps)); o.innerHTML = res;
-        ($('dt-speed') as HTMLInputElement).value = d.mbps.toFixed(1); drawDt();
-        try { const u = await upload(6000, (v) => { big.textContent = '⬆ ' + mbps(v); }); res += row('Вивантаження', mbps(u.mbps)); }
-        catch { res += row('Вивантаження', '<span class="muted">сервер тесту зараз недоступний</span>'); }
-        big.textContent = '⬇ ' + mbps(d.mbps);
-        const verdict = d.mbps >= 100 ? 'вистачить на 4K, ігри і кілька пристроїв одночасно' : d.mbps >= 25 ? 'вистачить на відео у Full HD, дзвінки й ігри' : d.mbps >= 5 ? 'вистачить на дзвінки і відео в середній якості' : 'повільно: навіть відеодзвінки можуть переривати';
-        o.innerHTML = res + `<p class="muted">Швидкість ${esc(verdict)}. Через Wi-Fi вона зазвичай нижча, ніж по кабелю.</p>`;
-      } catch { o.innerHTML = res + '<p class="er">Тест перервався. Перевір звʼязок і спробуй ще раз.</p>'; big.textContent = '—'; }
+        const { default: SpeedTest } = await import('@cloudflare/speedtest');
+        const t = new SpeedTest({
+          autoStart: false, logAimApiUrl: null, includeCredentials: false, abortTestDuration: 30000,
+          measurements: [
+            { type: 'latency', numPackets: 1 },
+            { type: 'download', bytes: 1e5, count: 1, bypassMinDuration: true },
+            { type: 'latency', numPackets: 20 },
+            { type: 'download', bytes: 1e5, count: 8 },
+            { type: 'download', bytes: 1e6, count: 6 },
+            { type: 'upload', bytes: 1e5, count: 6 },
+            { type: 'upload', bytes: 1e6, count: 4 },
+            { type: 'download', bytes: 1e7, count: 4 },
+            { type: 'upload', bytes: 1e7, count: 3 },
+            { type: 'download', bytes: 2.5e7, count: 2 },
+            { type: 'upload', bytes: 2.5e7, count: 1 }
+          ]
+        });
+        let errs = 0;
+        const draw = () => {
+          const s = t.results.getSummary();
+          let r = '';
+          if (s.download != null) r += row('Завантаження', mbps(s.download / 1e6));
+          if (s.upload != null) r += row('Вивантаження', mbps(s.upload / 1e6));
+          if (s.latency != null) r += row('Пінг', ms(s.latency));
+          if (s.jitter != null) r += row('Джитер', ms(s.jitter));
+          if (s.downLoadedLatency != null) r += row('Пінг під час завантаження', ms(s.downLoadedLatency));
+          if (s.upLoadedLatency != null) r += row('Пінг під час вивантаження', ms(s.upLoadedLatency));
+          o.innerHTML = r;
+          if (s.upload != null) big.textContent = '⬆ ' + mbps(s.upload / 1e6); else if (s.download != null) big.textContent = '⬇ ' + mbps(s.download / 1e6);
+          return s;
+        };
+        t.onResultsChange = () => { draw(); };
+        t.onError = () => { if (++errs > 6) t.pause(); };
+        await new Promise<void>((res, rej) => {
+          t.onFinish = () => res();
+          t.onRunningChange = (run: boolean) => { if (!run && !t.isFinished) rej(new Error('stopped')); };
+          t.play();
+        });
+        const s = draw();
+        if (s.download == null) throw new Error('no data');
+        big.textContent = '⬇ ' + mbps(s.download / 1e6);
+        ($('dt-speed') as HTMLInputElement).value = (s.download / 1e6).toFixed(1); drawDt();
+        let sc = '';
+        try { const S = t.results.getScores(); const nm: Record<string, string> = { streaming: 'Відео', gaming: 'Ігри', rtc: 'Дзвінки' }; sc = Object.entries(S).filter(([k]) => nm[k]).map(([k, v]) => row(nm[k], CLS[v.classificationName] || v.classificationName)).join(''); } catch { /* оцінки не обовʼязкові */ }
+        o.insertAdjacentHTML('beforeend', sc + `<p class="muted">Швидкість ${esc(verdictOf(s.download / 1e6))}. Через Wi-Fi вона зазвичай нижча, ніж по кабелю. Оцінки від Cloudflare без перевірки втрат пакетів.</p>`);
+      } catch {
+        try { await localTest(o, big); } catch { o.innerHTML = '<p class="er">Тест перервався. Перевір звʼязок і спробуй ще раз.</p>'; big.textContent = '—'; }
+      }
       busy(b, false, '↻ ЩЕ РАЗ');
     };
 

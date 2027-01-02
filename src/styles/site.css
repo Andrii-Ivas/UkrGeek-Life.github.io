@@ -1070,3 +1070,39 @@ html.pref-still .hb-live a.cur{animation:none}
 
 .stsvg{width:100%;height:120px;color:var(--g);background:rgba(0,20,6,.5);border:1px solid rgba(var(--gr),.25);display:block}
 .feyn{font-size:12px;color:var(--mut);margin:8px auto;max-width:760px;text-align:center}.feyn span{color:var(--lab)}.feyn q{font-style:italic}
+/* Око-аватар: кнопка в шапці, панель, конструктор у профілі */
+.eyewrap{position:relative}
+.eyewrap[hidden]{display:none}
+.eyebtn{padding:0 9px 0 5px}
+.eyemini{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center}
+.eyemini svg{display:block}
+[data-auth-name][hidden]{display:none}
+[data-font="mono"]{font-family:inherit}
+[data-font="sans"]{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;letter-spacing:.02em}
+[data-font="wide"]{letter-spacing:.28em;font-weight:800}
+.eyepop{position:absolute;right:0;top:calc(100% + 8px);z-index:80;width:min(92vw,340px);background:#050806;border:1px solid var(--g);box-shadow:0 0 24px rgba(var(--gr),.25);padding:14px;color:var(--t,#cfe)}
+.eyepop[hidden]{display:none}
+.eyehd{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.eyehd small{display:block;color:var(--lab);font-size:12px;margin-top:3px}
+.eyelab{color:var(--g);font-size:15px;margin:2px 0 0}
+.eyelist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px;font-size:13px}
+.eyelist li{display:flex;gap:8px;align-items:flex-start}
+.eyelist i{color:var(--g);width:16px;text-align:center;margin-top:3px;flex:none}
+.eyelist a{color:var(--g)}
+.eyeact{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.eyeact .svcb{font-size:11px;padding:7px 9px}
+.eyepop .muted{font-size:11px;margin:0}
+.eyebig{display:inline-flex;flex:none}
+.eyepick{border:0;padding:0;margin:0 0 12px}
+.eyepick legend{font-size:12px;color:var(--lab);margin-bottom:6px;letter-spacing:.08em}
+.eyecol{display:flex;flex-wrap:wrap;gap:8px}
+.eyecol label{position:relative;cursor:pointer}
+.eyecol input{position:absolute;opacity:0;width:1px;height:1px}
+.eyecol span[aria-hidden]{display:block;width:32px;height:32px;border-radius:50%;border:2px solid #1f3a26}
+.eyecol input:checked+span{border-color:#fff;box-shadow:0 0 0 2px var(--g)}
+.eyecol input:focus-visible+span{outline:2px solid var(--w);outline-offset:3px}
+@keyframes eyeblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.eyeav.blink .lid{transform-origin:50px 50px;transform-box:view-box;animation:eyeblink 6s infinite}
+html.pref-still .eyeav .lid{animation:none}
+@media (prefers-reduced-motion:reduce){.eyeav .lid{animation:none}}
+@media (max-width:560px){.eyebtn .hk{display:none}.eyepop{position:fixed;left:4vw;right:4vw;top:64px;width:auto}}

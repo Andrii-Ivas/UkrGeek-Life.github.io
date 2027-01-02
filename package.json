@@ -13,6 +13,7 @@
     "@astrojs/preact": "^6.1.7",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^12.0.3",
+    "@cloudflare/speedtest": "^1.18.0",
     "@fontsource/inter": "^6.0.2",
     "@fontsource/jetbrains-mono": "^6.0.2",
     "@fontsource/orbitron": "^6.0.0",

@@ -4,5 +4,8 @@
 <div class="hact">
   <button type="button" class="hbtn hico" data-prefs aria-haspopup="dialog" aria-controls="prefs" aria-label="Налаштування сайту і доступність" title="Налаштування і доступність"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
   <a class="hbtn hico" href="/cabinet#login" data-auth="out" aria-label="Вхід або реєстрація" title="Вхід / реєстрація"><i class="fa-solid fa-user" aria-hidden="true"></i></a>
-  <a class="hbtn" href="/cabinet" data-auth="in" hidden title="Мій кабінет"><i class="fa-solid fa-user-astronaut" aria-hidden="true"></i><span class="hk" data-auth-name>КАБІНЕТ</span></a>
+  <div class="eyewrap" data-auth="in" hidden>
+    <button type="button" class="hbtn eyebtn" id="eye-btn" aria-expanded="false" aria-controls="eye-pop" title="Твоє око: кабінет і персональне"><span class="eyemini" data-eye="26" aria-hidden="true"><i class="fa-solid fa-user-astronaut"></i></span><span class="hk" data-auth-name>КАБІНЕТ</span></button>
+    <div class="eyepop" id="eye-pop" role="dialog" aria-label="Твоє око" hidden></div>
+  </div>
 </div>

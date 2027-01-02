@@ -3,7 +3,7 @@
 import { fb, firstUser, cloudErr } from './fb';
 import { pers } from './consent';
 
-export const KEYS = ['ug-prefs', 'ug-city', 'ug-grid-group', 'ug-grid-region', 'ug-power-group', 'ug-fx-th', 'ug-fop-g', 'ug-util', 'ug-util-day', 'ug-kit', 'ug-kit-checked', 'ug-sol-kw', 'ug-hyg', 'ug-ach', 'ug-dash', 'ug-energy', 'ug-saved', 'ug-watch', 'ug-chat', 'ug-push-topics', 'ug-nick', 'ug-seed', 'ug-tariff', 'ug-reacts', 'ug-votes', 'ug-int'];
+export const KEYS = ['ug-prefs', 'ug-city', 'ug-grid-group', 'ug-grid-region', 'ug-power-group', 'ug-fx-th', 'ug-fop-g', 'ug-util', 'ug-util-day', 'ug-kit', 'ug-kit-checked', 'ug-sol-kw', 'ug-hyg', 'ug-ach', 'ug-dash', 'ug-energy', 'ug-saved', 'ug-watch', 'ug-chat', 'ug-push-topics', 'ug-nick', 'ug-seed', 'ug-eye', 'ug-tariff', 'ug-reacts', 'ug-votes', 'ug-int'];
 // Профіль інтересів іде в хмару лише в режимі «в акаунті»
 const allowed = (k: string) => k !== 'ug-int' || pers() === 'account';
 const META = 'ug-sync-meta';
