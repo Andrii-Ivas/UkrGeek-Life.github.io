@@ -67,7 +67,7 @@ const KIT: [string, string][] = [
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
-  <PrivacyNote push local={['позначки тривожної валізки і дата перевірки', 'обране місто']} out={[['OpenStreetMap (Overpass API)', 'район для пошуку укриттів з точністю близько 1 км; твоє точне місце лишається в браузері'], ['Open-Meteo', 'назва міста, яке шукаєш'], ['Have I Been Pwned', 'перші 5 символів хешу пароля, сам пароль не покидає пристрій']]} />
+  <PrivacyNote push local={['позначки тривожної валізки і дата перевірки', 'обране місто']} out={[['OpenStreetMap (сервери Overpass: Private.coffee, запасний FOSSGIS)', 'район для пошуку укриттів з точністю близько 1 км; твоє точне місце лишається в браузері'], ['Open-Meteo', 'назва міста, яке шукаєш'], ['Have I Been Pwned', 'перші 5 символів хешу пароля, сам пароль не покидає пристрій']]} />
   <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
     import { row, esc, loadJSON, saveJSON, kyivNow, cityPicker, geoErr, type City } from '../../scripts/svc';
@@ -84,9 +84,16 @@ const KIT: [string, string][] = [
       const qa = Math.round(lat * 100) / 100, qo = Math.round(lon * 100) / 100, R = 2500;
       const q = `[out:json][timeout:25];(nwr["shelter_type"="bomb_shelter"](around:${R},${qa},${qo});nwr["bunker_type"="bomb_shelter"](around:${R},${qa},${qo}););out center tags 300;`;
       try {
-        const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: q }), referrerPolicy: 'no-referrer', credentials: 'omit' });
-        if (!r.ok) throw new Error(String(r.status));
-        const els = ((await r.json()).elements || []) as El[];
+        // Спершу Private.coffee (без лімітів для сайтів), запасний сервер FOSSGIS
+        let data: { elements?: El[] } | null = null, why = '';
+        for (const ep of ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter']) {
+          try {
+            const r = await fetch(ep, { method: 'POST', body: new URLSearchParams({ data: q }), referrerPolicy: 'no-referrer', credentials: 'omit' });
+            if (r.ok) { data = await r.json(); break; } why = 'код ' + r.status;
+          } catch (e) { why = e instanceof Error ? e.name : 'мережа'; }
+        }
+        if (!data) throw new Error(why);
+        const els = (data.elements || []) as El[];
         const list = els.map((e) => { const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; return la == null || lo == null ? null : { la, lo, t: e.tags || {}, d: hav(lat, lon, la, lo) }; })
           .filter((x): x is { la: number; lo: number; t: Record<string, string>; d: number } => !!x).sort((a, b) => a.d - b.d).slice(0, 15);
         if (!list.length) { o.innerHTML = '<p class="warn">У радіусі 2,5 км в OpenStreetMap укриттів не позначено. Це не означає, що їх немає: подивись у «Дії» або на сайті своєї громади.</p>'; return; }
@@ -98,7 +105,7 @@ const KIT: [string, string][] = [
           const map = `https://www.openstreetmap.org/?mlat=${x.la.toFixed(5)}&mlon=${x.lo.toFixed(5)}#map=18/${x.la.toFixed(5)}/${x.lo.toFixed(5)}`;
           return `<div class="row"><span>${esc(name)}${info ? '<br><small>' + esc(info) + '</small>' : ''}</span><b>${dist} ${fromCity ? '' : bear(lat, lon, x.la, x.lo)}<br><a href="${map}" target="_blank" rel="noopener noreferrer">на карті ↗</a></b></div>`;
         }).join('') + '<p class="muted">Дані © учасники OpenStreetMap, ODbL.</p>';
-      } catch { o.innerHTML = '<p class="er">Сервер OpenStreetMap зараз не відповідає. Спробуй за хвилину або подивись укриття в «Дії».</p>'; }
+      } catch (e) { o.innerHTML = `<p class="er">Сервери OpenStreetMap зараз не відповідають (${esc(e instanceof Error ? e.message : '')}). Спробуй за хвилину або подивись укриття в «Дії».</p>`; }
     }
     const shGeo = document.getElementById('sh-geo') as HTMLButtonElement;
     shGeo.onclick = () => {

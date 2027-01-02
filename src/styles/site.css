@@ -1052,3 +1052,4 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .tlout{font:700 1.1rem 'JetBrains Mono',monospace;color:var(--hi);word-break:break-word;min-height:1.6em}
 .shl .row b a{font-weight:400}
 html.pref-still .fbar i{transition:none}
+.fx .chk input{flex:none}
