@@ -41,7 +41,7 @@ export async function findCity(q: string): Promise<City[]> {
   const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=uk&countryCode=UA`);
   if (!r.ok) throw new Error(String(r.status));
   const d = await r.json() as { results?: { name: string; admin1?: string; latitude: number; longitude: number }[] };
-  return (d.results || []).map((x) => ({ name: x.name, admin1: x.admin1, lat: x.latitude, lon: x.longitude }));
+  return (d.results || []).map((x) => ({ name: x.name, admin1: x.admin1?.replace(/ Область$/, ' область'), lat: x.latitude, lon: x.longitude }));
 }
 // Пошук міста в будь-якій картці: поле .city-q, кнопка .city-go, список .city-list. Після вибору викликає cb.
 export function cityPicker(root: HTMLElement, cb: (c: City) => void, opt: { geo?: boolean } = {}) {

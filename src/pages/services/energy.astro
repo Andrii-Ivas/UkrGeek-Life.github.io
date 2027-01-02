@@ -45,7 +45,7 @@ import SubPage from '../../components/SubPage.astro';
 
     <article class="svcc" id="cost">
       <header><i class="fa-solid fa-plug-circle-bolt" aria-hidden="true"></i><h2>Скільки коштує робота приладу</h2><span class="st">РОЗРАХУНОК</span></header>
-      <p>Тариф для населення 4,32 грн за кВт·год, вночі за двозонним лічильником 2,16 грн. Діє з постанови Кабміну № 1245 від 7 жовтня 2026 до 30 квітня 2027.</p>
+      <p>Тариф для населення 4,32 грн за кВт·год, вночі за двозонним лічильником 2,16 грн. За рішенням уряду тариф діє до 30 квітня 2027 року.</p>
       <div class="fx">
         <div class="two"><label>Потужність, Вт<input id="co-w" type="number" min="1" step="1" value="2000" inputmode="numeric"></label><label>Годин на день<input id="co-h" type="number" min="0" max="24" step="0.25" value="1" inputmode="decimal"></label></div>
         <label class="chk"><input id="co-night" type="checkbox"> Працює вночі, з 23:00 до 7:00, і є двозонний лічильник</label>
@@ -63,7 +63,7 @@ import SubPage from '../../components/SubPage.astro';
       </div>
       <div class="qchips" id="gr-chips" role="group" aria-label="Черга"></div>
       <details class="qhelp"><summary>Не знаєш свою чергу?</summary>
-        <p>Черга прив'язана до будинку, тож у всіх під'їздах і квартирах одного будинку вона однакова. Відкритого сервісу, який за адресою видає чергу, енергокомпанії не дають, тому дізнатися її найпростіше в офіційних каналах:</p>
+        <p>Черга привʼязана до будинку, тож у всіх підʼїздах і квартирах одного будинку вона однакова. Відкритого сервісу, який за адресою видає чергу, енергокомпанії не дають, тому дізнатися її найпростіше в офіційних каналах:</p>
         <ul class="dlist">
           <li><b>Київ:</b> застосунок «Київ Цифровий» → «ДТЕК Світло», або <a href="https://t.me/DTEKKyivskielectromerezhibot" target="_blank" rel="noopener">бот ДТЕК Київські електромережі</a>.</li>
           <li><b>Київщина:</b> <a href="https://www.dtek-krem.com.ua/ua/shutdowns" target="_blank" rel="noopener">пошук за адресою на сайті ДТЕК Київські регіональні електромережі</a>.</li>
@@ -99,7 +99,7 @@ import SubPage from '../../components/SubPage.astro';
         const tip = tom && days[0] && tom.kwh < days[0].kwh * 0.5 ? '<p class="warn">Завтра сонця вдвічі менше, ніж сьогодні. Варто дозарядити акумулятори від мережі.</p>' : '';
         o.innerHTML = `<p><b>${esc(c.name)}</b>, ${fmt(kw)} кВт панелей:</p>` + days.map((x, i) => row(lbl(x.t, i), `≈ ${fmt(x.kwh)} кВт·год${x.cl != null ? ` · хмарність ${Math.round(x.cl)}%` : ''}`)).join('') + tip +
           '<p class="muted">Це оцінка за радіацією на горизонтальну поверхню з поправкою 0,8. Справжня генерація залежить від нахилу, тіні й інвертора. Дані: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>';
-      } catch { o.innerHTML = '<p class="er">Open-Meteo зараз не відповідає. Спробуй за хвилину.</p>'; }
+      } catch (e) { o.innerHTML = String(e).includes('429') ? '<p class="er">Open-Meteo тимчасово обмежив запити з твоєї мережі. Спробуй пізніше.</p>' : '<p class="er">Open-Meteo зараз не відповідає. Спробуй за хвилину.</p>'; }
     };
     (document.getElementById('sol-kw') as HTMLInputElement).value = String(loadJSON('ug-sol-kw', 3));
     cityPicker(solar, (c) => runSolar(c), { geo: true });

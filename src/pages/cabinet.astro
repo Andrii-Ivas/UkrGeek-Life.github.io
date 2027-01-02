@@ -22,7 +22,7 @@ const feed = { posts: Object.values(all).map((p) => ({ slug: p.file.split('/').p
       <label>Пошта<input id="email" type="email" autocomplete="email" required></label>
       <label>Пароль<input id="pw" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
       <button type="submit" class="svcb" id="go">УВІЙТИ</button>
-      <button type="button" class="lnk" id="reset">Забув пароль</button>
+      <button type="button" class="lnk" id="reset">Не памʼятаю пароль</button>
       {EMAIL_LINK_ON && <button type="button" class="lnk" id="mlink">Увійти без пароля: надіслати посилання на пошту</button>}
       <p id="msg" role="status" aria-live="polite"></p>
       <p class="muted">Пароль перевіряє Google Firebase: сайт його не зберігає. Реєструючись, ти погоджуєшся, що твої пошта й імʼя зберігаються для входу. Видалити акаунт можна в кабінеті однією кнопкою.</p>

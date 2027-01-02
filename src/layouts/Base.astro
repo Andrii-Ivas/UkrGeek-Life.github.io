@@ -9,6 +9,7 @@ import '@fontsource/inter/700.css';
 import '../styles/site.css';
 import FLAGS from '../data/flags.json';
 import Prefs from '../components/Prefs.astro';
+import PrivacyBanner from '../components/PrivacyBanner.astro';
 interface Props { title?: string; description?: string; path?: string }
 const {
   title = 'UkrGeekLife — Andrii Ivas',
@@ -60,5 +61,6 @@ const person = {
   <a class="skip" href="#main">Перейти до змісту</a>
   <slot />
   <Prefs />
+  <PrivacyBanner />
 </body>
 </html>

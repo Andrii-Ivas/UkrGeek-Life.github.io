@@ -1,0 +1,56 @@
+---
+// Вікно приватності: з'являється при першому заході, поки відвідувач не зробить вибір. Відкривається знову з футера й налаштувань.
+---
+<section id="pvb" class="pvb" role="dialog" aria-modal="false" aria-labelledby="pvb-h" aria-describedby="pvb-d" hidden>
+  <div class="pvb-in">
+    <h2 id="pvb-h"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Приватність на UkrGeekLife</h2>
+    <p id="pvb-d">Сайт не має реклами, аналітики й трекерів і не продає дані. Обери, що дозволити. Змінити вибір можна будь-коли внизу сторінки, у пункті «Приватність і кукі».</p>
+    <div class="pvb-opts">
+      <label class="pvb-o"><input type="checkbox" checked disabled> <span><b>Необхідне · завжди</b><small>Твої налаштування (тема, місто, черга світла) у сховищі браузера, одна кукі <code>ug_intro</code>, щоб інтро не вмикалось повторно, і вхід у кабінет через Google Firebase, якщо ти входиш.</small></span></label>
+      <label class="pvb-o"><input type="checkbox" id="pvb-media"> <span><b>Вбудовані відео</b><small>Інтро на головній і плеєр відео з YouTube та Instagram. Під час перегляду ці сервіси бачать твою IP-адресу й можуть зберегти свої дані у браузері.</small></span></label>
+      <label class="pvb-o"><input type="checkbox" id="pvb-pers"> <span><b>Персоналізація</b><small>Добірка «Для тебе» з того, які розділи ти відкриваєш. Профіль лежить тільки в цьому браузері, стороннім сервісам нічого не йде.</small></span></label>
+    </div>
+    <div class="pvb-b">
+      <button type="button" class="svcb" id="pvb-all">ПРИЙНЯТИ ВСЕ</button>
+      <button type="button" class="svcb" id="pvb-min">ЛИШЕ НЕОБХІДНЕ</button>
+      <button type="button" class="svcb" id="pvb-save">ЗБЕРЕГТИ ВИБІР</button>
+    </div>
+    <p class="pvb-f">Деталі: <a href="/privacy-policy">політика конфіденційності</a>.</p>
+  </div>
+</section>
+<style is:global>
+  .pvb{position:fixed;left:0;right:0;bottom:0;z-index:95;padding:0 12px max(12px,env(safe-area-inset-bottom));pointer-events:none}
+  .pvb-in{pointer-events:auto;max-width:760px;margin:0 auto;max-height:min(80vh,640px);overflow-y:auto;background:#000;border:1px solid var(--g);box-shadow:0 -8px 40px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6);padding:16px 18px;color:#cfe;font-size:.9rem;line-height:1.5}
+  .pvb h2{margin:0 0 6px;font-size:1rem;color:var(--g)}
+  .pvb p{margin:0 0 10px}
+  .pvb-opts{display:grid;gap:8px;margin:10px 0}
+  .pvb-o{display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(var(--gr),.25);padding:10px;cursor:pointer}
+  .pvb-o input{margin-top:3px;width:20px;height:20px;accent-color:var(--g);flex:none}
+  .pvb-o b{display:block;color:var(--hi);font-size:.88rem}.pvb-o small{display:block;color:var(--dim);font-size:.78rem;line-height:1.45;margin-top:2px}
+  .pvb-o code{font-size:.75rem}
+  .pvb-b{display:flex;flex-wrap:wrap;gap:8px}.pvb-b .svcb{min-height:44px;align-self:auto}
+  #pvb-all{background:var(--g);color:#000}
+  .pvb-f{margin:10px 0 0!important;font-size:.78rem;color:var(--dim)}
+  .pvb a{color:var(--g)}
+  @media(max-width:520px){.pvb-b .svcb{flex:1 1 100%}}
+</style>
+<script>
+  import { consent, saveConsent } from '../scripts/consent';
+  const box = document.getElementById('pvb') as HTMLElement;
+  const media = document.getElementById('pvb-media') as HTMLInputElement, pers = document.getElementById('pvb-pers') as HTMLInputElement;
+  const sync = () => { const c = consent(); media.checked = !!c?.media; pers.checked = !!c?.pers && c.pers !== 'off'; };
+  const open = () => { sync(); box.hidden = false; (document.getElementById('pvb-all') as HTMLElement).focus({ preventScroll: true }); };
+  const close = () => { box.hidden = true; };
+  const done = (m: boolean, p: boolean) => {
+    const cur = consent()?.pers || 'off';
+    saveConsent({ media: m, pers: p ? (cur === 'off' ? 'local' : cur) : 'off', banner: 1 });
+    close();
+  };
+  document.getElementById('pvb-all')!.addEventListener('click', () => done(true, true));
+  document.getElementById('pvb-min')!.addEventListener('click', () => done(false, false));
+  document.getElementById('pvb-save')!.addEventListener('click', () => done(media.checked, pers.checked));
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && consent()?.banner === 1) close(); });
+  document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest('[data-privacy]'); if (a) { e.preventDefault(); const d = a.closest('dialog'); if (d?.open) d.close(); open(); } });
+  (window as unknown as { ugPrivacy: { open: () => void } }).ugPrivacy = { open };
+  if (consent()?.banner !== 1) open();
+</script>

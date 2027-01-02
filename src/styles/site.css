@@ -1036,3 +1036,4 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .qhelp{margin:8px 0}.qhelp summary{cursor:pointer;color:#7dffa0;min-height:32px}
 .dlist{margin:6px 0;padding-left:18px}.dlist li{margin:4px 0}
 #menu.smenu .smap>div>b{display:flex;align-items:center;min-height:36px;font-size:13px;letter-spacing:.08em;margin-bottom:4px}
+.ytask{margin:auto;display:block}#vvid:has(.ytask){display:flex;align-items:center;justify-content:center}

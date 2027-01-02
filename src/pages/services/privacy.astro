@@ -152,9 +152,9 @@ const EXT: [string, string, string][] = [
       const r = checkUrl(v);
       if (!r) { o.innerHTML = '<p class="er">Не вдалося розібрати адресу.</p>'; return; }
       const high = r.risks.some((x) => x.level === 'high'), mid = r.risks.some((x) => x.level === 'mid');
-      o.innerHTML = `<p class="big ${high ? 'er' : mid ? 'warn' : 'ok'}">${high ? 'Небезпечно' : mid ? 'Обережно' : 'Явних ознак немає'}</p>` + row('Справжній сайт', esc(r.host)) +
+      o.innerHTML = `<p class="big ${high ? 'er' : mid ? 'warn' : 'ok'}">${high ? 'Небезпечно' : mid ? 'Обережно' : 'Явних ознак немає'}</p>` + row('Куди насправді веде', esc(r.host)) +
         (r.risks.length ? `<ul>${r.risks.map((x) => `<li class="${x.level === 'high' ? 'er' : 'warn'}">${esc(x.text)}</li>`).join('')}</ul>` : '') +
-        '<p class="muted">Це автоматична перевірка за ознаками, а не гарантія. Якщо пишуть від імені банку, зайди в його застосунок сам, а не за посиланням.</p>';
+        '<p class="muted">Це автоматична перевірка за ознаками, а не гарантія. Якщо пишуть від імені банку, відкрий його застосунок самостійно, а не за посиланням.</p>';
     };
     $('chk-go').onclick = runChk; $('chk-in').onkeydown = (e) => { if (e.key === 'Enter') runChk(); };
 

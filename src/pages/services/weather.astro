@@ -53,7 +53,7 @@ import SubPage from '../../components/SubPage.astro';
           (warn.length ? `<p class="warn">Увага: ${esc(warn.join('; '))}.</p>` : '') +
           dd.time.map((t, i) => row(lbl(t, i), `${Math.round(dd.temperature_2m_min[i])}…${Math.round(dd.temperature_2m_max[i])}° · ${esc(WMO[dd.weather_code[i]] || '')} · опади ${dd.precipitation_probability_max[i]}%`)).join('') +
           '<p class="muted">Попередження сайт рахує сам за прогнозом. Офіційні попередження дає Укргідрометцентр. Дані: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>';
-      } catch { o.innerHTML = '<p class="er">Open-Meteo зараз не відповідає. Спробуй за хвилину.</p>'; }
+      } catch (e) { o.innerHTML = String(e).includes('429') ? '<p class="er">Open-Meteo тимчасово обмежив запити з твоєї мережі. Спробуй пізніше.</p>' : '<p class="er">Open-Meteo зараз не відповідає. Спробуй за хвилину.</p>'; }
     };
     cityPicker(wx, (c) => runWx(c), { geo: true });
     document.getElementById('wx-go')!.onclick = () => runWx(curPlace());

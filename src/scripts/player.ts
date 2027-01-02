@@ -1,4 +1,5 @@
 // Плеєр на сайті: YouTube (youtube-nocookie) і відео Instagram. Памʼятає, де ти зупинився, дає зберегти і відреагувати.
+import { mediaOk, saveConsent } from './consent';
 import { track, videoTopics } from './interest';
 import { setWatch, watches, toggleSave, isSaved } from './store';
 import { REACT } from '../data/ach';
@@ -13,7 +14,7 @@ function build() {
   const st = document.createElement('style');
   st.textContent = `.ugp{padding:0;border:1px solid var(--g);background:#000;color:var(--hi);width:min(96vw,960px);max-height:96vh}.ugp::backdrop{background:rgba(0,0,0,.8)}
   .ugp-h{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font:13px 'JetBrains Mono',monospace}.ugp-x{background:none;border:1px solid rgba(var(--gr),.5);color:var(--g);min-width:36px;min-height:36px;cursor:pointer}
-  .ugp-v{position:relative;aspect-ratio:16/9;background:#000}.ugp-v.sh{aspect-ratio:9/16;max-height:70vh;margin:auto}.ugp-v iframe,.ugp-v video{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .ugp-v{position:relative;aspect-ratio:16/9;background:#000}.ugp-v.sh{aspect-ratio:9/16;max-height:70vh;margin:auto}.ugp-v iframe,.ugp-v video{position:absolute;inset:0;width:100%;height:100%;border:0}.ugp-ask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;font-size:.88rem;line-height:1.5}.ugp-ask p{margin:0;max-width:420px}
   .ugp-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px}.ugp-r{display:flex;gap:6px;flex-wrap:wrap}.ugp-r button{background:rgba(var(--gr),.06);border:1px solid rgba(var(--gr),.35);color:var(--hi);min-height:36px;padding:2px 10px;cursor:pointer;font:14px inherit}.ugp-r button[aria-pressed=true]{border-color:var(--g);background:rgba(var(--gr),.2)}.ugp-m{padding:0 10px 8px;margin:0}`;
   document.head.append(st); document.body.append(dlg);
   dlg.querySelector('.ugp-x')!.addEventListener('click', () => dlg!.close());
@@ -43,7 +44,14 @@ export function play(c: Clip) {
   dlg!.querySelector('.ugp-t')!.textContent = c.title;
   const o = dlg!.querySelector<HTMLAnchorElement>('.ugp-o')!; o.href = c.href; o.textContent = c.src === 'yt' ? '↗ YOUTUBE' : '↗ INSTAGRAM';
   drawSave(isSaved(c.src + ':' + c.id));
-  if (c.src === 'yt') {
+  if (!mediaOk()) {
+    // Без згоди на вбудовані відео нічого з YouTube чи Instagram не вантажимо, поки людина не дозволить
+    const ask = document.createElement('div'); ask.className = 'ugp-ask';
+    ask.innerHTML = `<p>Це відео з ${c.src === 'yt' ? 'YouTube' : 'Instagram'}. Під час перегляду сервіс побачить твою IP-адресу і може зберегти свої дані у браузері.</p>`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'svcb'; b.textContent = '▶ ДОЗВОЛИТИ ВІДЕО І ДИВИТИСЬ';
+    b.onclick = () => { saveConsent({ media: true }); play(c); };
+    ask.append(b); box.append(ask);
+  } else if (c.src === 'yt') {
     frame = document.createElement('iframe');
     frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${start ? '&start=' + start : ''}`;
     frame.title = c.title; frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; frame.allowFullscreen = true;

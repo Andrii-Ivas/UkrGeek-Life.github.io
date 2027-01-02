@@ -12,6 +12,7 @@ import { nextOracle } from './oracle-gen';
 import { consent, askConsent, openLeila, listen, canListen, LISTEN_ERR, API } from './voice';
 import { unlock } from './ach';
 import { play } from './player';
+import { mediaOk, saveConsent as saveC } from './consent';
 
 {
 const $=id=>document.getElementById(id);
@@ -200,7 +201,7 @@ const playIntro=async snd=>{
       onStateChange:e=>{if(e.data===1){clearTimeout(ytWatch);$('tfb').style.display='none'}if(e.data===0)setTimeout(()=>{if(teaserOn)enterSite()},900)},
       onError:e=>{clearTimeout(ytWatch);killYT();$('tvid').innerHTML='';ytMsg(e.data===101||e.data===150?'Вбудовування вимкнене: YouTube Studio → відео → «Дозволити вбудовування».':'YouTube не відтворив відео (код '+e.data+'). Відкрий кнопкою ▶ YOUTUBE.')}}});
 };
-const mountVideo=()=>{if(vMounted||SANDBOX)return;vMounted=true;embed($('vvid'),false);$('vfb').style.display='none'};
+const mountVideo=()=>{if(vMounted||SANDBOX)return;vMounted=true;if(!mediaOk()){const b=document.createElement('button');b.type='button';b.className='svcb ytask';b.textContent='▶ ЗАВАНТАЖИТИ ВІДЕО З YOUTUBE';b.title='YouTube побачить твою IP-адресу і може зберегти свої дані у браузері';b.onclick=()=>{saveC({media:true});embed($('vvid'),true);$('vfb').style.display='none'};$('vvid').replaceChildren(b);return}embed($('vvid'),false);$('vfb').style.display='none'};
 
 /* identity, home, log, contact, system content */
 $('stackg').innerHTML=STACK.map(([h,a])=>`<div><b>${h}</b>${a.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`).join('');
@@ -553,7 +554,7 @@ const teaser=$('teaser');let teaserOn=false,teaserT0=0,isLive=false,sigT=0;
 const showTeaser=replay=>{
   closeD(true);openM(false);teaser.classList.remove('off','cls','sig');teaserOn=true;teaserT0=Date.now();
   if(replay)try{speechSynthesis.cancel()}catch(e){}
-  clearTimeout(sigT);sigT=setTimeout(()=>{teaser.classList.add('sig');if(!SANDBOX&&!$('tvid').firstChild){playIntro(false);$('tfb').style.display='none';$('tctl').hidden=false}},1100);
+  clearTimeout(sigT);sigT=setTimeout(()=>{teaser.classList.add('sig');if(!SANDBOX&&mediaOk()&&!$('tvid').firstChild){playIntro(false);$('tfb').style.display='none';$('tctl').hidden=false}},1100);
   setTimeout(()=>$('tenter').focus(),200);
 };
 const enterSite=()=>{
@@ -563,7 +564,7 @@ const enterSite=()=>{
   markIntro();
 };
 $('tenter').addEventListener('click',enterSite);
-$('tsnd').addEventListener('click',e=>{e.stopPropagation();playIntro(true);$('tsnd').textContent='🔊 ЗВУК УВІМКНЕНО'});
+$('tsnd').addEventListener('click',e=>{e.stopPropagation();if(!mediaOk())saveC({media:true});playIntro(true);$('tsnd').textContent='🔊 ЗВУК УВІМКНЕНО'});
 const live=()=>{if(isLive)return;isLive=true;if(UP().crt!==false)document.body.classList.add('live');typeIt()};
 addEventListener('ug-prefs',e=>{const p=e.detail;rainOn=p.rain&&p.motion;cv.style.display=rainOn?'':'none';if(isLive)document.body.classList.toggle('live',p.crt);if(typeof syncSet==='function')syncSet()});
 
@@ -703,10 +704,12 @@ const tvNews=()=>{killTV();tv.classList.remove('playing');tv.classList.add('news
     tvn.querySelector('.tvd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSlide([...b.parentNode.children].indexOf(b))});
     $('tvprev').addEventListener('click',()=>showSlide(curI()-1,true));$('tvnext').addEventListener('click',()=>showSlide(curI()+1,true))}
   $('tvchs').hidden=false;setCh(tvCh,false);clearInterval(tvTimer);if(!still&&UP().motion!==false)tvTimer=setInterval(()=>{if(!tv.matches(':hover,:focus-within')&&!document.hidden)showSlide(curI()+1)},8000)};
-const tvIntro=async()=>{clearInterval(tvTimer);clearInterval(orcT);tvn.hidden=true;$('tvchs').hidden=true;tv.classList.remove('news');tv.classList.add('playing');killTV();tvStarted=false;
+let tvAsk=false;
+const tvIntro=async(ask=false)=>{clearInterval(tvTimer);clearInterval(orcT);tvn.hidden=true;$('tvchs').hidden=true;tv.classList.remove('news');tv.classList.add('playing');killTV();tvStarted=false;
   $('tvreplay').hidden=true;$('tvskip').hidden=false;$('tvsnd').hidden=false;$('tvsnd').textContent='🔇 ЗВУК';$('tvsnd').setAttribute('aria-pressed','false');
   window.__tvSync&&__tvSync();
   if(SANDBOX){tvNews();return}
+  if(!mediaOk()){markIntro();tvNews();if(ask){tvAsk=true;tvSay('▶ ДОЗВОЛИТИ ВІДЕО З YOUTUBE І ДИВИТИСЬ ІНТРО')}return}
   tvp.innerHTML='<div id="tvyt"></div>';const ok=await loadYT();if(!tv.classList.contains('playing'))return;
   if(!ok||!window.YT||!YT.Player){tvNews();return}
   TVP=new YT.Player('tvyt',{videoId:INTRO,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
@@ -714,9 +717,9 @@ const tvIntro=async()=>{clearInterval(tvTimer);clearInterval(orcT);tvn.hidden=tr
     events:{onReady:e=>{e.target.mute();e.target.playVideo();window.__tvVol&&__tvVol();setTimeout(()=>{if(!tvStarted&&TVP)tvSay('▶ НАТИСНИ, ЩОБ УВІМКНУТИ ІНТРО')},4000)},
       onStateChange:e=>{if(e.data===1){tvStarted=true;markIntro();tvSay('')}if(e.data===0){unlock('intro');setTimeout(tvNews,700)}},
       onError:()=>{markIntro();tvNews()}}})};
-tvmsg.addEventListener('click',()=>{try{TVP&&TVP.playVideo()}catch(e){}tvSay('')});
+tvmsg.addEventListener('click',()=>{if(tvAsk){tvAsk=false;saveC({media:true});tvSay('');tvIntro(true);return}try{TVP&&TVP.playVideo()}catch(e){}tvSay('')});
 $('tvskip').addEventListener('click',()=>{markIntro();tvNews()});
-$('tvreplay').addEventListener('click',()=>tvIntro());
+$('tvreplay').addEventListener('click',()=>tvIntro(true));
 $('tvsnd').addEventListener('click',()=>{if(!TVP||!TVP.isMuted)return;const m=TVP.isMuted();if(m){TVP.unMute();TVP.setVolume(85)}else TVP.mute();$('tvsnd').textContent=m?'🔊 ЗВУК':'🔇 ЗВУК';$('tvsnd').setAttribute('aria-pressed',String(m))});
 
 /* ================= ручки телевізора: канал, звук, яскравість, живлення ================= */
@@ -740,7 +743,7 @@ const chNow=()=>tv.classList.contains('playing')?3:(tvCh==='oracle'?2:1);
 const applyVol=()=>{if(!TVP||!TVP.setVolume)return;try{if(tvVol===0)TVP.mute();else if(!navigator.userActivation||navigator.userActivation.hasBeenActive){TVP.unMute();TVP.setVolume(tvVol*10)}}catch(e){}};
 window.__tvVol=applyVol;
 const applyBr=()=>tv.style.setProperty('--tvb',(0.4+tvBr*0.1).toFixed(2));
-const kCh=knob($('kn-ch'),{min:1,max:3,wrap:true,get:chNow,text:v=>v+': '+CHN[v-1][1],set:v=>{if(!tvOn)return;if(v===3){tvIntro();return}if(tv.classList.contains('playing')){markIntro();tvNews()}setCh(CHN[v-1][0],true)}});
+const kCh=knob($('kn-ch'),{min:1,max:3,wrap:true,get:chNow,text:v=>v+': '+CHN[v-1][1],set:v=>{if(!tvOn)return;if(v===3){tvIntro(true);return}if(tv.classList.contains('playing')){markIntro();tvNews()}setCh(CHN[v-1][0],true)}});
 window.__tvSync=()=>kCh();
 knob($('kn-vol'),{min:0,max:10,get:()=>tvVol,text:v=>v?'гучність '+v+' з 10':'без звуку',set:v=>{tvVol=v;saveTV();applyVol()}});
 knob($('kn-br'),{min:1,max:10,get:()=>tvBr,text:v=>'яскравість '+v+' з 10',set:v=>{tvBr=v;saveTV();applyBr()}});
