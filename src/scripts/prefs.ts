@@ -148,8 +148,6 @@ function brandName() {
   });
 }
 brandName();
-// Око-аватар у шапці після входу і його панель
-try { if (localStorage.getItem('ug-user')) { import('./eye').then((m) => { const p = () => m.paintHeader(); p(); addEventListener('ug-eye', p); addEventListener('ug-synced', p); addEventListener('storage', p); }); import('./eyepanel').then((m) => m.initEyePanel()); } } catch { /* */ }
 addEventListener('ug-synced', brandName); addEventListener('storage', brandName); addEventListener('ug-local-change', () => setTimeout(brandName, 50));
 
 // Кабінет: якщо ти увійшов, налаштування синхронізуються між пристроями (модуль вантажиться, коли браузер вільний)
