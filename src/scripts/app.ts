@@ -5,6 +5,7 @@ import { MENU, PJ, VID, INTRO, LEGACY, DOSK, TL, CULT, STACK, INTS, CHLOG, ROAD,
 import { addChat, chat, toggleSave, isSaved } from './store';
 import { igList, igImg, igReels } from './ig';
 import { track } from './interest';
+import { greetLines } from './greet';
 const SEC_T={identity:'about',arsenal:'hardware',media:'video',log:'blog',system:'leila',contact:'about'},SUB_T={code:'code',pw:'power',media:'media',photo:'photo',music:'music',reels:'photo'};
 import { ORACLE } from '../data/oracle';
 import { consent, askConsent, openLeila, listen, canListen, LISTEN_ERR, API } from './voice';
@@ -219,14 +220,18 @@ const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart
 const tcode=ms=>[ms/3600000,ms/60000%60,ms/1000%60,ms/40%25].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
 
 /* ================= typewriter ================= */
-const lines=['> Мінус декорації.','> Гола хуйня, як вона є. Дивимось.'];
-const tp=$('type');
+// Вітання складається під відвідувача в його браузері (greet.ts): час, імʼя, інтереси, світло за його чергою
+let lines=greetLines(window.__ugPower||null);
+const tp=$('type');let typed=false,typing=false;
 const typeIt=()=>{
-  if(still){tp.innerHTML=lines.map(esc).join('<br>');return}
-  let li=0,ci=0,txt='';
-  const step=()=>{if(li>=lines.length){tp.innerHTML=txt+'<i>_</i>';return}
-    const L=lines[li];if(ci<L.length){txt+=esc(L[ci++]);tp.innerHTML=txt+'<i>_</i>';setTimeout(step,26+Math.random()*40)}else{txt+='<br>';li++;ci=0;setTimeout(step,260)}};step();
+  lines=greetLines(window.__ugPower||null);
+  if(still){tp.innerHTML=lines.map(esc).join('<br>');typed=true;return}
+  let li=0,ci=0,txt='';typing=true;
+  const step=()=>{if(li>=lines.length){tp.innerHTML=txt+'<i>_</i>';typing=false;typed=true;return}
+    const L=lines[li];if(ci<L.length){txt+=esc(L[ci++]);tp.innerHTML=txt+'<i>_</i>';setTimeout(step,22+Math.random()*34)}else{txt+='<br>';li++;ci=0;setTimeout(step,260)}};step();
 };
+// Дані про світло прийшли пізніше: якщо вітання вже надруковане без них, оновлюємо його тихо
+addEventListener('ug-power',()=>{if(!typed||typing)return;const nl=greetLines(window.__ugPower||null);if(nl.join()!==lines.join()){lines=nl;tp.innerHTML=lines.map(esc).join('<br>')+'<i>_</i>'}});
 
 /* ================= pointer ================= */
 const P={x:innerWidth/2,y:innerHeight/2,moved:false,lastMove:0,clicks:0,keys:0,dist:0,last:Date.now(),lx:null,ly:null,maxScroll:0};
@@ -297,7 +302,7 @@ const eye=$('eye');
 const look=(el,irisEl,max)=>{const b=el.getBoundingClientRect();if(!b.width)return;const dx=P.x-(b.left+b.width/2),dy=P.y-(b.top+b.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(max,d/12);irisEl.setAttribute('transform',`translate(${(dx/d*m).toFixed(1)} ${(dy/d*m).toFixed(1)})`)};
 
 /* ================= AI core: dialogue engine ================= */
-const log=$('log');let voiceOn=false,speakT=0,pendingQ=null,greeted=false,lastTalk=Date.now(),userName='';
+const log=$('log');let voiceOn=false,speakT=0,pendingQ=null,greeted=false,lastTalk=Date.now(),userName='';try{userName=JSON.parse(localStorage.getItem('ug-name')||'""')||''}catch(e){}
 $('voice').addEventListener('click',()=>{voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',String(voiceOn));if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}});
 const speak=(t,mute)=>{
   document.body.classList.add('talk');$('estat').textContent='STATUS: TRANSMITTING';
@@ -315,7 +320,7 @@ const pick=a=>a[Math.random()*a.length|0];
 const scanData={};
 /* questions the core asks; each has a handler for the reply */
 const QSET=[
- {q:'Як тебе звати?',h:a=>{const n=a.replace(/^(мене звати|я|звати|my name is|i am)\s+/i,'').split(/[\s,.!]/)[0];if(!n)return 'Мовчання теж відповідь. Записую як «гість».';userName=n.charAt(0).toUpperCase()+n.slice(1);return `Записано: ${userName}. Тепер я знаю, кого бачу на радарі.`}},
+ {q:'Як тебе звати?',h:a=>{const n=a.replace(/^(мене звати|я|звати|my name is|i am)\s+/i,'').split(/[\s,.!]/)[0];if(!n)return 'Мовчання теж відповідь. Записую як «гість».';userName=(n.charAt(0).toUpperCase()+n.slice(1)).slice(0,20);try{localStorage.setItem('ug-name',JSON.stringify(userName))}catch(e){}return `Записано: ${userName}. Тепер я знаю, кого бачу на радарі.`}},
  {q:'Що привело тебе в цей сектор?',h:a=>/канал|відео|youtube|ютуб/i.test(a)?'Тоді тобі на /VIDEO. Інтро на головному екрані рубки.':/залізо|esp|паяю|паяльник|електрон/i.test(a)?'Залізо тут поважають. Глянь /ARSENAL, розділ HARDWARE.':'Цікаво. Я запишу це у твій профіль на трекері.'},
  {q:'Ти теж щось паяєш чи тільки пишеш код?',h:a=>/обидва|і те|both|все/i.test(a)?'Правильна відповідь. Залізо без коду мертве, код без заліза сліпий.':/код|python|пишу/i.test(a)?'Python тут теж головна зброя.':/паяю|залізо/i.test(a)?'Тоді ESP32 / LED Builds в арсеналі тобі сподобаються.':'Прийнято.'},
  {q:'Як ти пережив останній блекаут?',h:a=>/генератор|станц|ecoflow|акум|інвертор|сонц/i.test(a)?'Енергонезалежність. Мій творець зробив так само: MUST PV18 і AGM на 24 вольти.':'Мене тримає сонце і банк AGM. Я не вимикаюсь.'},
@@ -333,7 +338,7 @@ const KB=[
  [/python|пайтон|код|скрипт|opencv/i,()=>'Python тут головна зброя: OpenCV, обробка кадрів, метадані, дедуплікація. ML для повної автоматизації.'],
  [/esp|arduino|залізо|led|ws2812|паяльн/i,()=>'Залізо: ESP32-S3, Arduino, адресні стрічки WS2812B, корпуси з Figma.'],
  [/світло|живлення|інвертор|акум|pv18|блекаут|off.?grid/i,()=>'Енергосистема: інвертор MUST PV18 і банк AGM на 24 вольти. Коли мережу вимикають, я працюю далі.'],
- [/потворн|бренд|концеп|формат|щоденник/i,()=>'Відеощоденник UkrGeekLife: без маркетингу, без моралі і без успішного успіху. Мінус декорації.'],
+ [/потворн|бренд|концеп|формат|щоденник/i,()=>'Відеощоденник UkrGeekLife: без маркетингу, без моралі і без успішного успіху. Усе як є, без фільтрів.'],
  [/росі|russia|ворог/i,()=>'Ворог визначений. 500 тисяч загиблих. Пробачення не передбачене протоколом.'],
  [/слава україні/i,()=>'Героям слава.'],
  [/інтерстел|interstellar|нолан/i,()=>'Пʼять із десяти. Протокол не сперечається з оцінками власника.'],

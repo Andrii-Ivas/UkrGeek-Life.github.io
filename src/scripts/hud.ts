@@ -30,6 +30,8 @@ async function power() {
   const hm = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const nxt = (day.outages || []).map(([a, b]) => (off ? b : a)).find((t) => t > hm);
   set('hb-pw', `⚡ ${d.group}: ${off ? 'немає' + (nxt ? ' до ' + nxt : '') : 'є' + (nxt ? ', вимк. о ' + nxt : '')}`);
+  (window as Window & { __ugPower?: unknown }).__ugPower = { group: d.group, off, nxt: nxt || '' };
+  dispatchEvent(new CustomEvent('ug-power'));
 }
 const go = () => { weather().catch(() => {}); fx().catch(() => {}); power().catch(() => {}); };
 ('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void) => void }).requestIdleCallback(go) : setTimeout(go, 800));
