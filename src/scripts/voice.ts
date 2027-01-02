@@ -3,6 +3,8 @@
 // озвучує відповіді пристрій (speechSynthesis). Розумні відповіді йдуть у /api/chat (Gemini) тільки з окремою згодою.
 import { unlock } from './ach';
 import { addChat } from './store';
+import { LEILA_SVG } from '../data/leila-svg';
+import { initLeilaEye } from './leila-eye.js';
 
 export type Consent = { v: 1; mic: boolean; tts: boolean; llm: boolean; at: number };
 const CK = 'ug-consent';
@@ -158,12 +160,14 @@ function set(s: typeof state, note?: string) {
   dlg.dataset.s = s;
   dlg.querySelector('.ugl-st')!.textContent = STATUS[s];
   const m = dlg.querySelector<HTMLButtonElement>('.ugl-mic')!; m.setAttribute('aria-pressed', String(s === 'listen'));
-  m.innerHTML = s === 'listen' ? '<i class="fa-solid fa-stop" aria-hidden="true"></i> СТОП' : '<i class="fa-solid fa-microphone" aria-hidden="true"></i> ГОВОРИТИ';
+  m.setAttribute('aria-label', s === 'listen' ? 'Зупинити запис' : 'Говорити голосом');
+  m.innerHTML = s === 'listen' ? '<i class="fa-solid fa-stop" aria-hidden="true"></i>' : '<i class="fa-solid fa-microphone" aria-hidden="true"></i>';
+  document.body.classList.toggle('talk', s === 'speak');
   if (note !== undefined) dlg.querySelector('.ugl-n')!.textContent = note;
 }
 function line(who: 'me' | 'ai', t: string) {
   const log = dlg!.querySelector('.ugl-log')!, p = document.createElement('p');
-  p.className = 'm ' + who; p.textContent = (who === 'me' ? 'ТИ: ' : 'L.E.I.L.A.: ') + t;
+  p.className = 'm ' + who; p.textContent = t;
   log.append(p); while (log.children.length > 12) log.firstElementChild!.remove(); log.scrollTop = log.scrollHeight;
   return p;
 }
@@ -194,39 +198,45 @@ function refresh() {
   if (!dlg) return; const c = consent();
   const m = dlg.querySelector<HTMLButtonElement>('.ugl-mic')!;
   m.hidden = !canListen;
-  dlg.querySelector('.ugl-mode')!.textContent = c?.llm ? 'РЕЖИМ: РОЗУМНИЙ (Gemini, якщо сервер доступний)' : 'РЕЖИМ: СЦЕНАРІЙ';
+  dlg.querySelector('.ugl-mode')!.textContent = c?.llm ? 'РЕЖИМ: LLM · GEMINI' : 'РЕЖИМ: СКРИПТ';
   if (!canListen && state === 'idle') dlg.querySelector('.ugl-n')!.textContent = 'Цей браузер не розпізнає мову, тож пиши текстом. Голосом працюють Chrome, Edge і Safari.';
 }
 function build() {
+  const eye = LEILA_SVG.replaceAll('__P__', 'lvoice').replace('data-leila=""', 'data-leila="" data-boot="a" data-max="9"').replace('class="lvoice-r"', 'class="lvoice-r leila-core"');
   const d = el<HTMLDialogElement>(`<dialog class="ugl" aria-labelledby="ugl-h" data-s="idle">
-  <div class="ugl-top"><h2 id="ugl-h">L.E.I.L.A.</h2><button type="button" class="ugl-x" aria-label="Закрити розмову">✕</button></div>
-  <div class="ugl-eye" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="r1"/><circle cx="60" cy="60" r="38" class="r2"/><circle cx="60" cy="60" r="16" class="pu"/><circle cx="60" cy="60" r="6" class="gl"/></svg></div>
-  <div class="ugl-st" aria-live="polite">STATUS: OBSERVING</div>
-  <div class="ugl-log" aria-live="polite"></div>
-  <p class="ugl-n muted" aria-live="polite"></p>
-  <div class="ugl-c">
-    <button type="button" class="svcb ugl-mic" aria-pressed="false"><i class="fa-solid fa-microphone" aria-hidden="true"></i> ГОВОРИТИ</button>
-    <label class="ugl-h"><input type="checkbox" class="ugl-hands"> Розмова без рук</label>
-  </div>
-  <form class="ugl-f"><input type="text" maxlength="500" placeholder="Або напиши…" aria-label="Повідомлення для L.E.I.L.A."><button class="svcb">SEND</button></form>
-  <div class="ugl-b">
-    <button type="button" class="lnk ugl-chat">Повний чат</button>
-    <button type="button" class="lnk ugl-pv">Приватність</button>
-    <span class="ugl-mode muted"></span>
+  <div class="dh"><h2 class="disp" id="ugl-h">L.E.I.L.A. · NEURAL CORE</h2><button type="button" class="ugl-x">CLOSE ✕</button></div>
+  <div class="db">
+    <div class="eyew">
+      <div class="leila-core-wrap ugl-eye" aria-hidden="true">${eye}</div>
+      <div class="ename disp rgb">L.E.I.L.A.</div>
+      <div class="estat ugl-st" aria-live="polite">STATUS: OBSERVING</div>
+    </div>
+    <div class="ugl-log" aria-live="polite"></div>
+    <p class="ugl-n" aria-live="polite"></p>
+    <form class="ask ugl-f" autocomplete="off"><input type="text" maxlength="500" placeholder="Скажи щось ядру…" aria-label="Повідомлення для L.E.I.L.A."><button type="button" class="ugl-mic" aria-pressed="false" aria-label="Говорити голосом"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button><button type="submit">SEND</button></form>
+    <div class="llm ugl-mode"></div>
+    <div class="qs ugl-qs"><button type="button">Хто ти?</button><button type="button">Хто такий Андрій?</button><button type="button">Коли відключать світло?</button><button type="button">Що за сайт?</button></div>
+    <div class="ugl-b">
+      <label class="ugl-h"><input type="checkbox" class="ugl-hands"> РОЗМОВА БЕЗ РУК</label>
+      <button type="button" class="tg ugl-chat">ПОВНИЙ ЧАТ</button>
+      <button type="button" class="tg ugl-pv">ПРИВАТНІСТЬ</button>
+    </div>
   </div>
 </dialog>`);
   document.body.append(d); dlg = d;
+  const sv = d.querySelector<SVGSVGElement>('svg[data-leila]'); if (sv) { sv.setAttribute('data-leila-on', ''); try { initLeilaEye(sv, { boot: 'a', max: 9 }); } catch { /* */ } }
   d.querySelector('.ugl-x')!.addEventListener('click', () => d.close());
-  d.addEventListener('close', () => { stopListening(); try { speechSynthesis.cancel(); } catch { /* */ } set('idle', ''); });
+  d.addEventListener('close', () => { stopListening(); try { speechSynthesis.cancel(); } catch { /* */ } document.body.classList.remove('talk'); set('idle', ''); });
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   d.querySelector('.ugl-mic')!.addEventListener('click', mic);
   d.querySelector<HTMLInputElement>('.ugl-hands')!.addEventListener('change', (e) => { hands = (e.target as HTMLInputElement).checked; });
   const f = d.querySelector('form')!, inp = f.querySelector('input')!;
   f.addEventListener('submit', (e) => { e.preventDefault(); const q = inp.value; inp.value = ''; stopListening(); send(q); });
+  d.querySelector('.ugl-qs')!.addEventListener('click', (e) => { const b = (e.target as Element).closest('button'); if (b) send(b.textContent || ''); });
   d.querySelector('.ugl-chat')!.addEventListener('click', () => { d.close(); const h = home(); if (h) h.openChat(); else location.href = '/#system-core'; });
   d.querySelector('.ugl-pv')!.addEventListener('click', async () => { await askConsent(); refresh(); });
   const last = (() => { try { return (JSON.parse(localStorage.getItem('ug-chat') || '[]') as { r: string; t: string }[]).slice(-4); } catch { return []; } })();
   last.forEach((m) => line(m.r === 'u' ? 'me' : 'ai', m.t));
-  if (!last.length) d.querySelector('.ugl-n')!.textContent = canListen ? 'Натисни «Говорити» і спитай що завгодно: світло, погода, курс, хто такий Андрій.' : '';
+  if (!last.length) d.querySelector('.ugl-n')!.textContent = canListen ? 'Натисни мікрофон і спитай: світло, погода, курс, хто такий Андрій.' : '';
 }
 addEventListener('ug-consent', () => { refresh(); });
