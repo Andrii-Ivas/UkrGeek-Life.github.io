@@ -112,7 +112,7 @@ export function makeStitch(): Stitch {
     const r = rng(hash(best[0] + '|' + salt()));
     motifs = [0, 1, 2].map((i) => motif(r, best[3][i % 2], best[4]));
     src = `${best[0]}, за містом ${city.name}, яке ти обрав у сервісах`;
-  } else if (tz && !UA_TZ.has(tz)) {
+  } else if (tz && !UA_TZ.has(tz) && tz.includes('/') && !tz.startsWith('Etc/')) {
     const r = rng(hash(tz + '|' + salt()));
     const sts: Style[] = ['geo', 'rhomb', 'plant'];
     motifs = [0, 1, 2].map((i) => motif(r, sts[(hash(tz) + i) % 3], 0.45));
