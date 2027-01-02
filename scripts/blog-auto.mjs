@@ -16,6 +16,9 @@ const all = (x, t) => [...x.matchAll(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`
 const md = (s) => s.replace(/([\\`*_[\]<>#|])/g, '\\$1');
 const okUrl = (u) => { try { const h = new URL(u).hostname; return /^https?:/.test(u) && !/\.(ru|by|su)$/i.test(h); } catch { return false; } };
 const WORDS = new Set(['новини', 'новости']);
+// Сайт україномовний: російськомовні заголовки й запити пропускаємо (літери ы, э, ё, ъ, типові слова або /rus/ в адресі)
+const RU = /[ыэёъ]|новост|киев|харьков|днепр|одесс|угроз|погиб/i;
+const uaNews = (z) => !RU.test(z.t) && !/\/(rus?|ru-ru)\//i.test(z.u);
 
 // 1. Тренди пошуку Google в Україні
 let trends = [];
@@ -23,8 +26,8 @@ try {
   const x = await get('https://trends.google.com/trending/rss?geo=UA');
   trends = all(x, 'item').map((it) => ({
     q: tag(it, 'title'), n: tag(it, 'ht:approx_traffic'),
-    news: all(it, 'ht:news_item').map((ni) => ({ t: tag(ni, 'ht:news_item_title'), u: tag(ni, 'ht:news_item_url'), s: tag(ni, 'ht:news_item_source') })).filter((z) => z.t && okUrl(z.u)).slice(0, 2)
-  })).filter((t) => t.q && !WORDS.has(t.q.toLowerCase())).slice(0, 10);
+    news: all(it, 'ht:news_item').map((ni) => ({ t: tag(ni, 'ht:news_item_title'), u: tag(ni, 'ht:news_item_url'), s: tag(ni, 'ht:news_item_source') })).filter((z) => z.t && okUrl(z.u) && uaNews(z)).slice(0, 2)
+  })).filter((t) => t.q && !WORDS.has(t.q.toLowerCase()) && !RU.test(t.q)).slice(0, 10);
 } catch (e) { console.warn('тренди недоступні:', e.message); }
 
 // 2. Нові відео каналу за останні 7 днів (RSS YouTube, ідентифікатор каналу береться зі сторінки @UkrGeekLife)
