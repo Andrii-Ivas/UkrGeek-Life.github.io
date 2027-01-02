@@ -26,7 +26,7 @@ if (cv) {
 {
   const m = document.getElementById('menu'), b = document.getElementById('spwr');
   if (m && b) {
-    const set = (v: boolean) => { m.hidden = !v; m.classList.toggle('on', v); b.setAttribute('aria-expanded', String(v)); if (v) m.querySelector<HTMLElement>('a')?.focus(); else b.focus(); };
+    const set = (v: boolean) => { m.hidden = !v; m.classList.toggle('on', v); b.setAttribute('aria-expanded', String(v)); document.documentElement.classList.toggle('menu-open', v); if (v) m.scrollTop = 0; if (v) m.querySelector<HTMLElement>('a')?.focus(); else b.focus(); };
     b.addEventListener('click', () => set(true));
     document.getElementById('mclose')?.addEventListener('click', () => set(false));
     m.addEventListener('click', (e) => { if (e.target === m) set(false); });

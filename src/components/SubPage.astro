@@ -28,12 +28,12 @@ const here = section ?? path;
     </header>
     <div id="menu" class="smenu" role="dialog" aria-modal="true" aria-label="Навігація" hidden>
       <div>
+        <div class="smtop"><b>// МЕНЮ</b><button class="x" id="mclose" type="button" aria-label="Закрити меню">✕ ЗАКРИТИ</button></div>
         <nav class="smap" aria-label="Розділи">
           {MENU.map((m, i) => <div><b><a href={`/#${m.id}`}>[{i}] {m.n}</a></b>{m.subs.map((x) => <a href={`/#${m.id}-${x[0]}`}>{x[1]}</a>)}</div>)}
           <div><b>ЩЕ</b>{PAGES.map((p) => <a href={p.href}>{p.n}</a>)}</div>
         </nav>
-        <button class="x" id="mclose" type="button">// CLOSE</button>
-        <small>Esc закрити</small>
+        <small>Esc або M закрити</small>
       </div>
     </div>
     <HudBar news={getNews()} />
