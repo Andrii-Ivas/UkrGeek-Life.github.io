@@ -1,6 +1,7 @@
 ---
 import SubPage from '../components/SubPage.astro';
 import CabinetApp from '../components/cab/CabinetApp';
+import { enabled, EMAIL_LINK_ON } from '../scripts/auth-providers';
 import type { MarkdownInstance } from 'astro';
 // Список записів блогу для блоку «Для тебе»: збирається під час побудови, без запитів
 const all = import.meta.glob<MarkdownInstance<{ title: string; date: string }>>('../content/blog/*.md', { eager: true });
@@ -15,13 +16,14 @@ const feed = { posts: Object.values(all).map((p) => ({ slug: p.file.split('/').p
       <button type="button" role="tab" id="t-reg" aria-selected="false">РЕЄСТРАЦІЯ</button>
     </div>
     <form id="f-auth" class="box cabf" novalidate>
-      <button type="button" class="gbtn" id="g"><i class="fa-brands fa-google" aria-hidden="true"></i> ПРОДОВЖИТИ З GOOGLE</button>
+      <div class="sso" id="sso" role="group" aria-label="Увійти через сервіс">{enabled().map((p) => <button type="button" class="gbtn" data-prov={p.id}><i class={`fa-brands ${p.icon}`} aria-hidden="true"></i> {p.label}</button>)}</div>
       <div class="or">або поштою</div>
       <label id="l-name" hidden>Імʼя<input id="name" type="text" autocomplete="nickname" maxlength="40"></label>
       <label>Пошта<input id="email" type="email" autocomplete="email" required></label>
       <label>Пароль<input id="pw" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
       <button type="submit" class="svcb" id="go">УВІЙТИ</button>
       <button type="button" class="lnk" id="reset">Забув пароль</button>
+      {EMAIL_LINK_ON && <button type="button" class="lnk" id="mlink">Увійти без пароля: надіслати посилання на пошту</button>}
       <p id="msg" role="status" aria-live="polite"></p>
       <p class="muted">Пароль перевіряє Google Firebase: сайт його не зберігає. Реєструючись, ти погоджуєшся, що твої пошта й імʼя зберігаються для входу. Видалити акаунт можна в кабінеті однією кнопкою.</p>
     </form>
@@ -35,6 +37,7 @@ const feed = { posts: Object.values(all).map((p) => ({ slug: p.file.split('/').p
 
   <script>
     import { fb } from '../scripts/fb';
+    import { makeProvider } from '../scripts/auth-providers';
     const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
     let mode: 'login' | 'reg' = location.hash === '#register' ? 'reg' : 'login';
     const say = (t: string, bad = false, el = 'msg') => { const m = $(el); m.textContent = t; m.className = bad ? 'er' : 'ok'; };
@@ -42,8 +45,11 @@ const feed = { posts: Object.values(all).map((p) => ({ slug: p.file.split('/').p
       'auth/invalid-credential': 'Невірна пошта або пароль.', 'auth/wrong-password': 'Невірна пошта або пароль.', 'auth/user-not-found': 'Невірна пошта або пароль.',
       'auth/email-already-in-use': 'Ця пошта вже зареєстрована. Спробуй увійти.', 'auth/weak-password': 'Пароль закороткий: мінімум 8 символів.',
       'auth/invalid-email': 'Перевір адресу пошти.', 'auth/too-many-requests': 'Забагато спроб. Зачекай кілька хвилин.',
-      'auth/popup-closed-by-user': 'Вікно Google закрито.', 'auth/network-request-failed': 'Немає звʼязку з сервером входу.',
-      'auth/requires-recent-login': 'Для цього увійди ще раз і повтори.'
+      'auth/popup-closed-by-user': 'Вікно входу закрито.', 'auth/network-request-failed': 'Немає звʼязку з сервером входу.',
+      'auth/requires-recent-login': 'Для цього увійди ще раз і повтори.',
+      'auth/account-exists-with-different-credential': 'Ця пошта вже має акаунт з іншим способом входу. Увійди ним, а потім привʼяжи цей у кабінеті → Безпека.',
+      'auth/cancelled-popup-request': 'Вікно входу закрито.', 'auth/user-cancelled': 'Вхід скасовано.',
+      'auth/invalid-action-code': 'Посилання вже використане або застаріло. Надішли нове.'
     };
     const OFF = ['auth/configuration-not-found', 'auth/operation-not-allowed', 'auth/unauthorized-domain', 'auth/invalid-api-key', 'auth/api-key-not-valid.-please-pass-a-valid-api-key.', 'auth/admin-restricted-operation'];
     const human = (e: unknown) => { const c = (e as { code?: string }).code || ''; return OFF.includes(c) ? 'Вхід ще не ввімкнений на сервері. Я вже знаю і скоро ввімкну.' : ERR[c] || 'Не вийшло: ' + (c || 'невідома помилка'); };
@@ -68,7 +74,25 @@ const feed = { posts: Object.values(all).map((p) => ({ slug: p.file.split('/').p
         $('auth').hidden = !!u; $('me').hidden = !u;
         if (u && /^#(login|register)$/.test(location.hash)) history.replaceState(null, '', '#t-today');
       });
-      $('g').onclick = async () => { try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { say(human(e), true); } };
+      // Вхід через сервіс: вікно (popup), а якщо браузер його заблокував, перехід на сторінку сервісу і назад
+      A.getRedirectResult(auth).catch((e) => say(human(e), true));
+      document.querySelectorAll<HTMLButtonElement>('#sso [data-prov]').forEach((b) => b.onclick = async () => {
+        const pr = makeProvider(A, b.dataset.prov!);
+        try { await A.signInWithPopup(auth, pr); }
+        catch (e) { const c = (e as { code?: string }).code; if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') await A.signInWithRedirect(auth, pr); else say(human(e), true); }
+      });
+      // Вхід без пароля за посиланням з листа
+      const LINK = 'ug-link-mail';
+      if (A.isSignInWithEmailLink(auth, location.href)) {
+        let em = ''; try { em = localStorage.getItem(LINK) || ''; } catch { /* */ }
+        if (!em) em = (prompt('Впиши пошту, на яку прийшло посилання') || '').trim();
+        if (em) { try { await A.signInWithEmailLink(auth, em, location.href); localStorage.removeItem(LINK); history.replaceState(null, '', '/cabinet#t-today'); } catch (e) { say(human(e), true); } }
+      }
+      document.getElementById('mlink')?.addEventListener('click', async () => {
+        const email = $<HTMLInputElement>('email').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Впиши пошту, і я надішлю посилання для входу.', true);
+        try { await A.sendSignInLinkToEmail(auth, email, { url: location.origin + '/cabinet', handleCodeInApp: true }); try { localStorage.setItem(LINK, email); } catch { /* */ } say('Посилання надіслано. Відкрий лист у цьому ж браузері.'); }
+        catch (e) { say(human(e), true); }
+      });
       $('f-auth').addEventListener('submit', async (ev) => {
         ev.preventDefault();
         const email = $<HTMLInputElement>('email').value.trim(), pw = $<HTMLInputElement>('pw').value, name = $<HTMLInputElement>('name').value.trim();

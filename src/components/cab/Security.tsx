@@ -4,6 +4,7 @@ import type { User } from 'firebase/auth';
 import { Card, Row, Msg, dt } from './ui';
 import { fb, cloudErr } from '../../scripts/fb';
 import { KEYS } from '../../scripts/sync';
+import { makeProvider, enabled, byFid } from '../../scripts/auth-providers';
 
 type M = { t: string; bad?: boolean } | null;
 const ERR: Record<string, string> = { 'auth/wrong-password': 'Невірний поточний пароль.', 'auth/invalid-credential': 'Невірний поточний пароль.', 'auth/weak-password': 'Новий пароль закороткий.', 'auth/requires-recent-login': 'Підтверди вхід ще раз.', 'auth/credential-already-in-use': 'Цей спосіб входу вже привʼязаний до іншого акаунта.', 'auth/email-already-in-use': 'Ця пошта вже зайнята.', 'auth/popup-closed-by-user': 'Вікно закрито.', 'auth/too-many-requests': 'Забагато спроб, зачекай кілька хвилин.', 'auth/provider-already-linked': 'Цей спосіб уже привʼязаний.' };
@@ -17,14 +18,14 @@ async function pwned(pw: string) {
   const line = (await r.text()).split('\n').find((l) => l.startsWith(hex.slice(5)));
   return line ? parseInt(line.split(':')[1], 10) : 0;
 }
-// Підтвердження особи перед небезпечною дією: пароль або вікно Google
+// Підтвердження особи перед небезпечною дією: пароль або вікно того сервісу, через який людина входить
 async function reauth(user: User, pw: string) {
   const f = await fb();
   if (user.providerData.some((p) => p.providerId === 'password') && pw) await f.A.reauthenticateWithCredential(user, f.A.EmailAuthProvider.credential(user.email!, pw));
-  else await f.A.reauthenticateWithPopup(user, new f.A.GoogleAuthProvider());
+  else { const p = user.providerData.map((x) => byFid(x.providerId)).find(Boolean); await f.A.reauthenticateWithPopup(user, makeProvider(f.A, p ? p.id : 'google')); }
 }
 export default function Security({ user }: { user: User }) {
-  const hasPw = user.providerData.some((p) => p.providerId === 'password'), hasG = user.providerData.some((p) => p.providerId === 'google.com');
+  const hasPw = user.providerData.some((p) => p.providerId === 'password');
   const [cur, setCur] = useState(''), [nw, setNw] = useState(''), [mail, setMail] = useState(''), [m1, setM1] = useState<M>(null), [m2, setM2] = useState<M>(null), [m3, setM3] = useState<M>(null), [m4, setM4] = useState<M>(null);
   const [logs, setLogs] = useState<{ at: number; ua: string }[] | null>(null), [busy, setBusy] = useState(false), [wipe, setWipe] = useState(true), [, force] = useState(0);
 
@@ -48,7 +49,7 @@ export default function Security({ user }: { user: User }) {
     catch (e) { setM2({ t: human(e), bad: true }); } setBusy(false);
   };
   const verify = async () => { try { const f = await fb(); await f.A.sendEmailVerification(user); setM2({ t: 'Лист надіслано.' }); } catch (e) { setM2({ t: human(e), bad: true }); } };
-  const linkG = async () => { try { const f = await fb(); await f.A.linkWithPopup(user, new f.A.GoogleAuthProvider()); setM3({ t: 'Google привʼязано.' }); force((x) => x + 1); } catch (e) { setM3({ t: human(e), bad: true }); } };
+  const linkP = async (id: string, label: string) => { try { const f = await fb(); await f.A.linkWithPopup(user, makeProvider(f.A, id)); setM3({ t: `${label} привʼязано.` }); force((x) => x + 1); } catch (e) { setM3({ t: human(e), bad: true }); } };
   const linkPw = async () => {
     if (nw.length < 10) return setM3({ t: 'Придумай пароль від 10 символів у полі «Новий пароль» вище.', bad: true });
     try { const f = await fb(); if (await pwned(nw)) return setM3({ t: 'Цей пароль є у злитих базах. Обери інший.', bad: true }); await f.A.linkWithCredential(user, f.A.EmailAuthProvider.credential(user.email!, nw)); setNw(''); setM3({ t: 'Тепер можна входити і поштою з паролем.' }); force((x) => x + 1); }
@@ -107,7 +108,7 @@ export default function Security({ user }: { user: User }) {
       <Msg m={m2} />
     </Card>
     <Card icon="fa-right-to-bracket" h="Способи входу">
-      <Row k="Google">{hasG ? <>привʼязано {user.providerData.length > 1 && <button type="button" class="lnk" onClick={() => unlink('google.com')}>відвʼязати</button>}</> : <button type="button" class="lnk" onClick={linkG}>привʼязати</button>}</Row>
+      {enabled().map((p) => { const has = user.providerData.some((x) => x.providerId === p.fid); return <Row k={p.label}>{has ? <>привʼязано {user.providerData.length > 1 && <button type="button" class="lnk" onClick={() => unlink(p.fid)}>відвʼязати</button>}</> : <button type="button" class="lnk" onClick={() => linkP(p.id, p.label)}>привʼязати</button>}</Row>; })}
       <Row k="Пошта і пароль">{hasPw ? <>є {user.providerData.length > 1 && <button type="button" class="lnk" onClick={() => unlink('password')}>відвʼязати</button>}</> : <button type="button" class="lnk" onClick={linkPw}>додати пароль</button>}</Row>
       <Msg m={m3} />
       <p class="muted">Два способи входу рятують, якщо один із них недоступний. Останній спосіб відвʼязати не можна.</p>
