@@ -5,6 +5,7 @@ export const ACH: Ach[] = [
   { id: 'sections', icon: 'fa-compass', h: 'Картограф', p: 'Відвідано всі сім розділів головної.' },
   { id: 'terminal', icon: 'fa-terminal', h: 'Root-доступ', p: 'Перша команда в терміналі.' },
   { id: 'ark', icon: 'fa-paw', h: 'Ковчег', p: 'Екіпаж знайдено: 3 коти, 2 собаки і черепаха.', secret: true },
+  { id: 'arkcrew', icon: 'fa-shield-dog', h: 'Повний екіпаж', p: 'Проскановано весь екіпаж ковчега у футері.', secret: true },
   { id: 'sudo', icon: 'fa-user-shield', h: 'Без прощення', p: 'Спроба sudo.', secret: true },
   { id: 'intro', icon: 'fa-tv', h: 'Глядач', p: 'Інтро каналу переглянуто.' },
   { id: 'oracle', icon: 'fa-wand-magic-sparkles', h: 'Оракул', p: 'Передбачення від L.E.I.L.A. отримано.' },

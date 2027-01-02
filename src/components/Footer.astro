@@ -10,8 +10,10 @@ const { base = '' } = Astro.props;
     <div><b>ЩЕ</b>{PAGES.map((p) => <a href={p.href}>{p.n}</a>)}</div></>}</nav>
   <button type="button" class="sys" id="arkb" aria-expanded="false" aria-controls="ark">[ SYS: 3_CATS | 2_DOGS | 1_TURTLE ]</button>
   <div class="ark" id="ark" hidden>
+    <script type="application/json" id="ark-data" set:html={JSON.stringify(ARK.map(({ k, n, role, name }) => ({ k, n, role, name })))} />
     <div class="arkh">ARK MANIFEST // ЕКІПАЖ НА БОРТУ</div>
-    <ul>{ARK.map((a) => <li>{a.photo ? <a href={a.photo} target="_blank" rel="noopener"><img src={a.photo} alt={`${a.k}: ${a.n}`} loading="lazy" width="96" height="96"></a> : <span class="arkph" aria-hidden="true">?</span>}<b>{a.k}</b><small>{a.photo ? a.n : `${a.n} · фото скоро`}</small></li>)}</ul>
+    <ul>{ARK.map((a, i) => <li><button type="button" class="arkc" data-i={i} aria-label={`Сканувати: ${a.name || a.k}, ${a.n}`}>{a.photo ? <img src={a.photo} alt={`${a.name || a.k}: ${a.n}`} loading="lazy" width="96" height="96"> : <span class="arkph" aria-hidden="true">?</span>}</button><b>{a.name || a.k}</b><small>{a.photo ? a.n : `${a.n} · фото скоро`}</small></li>)}</ul>
+    <p class="arklog" id="arklog" aria-live="polite">&gt; Натисни на члена екіпажу, щоб просканувати. Просканованих: 0 з {ARK.length}</p>
   </div>
   <div class="icons">
     <a href="https://www.youtube.com/@UkrGeekLife" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
@@ -36,4 +38,23 @@ const { base = '' } = Astro.props;
   import { unlock } from '../scripts/ach';
   const b = document.getElementById('arkb'), box = document.getElementById('ark');
   b?.addEventListener('click', () => { const open = box!.hidden; box!.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open) { box!.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); unlock('ark'); } });
+  // Скан екіпажу: кожна картка відкриває досьє; коли проскановано всіх, секретне досягнення «Повний екіпаж»
+  {
+    const crew = JSON.parse(document.getElementById('ark-data')?.textContent || '[]') as { k: string; n: string; role: string; name?: string }[];
+    const log = document.getElementById('arklog'), KEY = 'ug-ark-scan';
+    let seen: number[] = []; try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { /* */ }
+    const mark = () => box?.querySelectorAll<HTMLButtonElement>('.arkc').forEach((c) => c.classList.toggle('on', seen.includes(+c.dataset.i!)));
+    mark();
+    if (log && seen.length) log.textContent = `> Просканованих: ${seen.length} з ${crew.length}` + (seen.length === crew.length ? '. ЕКІПАЖ У ЗБОРІ.' : '');
+    box?.addEventListener('click', (e) => {
+      const c = (e.target as Element).closest<HTMLButtonElement>('.arkc'); if (!c || !log) return;
+      const i = +c.dataset.i!, a = crew[i]; if (!a) return;
+      c.classList.remove('scan'); void c.offsetWidth; c.classList.add('scan');
+      if (!seen.includes(i)) { seen.push(i); try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch { /* */ } }
+      mark();
+      const all = seen.length === crew.length;
+      log.textContent = `> ${a.name || a.k} · ${a.n} · посада: ${a.role}. Просканованих: ${seen.length} з ${crew.length}` + (all ? '. ЕКІПАЖ У ЗБОРІ: ковчег готовий до старту.' : '');
+      if (all) unlock('arkcrew');
+    });
+  }
 </script>

@@ -84,8 +84,8 @@ export const SVC_LINKS: { href: string; n: string; icon: string }[] = [
 ];
 
 // Екіпаж «ковчега»: пасхалка у футері й команда ark у терміналі. photo: шлях до фото в public/ark/, коли Андрій їх надішле.
-export const ARK: { k: string; n: string; photo?: string }[] = [
-  { k: 'CAT_01', n: 'кіт' }, { k: 'CAT_02', n: 'кіт' }, { k: 'CAT_03', n: 'кіт' },
-  { k: 'DOG_01', n: 'собака' }, { k: 'DOG_02', n: 'собака' },
-  { k: 'TURTLE_01', n: 'черепаха' }
+export const ARK: { k: string; n: string; role: string; name?: string; photo?: string }[] = [
+  { k: 'CAT_01', n: 'кіт', role: 'капітан нічної варти' }, { k: 'CAT_02', n: 'кіт', role: 'офіцер з перевірки клавіатури' }, { k: 'CAT_03', n: 'кіт', role: 'інспектор коробок і пакетів' },
+  { k: 'DOG_01', n: 'собака', role: 'начальник охорони периметра' }, { k: 'DOG_02', n: 'собака', role: 'відділ обіймів і прогулянок' },
+  { k: 'TURTLE_01', n: 'черепаха', role: 'головний стратег: повільно, зате без помилок' }
 ];
