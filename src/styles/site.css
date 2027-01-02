@@ -1117,3 +1117,7 @@ html.pref-still .arkc.scan::after{animation:none;display:none}
 .fy-hd{display:flex;align-items:center;gap:12px}
 .fy-hd .eyebig svg{display:block}
 a[data-auth="in"] .eyemini{width:24px;height:24px}
+.law .lawl{margin:8px 0 10px;padding-left:22px;display:grid;gap:9px}
+.law .lawl li{line-height:1.5}
+.law .lawl b{color:var(--g)}
+.law .src{font-size:.78em;color:var(--lab);white-space:nowrap}
