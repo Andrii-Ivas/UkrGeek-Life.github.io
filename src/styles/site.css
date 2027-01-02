@@ -1019,3 +1019,10 @@ html.pref-still .tvm.off .tvscr>:is(#mnoise,.tvp,.tvn,.tvmsg){opacity:0}
 #menu.smenu .smap a{display:block;color:#cfe;text-decoration:none;padding:6px 0;min-height:32px}
 #menu.smenu .smap a:hover{color:var(--g)}
 #menu.smenu .smap b a{font-size:15px}
+
+/* вибір черги світла кнопками */
+.qchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:10px 0}
+.qchips button{font:inherit;font-weight:700;min-height:44px;background:transparent;color:var(--hi);border:1px solid var(--line,#1d3a24);cursor:pointer}
+.qchips button[aria-pressed=true]{background:var(--g);color:#000;border-color:var(--g)}
+.qhelp{margin:8px 0}.qhelp summary{cursor:pointer;color:#7dffa0;min-height:32px}
+.dlist{margin:6px 0;padding-left:18px}.dlist li{margin:4px 0}

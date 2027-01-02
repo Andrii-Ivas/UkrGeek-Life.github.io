@@ -56,12 +56,21 @@ import SubPage from '../../components/SubPage.astro';
 
     <article class="svcc" id="grid">
       <header><i class="fa-solid fa-bolt" aria-hidden="true"></i><h2>Відключення світла по областях</h2><span class="st">ДАНІ</span></header>
-      <p>Графік за твоєю областю і чергою на сьогодні й завтра. Дані Світлобота, 18 областей.</p>
+      <p>Обери область, потім натисни свою чергу. Графік на сьогодні й завтра. Дані Світлобота.</p>
       <div class="fx">
-        <label>Область<select id="gr-reg"><option value="">натисни «Завантажити»</option></select></label>
-        <label>Черга<select id="gr-grp"></select></label>
+        <label>Область<select id="gr-reg"><option value="">завантажую області…</option></select></label>
+        <select id="gr-grp" hidden aria-hidden="true" tabindex="-1"></select>
       </div>
-      <button type="button" class="svcb" id="gr-go">▶ ЗАВАНТАЖИТИ</button>
+      <div class="qchips" id="gr-chips" role="group" aria-label="Черга"></div>
+      <details class="qhelp"><summary>Не знаєш свою чергу?</summary>
+        <p>Черга прив'язана до будинку, тож у всіх під'їздах і квартирах одного будинку вона однакова. Відкритого сервісу, який за адресою видає чергу, енергокомпанії не дають, тому дізнатися її найпростіше в офіційних каналах:</p>
+        <ul class="dlist">
+          <li><b>Київ:</b> застосунок «Київ Цифровий» → «ДТЕК Світло», або <a href="https://t.me/DTEKKyivskielectromerezhibot" target="_blank" rel="noopener">бот ДТЕК Київські електромережі</a>.</li>
+          <li><b>Київщина:</b> <a href="https://www.dtek-krem.com.ua/ua/shutdowns" target="_blank" rel="noopener">пошук за адресою на сайті ДТЕК Київські регіональні електромережі</a>.</li>
+          <li><b>Інші області:</b> розділ «Графіки відключень» на сайті або в чат-боті свого обленерго.</li>
+        </ul>
+        <p class="muted">Знайдену чергу натисни вище, і сайт її запамʼятає.</p>
+      </details>
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
@@ -132,7 +141,13 @@ import SubPage from '../../components/SubPage.astro';
     const fillGroups = () => {
       const gs = groups.filter((g) => g.region === reg.value).sort((a, b) => a.group.localeCompare(b.group, 'uk', { numeric: true }));
       grp.innerHTML = gs.map((g) => `<option value="${esc(g.file)}">${esc(g.group)}</option>`).join('');
-      const saved = localStorage.getItem('ug-grid-group'); if (saved && gs.some((g) => g.file === saved)) grp.value = saved;
+      const saved = localStorage.getItem('ug-grid-group'); const has = !!saved && gs.some((g) => g.file === saved); if (has) grp.value = saved!;
+      const chips = document.getElementById('gr-chips')!;
+      chips.innerHTML = gs.map((g) => `<button type="button" data-f="${esc(g.file)}" aria-pressed="${has && g.file === saved}">${esc(g.group)}</button>`).join('');
+      chips.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.onclick = () => {
+        grp.value = b.dataset.f!; chips.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); showGrid();
+      });
+      return has;
     };
     const off = (slot: number, half: 0 | 1) => slot === 1 || (slot === 2 && half === 0) || (slot === 3 && half === 1);
     type Day = { date: string; weekday: string; slots: number[] | null; outages: [string, string][] | null };
@@ -153,19 +168,19 @@ import SubPage from '../../components/SubPage.astro';
         o.innerHTML = `<p><b>${esc(rn)}, черга ${esc(d.group)}</b></p><h3>Сьогодні</h3>${bar(today)}<h3>Завтра</h3>${bar(next)}<p class="muted">Оновлено ${esc(new Date(d.updated_at).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }))}. Дані: <a href="https://svitlobot.in.ua" target="_blank" rel="noopener">Світлобот</a>, CC BY 4.0. Графік може змінитися, перевіряй в обленерго.</p>`;
       } catch { o.innerHTML = '<p class="er">Не вдалося завантажити графік. Спробуй ще раз.</p>'; }
     };
-    document.getElementById('gr-go')!.onclick = async () => {
+    (async () => {
       if (!groups.length) {
-        const o = out('grid'); o.innerHTML = '<p class="muted">завантажую області…</p>';
+        const o = out('grid');
         try {
           const idx = await (await fetch(BASE + 'index.json')).json() as { groups: G[] };
           groups = idx.groups.filter((g) => /^[a-z_]+$/.test(g.region));
           const regs = [...new Map(groups.map((g) => [g.region, g.region_name])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'uk'));
           reg.innerHTML = regs.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
           const sr = localStorage.getItem('ug-grid-region'); if (sr && regs.some(([k]) => k === sr)) reg.value = sr;
-          fillGroups(); reg.onchange = () => { fillGroups(); showGrid(); }; grp.onchange = showGrid;
-        } catch { o.innerHTML = '<p class="er">Світлобот зараз не відповідає. Спробуй ще раз.</p>'; return; }
+          const has = fillGroups(); reg.onchange = () => { out('grid').innerHTML = fillGroups() ? '' : '<p class="muted">Тепер натисни свою чергу.</p>'; if (grp.value && localStorage.getItem('ug-grid-group') === grp.value) showGrid(); };
+          if (has) showGrid(); else o.innerHTML = '<p class="muted">Натисни свою чергу.</p>';
+        } catch { o.innerHTML = '<p class="er">Світлобот зараз не відповідає. Онови сторінку трохи згодом.</p>'; }
       }
-      showGrid();
-    };
+    })();
   </script>
 </SubPage>
