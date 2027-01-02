@@ -10,7 +10,7 @@ const setTxt = D.set ? new Date(D.set + 'T12:00:00Z').toLocaleDateString('uk-UA'
   <button type="button" class="ny-sp" id="ny-drum" aria-label="Барабан бонго: пасхалка" title="Бонго">🥁</button>
   <div class="ny-body">
     <p><b id="ny-h">Вітаю!</b> <span id="ny-t"></span> <span class="ny-b" id="ny-b" hidden></span></p>
-    <p class="ny-doom"><a href="https://thebulletin.org/doomsday-clock/current-time/" target="_blank" rel="noopener noreferrer">🕛 Годинник Судного дня: <b>{D.s} секунд до півночі</b></a>{setTxt ? ` · встановлено ${setTxt}` : ''}. Це оцінка вчених Bulletin of the Atomic Scientists, наскільки людство близько до катастрофи, зокрема ядерної.</p>
+    <p class="ny-doom"><a href="https://thebulletin.org/doomsday-clock/current-time/" target="_blank" rel="noopener noreferrer">🕛 Годинник Судного дня: <b>{D.s} секунд до півночі</b></a>{setTxt ? ` · встановлено ${setTxt.replace(/\.$/, '')}` : ''}. Це оцінка вчених Bulletin of the Atomic Scientists, наскільки людство близько до катастрофи, зокрема ядерної.</p>
     <p class="ny-egg"><button type="button" class="ny-eb" id="ny-eb"></button> <span class="ny-cnt" id="ny-cnt"></span></p>
     <div class="ny-pan" id="ny-pan" hidden>
       <p id="ny-et"></p>
