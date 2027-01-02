@@ -9,6 +9,8 @@ on:
     branches: [main]
   schedule:
     - cron: '0 5 * * *'
+    # Халява в іграх: оновлення списку кожні 6 годин
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -32,10 +34,10 @@ jobs:
       - run: npm ci
       # Автоматичний запис блогу: лише за розкладом або вручну, не на кожен пуш
       - name: Blog auto post
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 * * *'
         run: node scripts/blog-auto.mjs
       - name: Save auto post
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 * * *'
         continue-on-error: true
         run: |
           if [ -n "$(git status --porcelain src/content/blog)" ]; then
@@ -45,6 +47,10 @@ jobs:
             git commit -m "Blog: automatic post $(date -u +%F)"
             git push
           fi
+      # Халява в іграх: свіжий список перед кожною збіркою, помилка джерела збірку не зупиняє
+      - name: Freebies
+        continue-on-error: true
+        run: node scripts/freebies.mjs
       # GitHub Pages не запускає серверний код: прибираємо API, адмінку і middleware, на Pages їх немає взагалі
       - run: rm -rf src/pages/api src/pages/admin src/middleware.ts src/lib/admin.ts
       - run: npx astro build

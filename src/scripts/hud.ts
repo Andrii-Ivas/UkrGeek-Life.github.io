@@ -45,10 +45,58 @@ async function power() {
   (window as Window & { __ugPower?: unknown }).__ugPower = { group: d.group, off, nxt: nxt || '' };
   dispatchEvent(new CustomEvent('ug-power'));
 }
+// Якість повітря для того самого місця, що й погода
+async function air() {
+  const p = knownPlace(); if (!p) return;
+  const d = await cached(`hb-air:${p.lat},${p.lon}`, async () => { const r = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&current=european_aqi`); if (!r.ok) throw 0; return (await r.json()).current.european_aqi as number; });
+  if (typeof d !== 'number') return;
+  set('hb-air', `🌫 Повітря: ${d <= 20 ? 'добре' : d <= 40 ? 'нормально' : d <= 60 ? 'помірно' : d <= 80 ? 'погано' : 'дуже погано'}`);
+}
+// Магнітні бурі: поточний Kp за NOAA, без жодних даних про відвідувача
+async function kp() {
+  const v = await cached('hb-kp', async () => {
+    const r = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json'); if (!r.ok) throw 0;
+    const a = await r.json() as { time_tag: string; kp: number; observed: string }[]; const now = Date.now();
+    const cur = [...a].reverse().find((x) => +new Date(x.time_tag + 'Z') <= now && x.observed !== 'predicted') || a[0]; return cur.kp;
+  });
+  if (typeof v !== 'number') return;
+  set('hb-kp', `🧲 Kp ${Math.round(v)}: ${v >= 7 ? 'сильна буря' : v >= 5 ? 'буря' : v >= 4 ? 'неспокійно' : 'спокійно'}`);
+}
+// Годинник за Києвом, хвилина мовчання і фокус-таймер: усе локально, без мережі
+const hide = (id: string) => { const el = document.getElementById(id); if (el) el.hidden = true; };
+function local() {
+  const now = new Date(), k = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Kyiv' })), h = k.getHours(), m = k.getMinutes();
+  const c = document.getElementById('hb-clock');
+  if (c) c.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${now.toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv', weekday: 'short', day: 'numeric', month: 'short' })}`;
+  if (h === 8 && m >= 30) set('hb-sil', `🕯 До хвилини мовчання ${60 - m} хв`); else if (h === 9 && m === 0) set('hb-sil', '🕯 Хвилина мовчання'); else hide('hb-sil');
+  try {
+    const f = JSON.parse(localStorage.getItem('ug-focus-st') || 'null') as { run: boolean; end: number; mode: string } | null;
+    const left = f && f.run ? f.end - Date.now() : 0;
+    if (left > 0) { const sec = Math.ceil(left / 1000); set('hb-focus', `⏳ ${f!.mode === 'w' ? 'Фокус' : 'Перерва'} ${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`); } else hide('hb-focus');
+  } catch { hide('hb-focus'); }
+}
+local(); setInterval(local, 1000);
+// На вузьких екранах показую по одному пункту і перемикаю їх по черзі; на широких видно всі
+{
+  const box = document.getElementById('hb-live'), mq = matchMedia('(max-width: 1279px)');
+  let i = 0, paused = false;
+  const spin = () => {
+    if (!box) return;
+    const vis = [...box.querySelectorAll<HTMLElement>('a')].filter((a) => !a.hidden);
+    box.querySelectorAll('a.cur').forEach((a) => a.classList.remove('cur'));
+    if (!mq.matches || !vis.length) return;
+    if (!paused) i = (i + 1) % vis.length;
+    vis[i % vis.length].classList.add('cur');
+  };
+  box?.addEventListener('pointerenter', () => { paused = true; }); box?.addEventListener('pointerleave', () => { paused = false; });
+  box?.addEventListener('focusin', () => { paused = true; }); box?.addEventListener('focusout', () => { paused = false; });
+  spin(); setInterval(spin, 4500); mq.addEventListener?.('change', spin);
+}
 const hudOff = () => { try { return localStorage.getItem('ug-hud-off') === '1'; } catch { return false; } };
-const hideAll = () => ['hb-w', 'hb-fx', 'hb-pw'].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; });
-const go = () => { if (hudOff()) { hideAll(); return; } weather().catch(() => {}); fx().catch(() => {}); power().catch(() => {}); };
+const hideAll = () => ['hb-w', 'hb-fx', 'hb-pw', 'hb-air', 'hb-kp'].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; });
+const go = () => { if (hudOff()) { hideAll(); return; } weather().catch(() => {}); fx().catch(() => {}); power().catch(() => {}); air().catch(() => {}); kp().catch(() => {}); };
 const hudBox = document.getElementById('pr-hud') as HTMLInputElement | null;
 if (hudBox) { hudBox.checked = !hudOff(); hudBox.addEventListener('change', () => { try { localStorage.setItem('ug-hud-off', hudBox.checked ? '0' : '1'); } catch { /* */ } if (hudBox.checked) go(); else hideAll(); }); }
 if (hudOff()) hideAll();
 ('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void) => void }).requestIdleCallback(go) : setTimeout(go, 800));
+setInterval(go, 10 * 60e3);

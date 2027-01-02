@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import HeaderActions from './HeaderActions.astro';
 import Footer from './Footer.astro';
-import { PAGES, MENU } from '../data/site';
+import { PAGES, MENU, SVC_LINKS } from '../data/site';
 import HudBar from './HudBar.astro';
 import NewYear from './NewYear.astro';
 import LeilaEye from './LeilaEye.astro';
@@ -29,9 +29,20 @@ const here = section ?? path;
     <div id="menu" class="smenu" role="dialog" aria-modal="true" aria-label="Навігація" hidden>
       <div>
         <div class="smtop"><b>// МЕНЮ</b><button class="x" id="mclose" type="button" aria-label="Закрити меню">✕ ЗАКРИТИ</button></div>
-        <nav class="smap" aria-label="Розділи">
-          {MENU.map((m, i) => <div><b><a href={`/#${m.id}`}>[{i}] {m.n}</a></b>{m.subs.map((x) => <a href={`/#${m.id}-${x[0]}`}>{x[1]}</a>)}</div>)}
-          <div><b>ЩЕ</b>{PAGES.map((p) => <a href={p.href}>{p.n}</a>)}</div>
+        <nav class="smnav" aria-label="Навігація сайтом">
+          <h2 class="smh">СТОРІНКИ</h2>
+          <div class="smtiles">
+            <a href="/"><i class="fa-solid fa-house" aria-hidden="true"></i>/HOME</a>
+            {PAGES.map((p) => <a href={p.href} aria-current={p.href.replace(/\/$/, '') === here ? 'page' : undefined}><i class={`fa-solid ${p.icon}`} aria-hidden="true"></i>{p.n}</a>)}
+          </div>
+          <h2 class="smh">СЕРВІСИ</h2>
+          <div class="smtiles">
+            {SVC_LINKS.map((p) => <a href={p.href} aria-current={p.href === path ? "page" : undefined}><i class={`fa-solid ${p.icon}`} aria-hidden="true"></i>{p.n}</a>)}
+          </div>
+          <h2 class="smh">РОЗДІЛИ ГОЛОВНОЇ</h2>
+          <div class="smacc">
+            {MENU.map((m, i) => <details><summary>[{i}] {m.n}</summary><div><a href={`/#${m.id}`}>Відкрити розділ</a>{m.subs.map((x) => <a href={`/#${m.id}-${x[0]}`}>{x[1]}</a>)}</div></details>)}
+          </div>
         </nav>
         <small>Esc або M закрити</small>
       </div>

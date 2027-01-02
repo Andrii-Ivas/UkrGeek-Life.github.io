@@ -1,0 +1,84 @@
+---
+import SubPage from '../../components/SubPage.astro';
+import PrivacyNote from '../../components/PrivacyNote.astro';
+import data from '../../data/freebies.json';
+type G = { id: number; t: string; w: string; p: string; end: string; u: string; d: string };
+type E = { t: string; u: string; w: string; from: string; to: string };
+type S = { id: number; t: string; pct: number; was: number; now: number; cur: string; end: number; u: string };
+const D = data as unknown as { at: string; games: G[]; loot: G[]; epic: { now: E[]; next: E[] }; steam: S[] };
+const kyiv = (s: string | number) => { const d = new Date(typeof s === 'number' ? s * 1000 : /Z|[+-]\d\d:?\d\d$/.test(s) ? s : s.replace(' ', 'T') + 'Z'); return isNaN(+d) ? '' : d.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
+const money = (c: number, cur: string) => (c / 100).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + ({ UAH: '₴', USD: '$', EUR: '€' }[cur] ?? cur);
+// Платформи для фільтра: ключ у даних GamerPower, підпис
+const PLAT: [string, string][] = [['pc', 'PC'], ['steam', 'Steam'], ['epic', 'Epic'], ['gog', 'GOG'], ['ubisoft', 'Ubisoft'], ['itch', 'itch.io'], ['playstation', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['android', 'Android'], ['ios', 'iOS']];
+const keys = (p: string) => PLAT.filter(([k]) => p.toLowerCase().includes(k === 'epic' ? 'epic' : k === 'itch' ? 'itch' : k)).map(([k]) => k).join(' ');
+const total = D.games.length + D.epic.now.length;
+---
+<SubPage title="Халява в іграх" path="/services/free" section="/services" crumb="/services/free" description="Безкоштовні ігри в Steam, Epic Games Store, GOG та інших магазинах, безкоштовний лут і ключі, найбільші знижки Steam. Оновлюється кілька разів на день.">
+  <h1 class="t">/SERVICES/FREE</h1>
+  <p class="me">Що зараз можна забрати безкоштовно назавжди, лут і ключі, а також найбільші знижки Steam. Список оновлюється сам кілька разів на день{D.at ? <>, востаннє <b>{kyiv(D.at)}</b></> : ''}.</p>
+
+  <div class="frow fplat" role="group" aria-label="Фільтр платформ">
+    <button type="button" class="svcb" data-plat="" aria-pressed="true">УСІ</button>
+    {PLAT.map(([k, n]) => <button type="button" class="svcb" data-plat={k} aria-pressed="false">{n}</button>)}
+  </div>
+  <label class="chk fhide"><input type="checkbox" id="f-hide"> Сховати те, що я вже забрав</label>
+
+  <div class="svc">
+    <article class="svcc wide" id="epic">
+      <header><i class="fa-solid fa-gamepad" aria-hidden="true"></i><h2>Epic Games Store</h2><span class="st">{D.epic.now.length ? 'ЗАРАЗ' : 'ДАНІ'}</span></header>
+      {D.epic.now.length === 0 && D.epic.next.length === 0 && <p class="muted">Дані від Epic зараз не прийшли. Перевір <a href="https://store.epicgames.com/uk/free-games" target="_blank" rel="noopener noreferrer nofollow">сторінку безкоштовних ігор</a>.</p>}
+      <div class="svco">
+        {D.epic.now.map((g) => <div class="row fg" data-k={'epic:' + g.u} data-p="epic pc"><span><a href={g.u} target="_blank" rel="noopener noreferrer nofollow">{g.t}</a><br><small>Безкоштовно до {kyiv(g.to)}{g.w ? ' · зазвичай ' + g.w : ''}</small></span><b><label class="got"><input type="checkbox"> забрав</label></b></div>)}
+        {D.epic.next.length > 0 && <h3>ДАЛІ</h3>}
+        {D.epic.next.map((g) => <div class="row"><span>{g.t}<br><small>з {kyiv(g.from)} до {kyiv(g.to)}</small></span><b></b></div>)}
+      </div>
+    </article>
+
+    <article class="svcc wide" id="games">
+      <header><i class="fa-solid fa-gift" aria-hidden="true"></i><h2>Ігри безкоштовно назавжди</h2><span class="st">{D.games.length}</span></header>
+      {D.games.length === 0 && <p class="muted">Зараз немає даних. Список оновиться за кілька годин.</p>}
+      <div class="svco">
+        {D.games.map((g) => <div class="row fg" data-k={'gp:' + g.id} data-p={keys(g.p)}><span><a href={g.u} target="_blank" rel="noopener noreferrer nofollow">{g.t}</a><br><small>{[g.p, g.w ? 'ціна ' + g.w : '', g.end ? 'до ' + kyiv(g.end) : ''].filter(Boolean).join(' · ')}</small></span><b><label class="got"><input type="checkbox"> забрав</label></b></div>)}
+      </div>
+    </article>
+
+    <article class="svcc wide" id="loot">
+      <header><i class="fa-solid fa-key" aria-hidden="true"></i><h2>Лут, ключі і коди</h2><span class="st">{D.loot.length}</span></header>
+      <p>Безкоштовні DLC, внутрішньоігрові предмети і ключі від видавців та магазинів. Часто треба увійти в акаунт гри чи магазину.</p>
+      {D.loot.length === 0 && <p class="muted">Зараз немає даних. Список оновиться за кілька годин.</p>}
+      <div class="svco">
+        {D.loot.map((g) => <div class="row fg" data-k={'gp:' + g.id} data-p={keys(g.p)}><span><a href={g.u} target="_blank" rel="noopener noreferrer nofollow">{g.t}</a><br><small>{[g.p, g.w ? 'ціна ' + g.w : '', g.end ? 'до ' + kyiv(g.end) : ''].filter(Boolean).join(' · ')}</small></span><b><label class="got"><input type="checkbox"> забрав</label></b></div>)}
+      </div>
+    </article>
+
+    <article class="svcc wide" id="steam">
+      <header><i class="fa-brands fa-steam" aria-hidden="true"></i><h2>Найбільші знижки Steam</h2><span class="st">АКЦІЇ</span></header>
+      {D.steam.length === 0 && <p class="muted">Зараз немає даних. Список оновиться за кілька годин.</p>}
+      <div class="svco">
+        {D.steam.map((s) => <div class="row fg" data-k={'steam:' + s.id} data-p="steam pc"><span><a href={s.u} target="_blank" rel="noopener noreferrer nofollow">{s.t}</a><br><small>−{s.pct}% · {money(s.now, s.cur)} замість {money(s.was, s.cur)}{s.end ? ' · до ' + kyiv(s.end) : ''}</small></span><b><label class="got"><input type="checkbox"> купив</label></b></div>)}
+      </div>
+      <p class="muted">Ціни для українського регіону Steam на момент оновлення. Перед покупкою перевір ціну в магазині.</p>
+    </article>
+  </div>
+  <p class="muted">Промокоди з купонних сайтів тут не збираю: там багато фейків і реферальних посилань. Посилання ведуть на сторінку роздачі чи магазину, жодних реферальних кодів. Дані про роздачі: <a href="https://www.gamerpower.com/" target="_blank" rel="noopener noreferrer">GamerPower.com</a>, а також Epic Games Store і Steam.</p>
+  <PrivacyNote local={['позначки «забрав» і обрана платформа']} server="Нічого. Список збирається заздалегідь під час оновлення сайту, тож твій браузер не питає GamerPower, Epic чи Steam, поки ти не відкриєш посилання." />
+  <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
+  <script>
+    import { loadJSON, saveJSON } from '../../scripts/svc';
+    const got = new Set(loadJSON<string[]>('ug-free-got', []));
+    let plat = loadJSON<string>('ug-free-plat', ''), hide = loadJSON<boolean>('ug-free-hide', false);
+    const rows = [...document.querySelectorAll<HTMLElement>('.fg')];
+    const hideBox = document.getElementById('f-hide') as HTMLInputElement; hideBox.checked = hide;
+    function draw() {
+      rows.forEach((r) => {
+        const cb = r.querySelector<HTMLInputElement>('.got input'); if (cb) cb.checked = got.has(r.dataset.k!);
+        r.hidden = (!!plat && !(r.dataset.p || '').split(' ').includes(plat)) || (hide && got.has(r.dataset.k!));
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-plat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plat === plat)));
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-plat]').forEach((b) => b.onclick = () => { plat = b.dataset.plat || ''; saveJSON('ug-free-plat', plat); draw(); });
+    hideBox.onchange = () => { hide = hideBox.checked; saveJSON('ug-free-hide', hide); draw(); };
+    rows.forEach((r) => { const cb = r.querySelector<HTMLInputElement>('.got input'); if (cb) cb.onchange = () => { if (cb.checked) got.add(r.dataset.k!); else got.delete(r.dataset.k!); saveJSON('ug-free-got', [...got].slice(-500)); draw(); }; });
+    draw();
+  </script>
+</SubPage>

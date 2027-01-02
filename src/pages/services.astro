@@ -3,6 +3,7 @@ import PrivacyNote from '../components/PrivacyNote.astro';
 import SubPage from '../components/SubPage.astro';
 type Card = { id: string; icon: string; h: string; p: string; live: boolean; href?: string; links?: [string, string][] };
 const cards: Card[] = [
+  { id: 'free', icon: 'fa-gift', h: 'Халява в іграх', p: 'Безкоштовні ігри в Steam, Epic, GOG та інших магазинах, лут і ключі, найбільші знижки Steam. Оновлюється кілька разів на день.', live: false, href: '/services/free' },
   { id: 'energy', icon: 'fa-solar-panel', h: 'Енергія', p: 'Прогноз сонячної генерації, скільки протягне павербанк чи станція, вартість роботи приладу і графік світла для всіх областей, які публікує Світлобот.', live: false, href: '/services/energy' },
   { id: 'money', icon: 'fa-money-bill-transfer', h: 'Гроші', p: 'Курс у Монобанку з порогом, податковий календар ФОП, показники лічильників і нагадування про комуналку.', live: false, href: '/services/money' },
   { id: 'safety', icon: 'fa-shield-halved', h: 'Безпека', p: 'Укриття поруч, хвилина мовчання, тривожна валізка, перевірка злитого пароля і очищення фото від геолокації.', live: false, href: '/services/safety' },

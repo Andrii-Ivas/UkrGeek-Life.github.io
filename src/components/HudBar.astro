@@ -1,15 +1,26 @@
 ---
 // Стрічка під шапкою: погода, курс, світло для черги відвідувача (якщо він її обрав) і новини сайту
 import type { News } from '../data/news';
+import free from '../data/freebies.json';
+const F = free as unknown as { games: unknown[]; epic: { now: { t: string }[] } };
+const nFree = F.games.length + F.epic.now.length;
 interface Props { news: News[] }
 const { news } = Astro.props;
 const items = news.map((n) => ({ ...n, href: n.href }));
 ---
 <div class="hudbar" aria-label="Статус і новини">
   <div class="hb-info">
-    <a href="/services/weather" id="hb-w" title="Погода у твоєму місці" hidden>☁ —°</a>
-    <a href="/services" id="hb-fx" title="Курс НБУ">USD —</a>
-    <a href="/services" id="hb-pw" title="Світло за твоєю чергою" hidden>⚡ —</a>
+    <span class="hb-clock" id="hb-clock" aria-hidden="true"></span>
+    <div class="hb-live" id="hb-live">
+      <a href="/services/tools" id="hb-focus" title="Фокус-таймер" hidden></a>
+      <a href="/services/safety" id="hb-sil" title="Хвилина мовчання о 9:00" hidden></a>
+      <a href="/services/weather" id="hb-w" title="Погода у твоєму місці" hidden>☁ —°</a>
+      <a href="/services/energy#grid" id="hb-pw" title="Світло за твоєю чергою" hidden>⚡ —</a>
+      <a href="/services" id="hb-fx" title="Курс НБУ">USD —</a>
+      <a href="/services/weather" id="hb-air" title="Якість повітря у твоєму місці" hidden></a>
+      <a href="/services/weather" id="hb-kp" title="Магнітні бурі за даними NOAA" hidden></a>
+      {nFree > 0 && <a href="/services/free" id="hb-free" title="Безкоштовні ігри зараз">🎁 Халява: {nFree}</a>}
+    </div>
   </div>
   <div class="hb-tick"><div class="hb-track">
     {[0, 1].map((r) => items.map((n) => <a href={n.href} target={n.ext ? '_blank' : undefined} rel={n.ext ? 'noopener' : undefined} aria-hidden={r ? 'true' : undefined} tabindex={r ? -1 : undefined}><b>{n.k}</b> {n.h}</a>))}

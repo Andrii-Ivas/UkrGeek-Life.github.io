@@ -68,6 +68,20 @@ export const PAGES: Page[] = [
   { href: '/map', n: '/MAP', d: 'Уся карта сайту на одній сторінці.', icon: 'fa-sitemap' }
 ];
 
+// Швидкі посилання на сервіси: меню на сторінках і стрічка
+export const SVC_LINKS: { href: string; n: string; icon: string }[] = [
+  { href: '/services/free', n: 'Халява в іграх', icon: 'fa-gift' },
+  { href: '/services/energy', n: 'Енергія і світло', icon: 'fa-bolt' },
+  { href: '/services/weather', n: 'Погода і бурі', icon: 'fa-cloud-sun' },
+  { href: '/services/safety', n: 'Безпека і укриття', icon: 'fa-shield-halved' },
+  { href: '/services/money', n: 'Гроші і ФОП', icon: 'fa-coins' },
+  { href: '/services/privacy', n: 'Приватність', icon: 'fa-user-secret' },
+  { href: '/services/tools', n: 'Інструменти', icon: 'fa-toolbox' },
+  { href: '/services/training', n: 'Військова підготовка', icon: 'fa-person-military-rifle' },
+  { href: '/services/notify', n: 'Сповіщення', icon: 'fa-bell' },
+  { href: '/olx', n: 'Фото для OLX', icon: 'fa-camera' },
+];
+
 // Екіпаж «ковчега»: пасхалка у футері й команда ark у терміналі. photo: шлях до фото в public/ark/, коли Андрій їх надішле.
 export const ARK: { k: string; n: string; photo?: string }[] = [
   { k: 'CAT_01', n: 'кіт' }, { k: 'CAT_02', n: 'кіт' }, { k: 'CAT_03', n: 'кіт' },
