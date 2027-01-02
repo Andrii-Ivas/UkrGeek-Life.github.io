@@ -1,11 +1,11 @@
 ---
 // Кнопка меню: сітка 3×3 (панель запуску, а не «бургер») + підпис MENU. На головній відкриває меню, на сторінках веде на карту сайту.
-interface Props { href?: string }
-const { href } = Astro.props;
+interface Props { href?: string; sub?: boolean }
+const { href, sub } = Astro.props;
 const dots = Array.from({ length: 9 }, (_, i) => ({ x: 3 + (i % 3) * 7, y: 3 + Math.floor(i / 3) * 7, d: [0, 1, 2, 5, 8, 7, 6, 3, 4][i] }));
 const Tag = href ? 'a' : 'button';
 ---
-<Tag class="mnu" id={href ? undefined : 'pwr'} href={href} type={href ? undefined : 'button'} aria-label={href ? 'Меню: карта сайту' : 'Меню'} aria-expanded={href ? undefined : 'false'} aria-controls={href ? undefined : 'menu'}>
+<Tag class="mnu" id={href ? undefined : sub ? 'spwr' : 'pwr'} href={href} type={href ? undefined : 'button'} aria-label={href ? 'Меню: карта сайту' : 'Меню'} aria-expanded={href ? undefined : 'false'} aria-controls={href ? undefined : 'menu'}>
   <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">{dots.map((p) => <rect x={p.x - 1.6} y={p.y - 1.6} width="3.2" height="3.2" style={`--d:${p.d}`} />)}</svg>
   <span>MENU</span>
 </Tag>

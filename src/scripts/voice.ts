@@ -41,7 +41,7 @@ export function askConsent(): Promise<Consent | null> {
       <label><input type="radio" name="pers" value="local" ${c?.pers === 'local' ? 'checked' : ''}> Лише в цьому браузері</label>
       <label><input type="radio" name="pers" value="account" ${c?.pers === 'account' ? 'checked' : ''}> В акаунті: на всіх моїх пристроях (потрібен вхід)</label>
     </fieldset>
-    <p class="muted">Геолокацію і сповіщення сайт просить окремо і лише тоді, коли ти сам натискаєш відповідну кнопку. Вибір можна змінити будь-коли кнопкою «Приватність» у вікні L.E.I.L.A. <a href="/privacy-policy">Політика конфіденційності</a></p>
+    <p class="muted">Геолокацію і сповіщення сайт просить окремо і лише тоді, коли ти натискаєш відповідну кнопку. Вибір можна змінити будь-коли кнопкою «Приватність» у вікні L.E.I.L.A. <a href="/privacy-policy">Політика конфіденційності</a></p>
     <div class="ugc-a">
       ${canListen ? '<button value="voice" class="svcb ugc-p">▶ ДОЗВОЛИТИ ГОЛОС І ГОВОРИТИ</button>' : ''}
       <button value="save" class="svcb">ЗБЕРЕГТИ ВИБІР</button>

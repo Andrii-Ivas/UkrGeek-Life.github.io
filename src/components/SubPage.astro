@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import HeaderActions from './HeaderActions.astro';
 import Footer from './Footer.astro';
-import { PAGES } from '../data/site';
+import { PAGES, MENU } from '../data/site';
 import HudBar from './HudBar.astro';
 import NewYear from './NewYear.astro';
 import LeilaEye from './LeilaEye.astro';
@@ -24,8 +24,18 @@ const here = section ?? path;
       <div class="hud"><span>KYIV <b id="clock">--:--:--</b></span></div>
       <a class="sup" href="https://e-com.novapay.ua/case/vwrwa63gSZ" target="_blank" rel="noopener" aria-label="Донат: Зберемо Кейс разом (NovaPay)" title="Зберемо Кейс разом"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>ДОНАТ</span></a>
       <HeaderActions />
-      <MenuButton href="/map" />
+      <MenuButton sub />
     </header>
+    <div id="menu" class="smenu" role="dialog" aria-modal="true" aria-label="Навігація" hidden>
+      <div>
+        <nav class="smap" aria-label="Розділи">
+          {MENU.map((m, i) => <div><b><a href={`/#${m.id}`}>[{i}] {m.n}</a></b>{m.subs.map((x) => <a href={`/#${m.id}-${x[0]}`}>{x[1]}</a>)}</div>)}
+          <div><b>ЩЕ</b>{PAGES.map((p) => <a href={p.href}>{p.n}</a>)}</div>
+        </nav>
+        <button class="x" id="mclose" type="button">// CLOSE</button>
+        <small>Esc закрити</small>
+      </div>
+    </div>
     <HudBar news={getNews()} />
     <NewYear />
     <nav class="pnav" aria-label="Сторінки">

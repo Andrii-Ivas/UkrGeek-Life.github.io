@@ -52,7 +52,7 @@ const feed = { posts: Object.values(all).map((p) => ({ slug: p.file.split('/').p
       'auth/invalid-action-code': 'Посилання вже використане або застаріло. Надішли нове.'
     };
     const OFF = ['auth/configuration-not-found', 'auth/operation-not-allowed', 'auth/unauthorized-domain', 'auth/invalid-api-key', 'auth/api-key-not-valid.-please-pass-a-valid-api-key.', 'auth/admin-restricted-operation'];
-    const human = (e: unknown) => { const c = (e as { code?: string }).code || ''; return OFF.includes(c) ? 'Вхід ще не ввімкнений на сервері. Я вже знаю і скоро ввімкну.' : ERR[c] || 'Не вийшло: ' + (c || 'невідома помилка'); };
+    const human = (e: unknown) => { const c = (e as { code?: string }).code || ''; return OFF.includes(c) ? 'Цей спосіб входу ще не ввімкнено. Спробуй інший.' : ERR[c] || 'Не вийшло: ' + (c || 'невідома помилка'); };
 
     function setMode(m: typeof mode) {
       mode = m; $('t-login').setAttribute('aria-selected', String(m === 'login')); $('t-reg').setAttribute('aria-selected', String(m === 'reg'));

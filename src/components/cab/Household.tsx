@@ -47,7 +47,7 @@ function MetersCard() {
       </svg> : <p class="muted">Потрібно щонайменше два показники, щоб порахувати споживання.</p>}
       {use.length > 0 && <><Row k="Останній період">{fmt(use[use.length - 1].v, 1)} {m.unit}{price ? ` · ${fmt(use[use.length - 1].v * price, 2)} грн` : ''}</Row>
         <Row k="В середньому">{fmt(use.reduce((a, u) => a + u.v, 0) / use.length, 1)} {m.unit}{price ? ` · ${fmt(use.reduce((a, u) => a + u.v, 0) / use.length * price, 2)} грн` : ''}</Row></>}
-      <p class="muted">Тариф на світло для населення з 1 січня 2027: 4,32 грн за кВт·год (постанова КМУ №1245). Тарифи на воду й газ залежать від постачальника.</p>
+      <p class="muted">Тариф на світло для населення: 4,32 грн за кВт·год, за рішенням уряду діє до 30 квітня 2027 року. Тарифи на воду й газ залежать від постачальника.</p>
     </>}
   </Card>;
 }
@@ -94,7 +94,7 @@ function DevicesCard({ user }: { user: User }) {
     } catch { setMsg({ t: 'Не вдалося вимкнути. Спробуй ще раз.', bad: true }); }
   };
   return <Card icon="fa-bell" h="Пристрої зі сповіщеннями">
-    {devs === null ? <p class="muted">завантажую…</p> : devs.length ? devs.map((d) => <Row k={`${d.name} · ${dt(d.at)}`}>{d.topics.length} тем <button type="button" class="lnk" onClick={() => off(d)}>вимкнути</button></Row>) : <p class="muted">Поки жодного. Увімкни сповіщення на сторінці <a href="/services/notify">Сповіщення</a>, увійшовши в кабінет, і пристрій зʼявиться тут.</p>}
+    {devs === null ? <p class="muted">завантажую…</p> : devs.length ? devs.map((d) => <Row k={`${d.name} · ${dt(d.at)}`}>{d.topics.length} тем <button type="button" class="lnk" onClick={() => off(d)}>вимкнути</button></Row>) : <p class="muted">Поки жодного. Увімкни сповіщення на сторінці <a href="/services/notify">Сповіщення</a> після входу в кабінет, і пристрій зʼявиться тут.</p>}
     <Msg m={msg} />
   </Card>;
 }

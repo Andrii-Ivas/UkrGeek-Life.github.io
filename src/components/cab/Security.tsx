@@ -102,7 +102,7 @@ export default function Security({ user }: { user: User }) {
       </div>
       {hasPw && <button type="button" class="svcb" disabled={busy} onClick={changePw}>ЗМІНИТИ ПАРОЛЬ</button>}
       <Msg m={m1} />
-      <p class="muted">Новий пароль перевіряю на витоки через Have I Been Pwned: назовні йдуть лише 5 символів його хешу. Перед зміною {hasPw ? 'потрібен поточний пароль' : 'Google попросить підтвердити вхід'}.</p>
+      <p class="muted">Новий пароль перевіряю на витоки через Have I Been Pwned: назовні йдуть лише 5 символів його хешу. Перед зміною {hasPw ? 'потрібен поточний пароль' : 'сервіс входу попросить підтвердити вхід'}.</p>
       <div class="fx"><label>Нова пошта<input type="email" value={mail} autocomplete="email" onInput={(e) => setMail((e.target as HTMLInputElement).value)} /></label></div>
       <button type="button" class="svcb" disabled={busy} onClick={changeMail}>ЗМІНИТИ ПОШТУ</button>
       <Msg m={m2} />

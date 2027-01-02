@@ -97,7 +97,7 @@ export function due(r: Rec, s: Shared): { msgs: Out[]; rearm: string[] } {
   if (MORNING(now.min)) {
     if (on('fop') && p.fop) {
       const soon = fopEvents(p.fop, now.y).filter((e) => e.ymd === now.ymd || e.ymd === ymdPlus(now.ymd, 3));
-      if (soon.length) out.push({ key: `fop:${now.ymd}`, title: soon[0].ymd === now.ymd ? 'ФОП: строк сьогодні' : `ФОП: строк ${dmy(soon[0].ymd)}`, body: soon.map((e) => `${dmy(e.ymd)}: ${e.t}`).join('; ') + '. Звір у кабінеті платника.', url: '/services/money', tag: 'fop', ttl: 12 * 3600 });
+      if (soon.length) out.push({ key: `fop:${now.ymd}`, title: soon[0].ymd === now.ymd ? 'ФОП: строк сьогодні' : `ФОП: строк ${dmy(soon[0].ymd)}`, body: soon.map((e) => `${dmy(e.ymd)}: ${e.t}`).join('; ') + '. Перевір у кабінеті платника.', url: '/services/money', tag: 'fop', ttl: 12 * 3600 });
     }
     if (on('util') && p.util && now.d === p.util) out.push({ key: `ut:${now.ymd}`, title: 'Сьогодні день показників', body: 'Зніми показники лічильників і передай їх постачальникам.', url: '/services/money', tag: 'ut', ttl: 12 * 3600 });
     if (on('kit') && p.kit && Date.now() >= p.kit + 90 * 864e5) out.push({ key: `kit:w${Math.floor((Date.now() - p.kit) / (7 * 864e5))}`, title: 'Перевір тривожну валізку', body: 'Минуло 90 днів. Глянь термін ліків і води, заряд павербанка і документи.', url: '/services/safety', tag: 'kit', ttl: 12 * 3600 });

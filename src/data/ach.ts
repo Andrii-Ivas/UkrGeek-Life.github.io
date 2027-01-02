@@ -1,24 +1,24 @@
-// Досягнення: за дослідження сайту і пасхалки. Жодних даних про людину, лише факт «знайшов».
+// Досягнення: за дослідження сайту і пасхалки. Жодних даних про людину, лише факт, що досягнення відкрито.
 export type Ach = { id: string; icon: string; h: string; p: string; secret?: boolean };
 export const ACH: Ach[] = [
-  { id: 'first', icon: 'fa-door-open', h: 'Перший контакт', p: 'Увійшов у кабінет.' },
-  { id: 'sections', icon: 'fa-compass', h: 'Картограф', p: 'Побував у всіх семи розділах головної.' },
-  { id: 'terminal', icon: 'fa-terminal', h: 'Root-доступ', p: 'Виконав команду в терміналі.' },
-  { id: 'ark', icon: 'fa-paw', h: 'Ковчег', p: 'Знайшов екіпаж: 3 коти, 2 собаки і черепаха.', secret: true },
-  { id: 'sudo', icon: 'fa-user-shield', h: 'Без прощення', p: 'Спробував sudo.', secret: true },
-  { id: 'intro', icon: 'fa-tv', h: 'Глядач', p: 'Подивився інтро каналу.' },
-  { id: 'oracle', icon: 'fa-wand-magic-sparkles', h: 'Оракул', p: 'Отримав передбачення від L.E.I.L.A.' },
-  { id: 'leila', icon: 'fa-eye', h: 'Контакт з ядром', p: 'Поговорив з L.E.I.L.A.' },
-  { id: 'tts', icon: 'fa-volume-high', h: 'Голос станції', p: 'Увімкнув озвучку сторінки.' },
-  { id: 'theme', icon: 'fa-palette', h: 'Дизайнер', p: 'Змінив кольорову тему.' },
-  { id: 'services', icon: 'fa-toolbox', h: 'Майстер на всі руки', p: 'Скористався пʼятьма різними сервісами.' },
-  { id: 'notify', icon: 'fa-bell', h: 'На звʼязку', p: 'Увімкнув сповіщення.' },
-  { id: 'save', icon: 'fa-bookmark', h: 'Колекціонер', p: 'Зберіг перше відео чи запис.' },
-  { id: 'react', icon: 'fa-fire', h: 'Небайдужий', p: 'Поставив першу реакцію.' },
-  { id: 'vote', icon: 'fa-square-check', h: 'Голос має значення', p: 'Проголосував в опитуванні.' },
-  { id: 'hygiene', icon: 'fa-shield-heart', h: 'Цифрова гігієна', p: 'Виконав увесь чекліст приватності.' },
-  { id: 'night', icon: 'fa-moon', h: 'Нічна зміна', p: 'Зайшов на сайт між першою і пʼятою ночі.', secret: true },
-  { id: 'slava', icon: 'fa-flag', h: 'Героям слава', p: 'Знайшов патріотичну команду терміналу.', secret: true }
+  { id: 'first', icon: 'fa-door-open', h: 'Перший контакт', p: 'Перший вхід у кабінет.' },
+  { id: 'sections', icon: 'fa-compass', h: 'Картограф', p: 'Відвідано всі сім розділів головної.' },
+  { id: 'terminal', icon: 'fa-terminal', h: 'Root-доступ', p: 'Перша команда в терміналі.' },
+  { id: 'ark', icon: 'fa-paw', h: 'Ковчег', p: 'Екіпаж знайдено: 3 коти, 2 собаки і черепаха.', secret: true },
+  { id: 'sudo', icon: 'fa-user-shield', h: 'Без прощення', p: 'Спроба sudo.', secret: true },
+  { id: 'intro', icon: 'fa-tv', h: 'Глядач', p: 'Інтро каналу переглянуто.' },
+  { id: 'oracle', icon: 'fa-wand-magic-sparkles', h: 'Оракул', p: 'Передбачення від L.E.I.L.A. отримано.' },
+  { id: 'leila', icon: 'fa-eye', h: 'Контакт з ядром', p: 'Перша розмова з L.E.I.L.A.' },
+  { id: 'tts', icon: 'fa-volume-high', h: 'Голос станції', p: 'Озвучку сторінки ввімкнено.' },
+  { id: 'theme', icon: 'fa-palette', h: 'Дизайнер', p: 'Кольорову тему змінено.' },
+  { id: 'services', icon: 'fa-toolbox', h: 'Майстер на всі руки', p: 'Використано пʼять різних сервісів.' },
+  { id: 'notify', icon: 'fa-bell', h: 'На звʼязку', p: 'Сповіщення ввімкнено.' },
+  { id: 'save', icon: 'fa-bookmark', h: 'Колекціонер', p: 'Перше відео чи запис збережено.' },
+  { id: 'react', icon: 'fa-fire', h: 'Небайдужий', p: 'Перша реакція.' },
+  { id: 'vote', icon: 'fa-square-check', h: 'Голос має значення', p: 'Голос в опитуванні віддано.' },
+  { id: 'hygiene', icon: 'fa-shield-heart', h: 'Цифрова гігієна', p: 'Чекліст приватності виконано повністю.' },
+  { id: 'night', icon: 'fa-moon', h: 'Нічна зміна', p: 'Візит між першою і пʼятою ночі.', secret: true },
+  { id: 'slava', icon: 'fa-flag', h: 'Героям слава', p: 'Патріотичну команду терміналу знайдено.', secret: true }
 ];
 export const POLLS = [
   { id: 'video-2027-1', q: 'Яке відео знімати наступним?', o: ['Відеощоденник: день з автономним живленням', 'Збірка ESP32 і світлодіодів', 'Стрім Cyberpunk 2077', 'Розбір старої камери'] },

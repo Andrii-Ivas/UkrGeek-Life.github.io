@@ -21,3 +21,15 @@ if (cv) {
   addEventListener('resize', size); size(); requestAnimationFrame(step);
   addEventListener('ug-prefs', () => { if (!on()) cx.clearRect(0, 0, innerWidth, innerHeight); });
 }
+
+// Меню на окремих сторінках: та сама кнопка MENU відкриває повне меню розділів і сторінок, а не карту сайту
+{
+  const m = document.getElementById('menu'), b = document.getElementById('spwr');
+  if (m && b) {
+    const set = (v: boolean) => { m.hidden = !v; m.classList.toggle('on', v); b.setAttribute('aria-expanded', String(v)); if (v) m.querySelector<HTMLElement>('a')?.focus(); else b.focus(); };
+    b.addEventListener('click', () => set(true));
+    document.getElementById('mclose')?.addEventListener('click', () => set(false));
+    m.addEventListener('click', (e) => { if (e.target === m) set(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) set(false); if ((e.key === 'm' || e.key === 'M') && m.hidden && !(e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')) set(true); });
+  }
+}

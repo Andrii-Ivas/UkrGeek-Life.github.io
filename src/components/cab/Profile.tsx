@@ -48,7 +48,7 @@ export default function Profile({ user }: { user: User }) {
     </Card>
     <Card icon="fa-trophy" h="Досягнення" st={`${n} / ${ACH.length}`} id="ach">
       <ul class="cab-ach">
-        {ACH.map((a) => { const on = !!got[a.id]; return <li class={on ? 'on' : ''}><i class={`fa-solid ${on || !a.secret ? a.icon : 'fa-question'}`} aria-hidden="true" /><div><b>{on || !a.secret ? a.h : 'Секретне'}</b><span>{on || !a.secret ? a.p : 'Знайди на сайті сам.'}</span>{on && <small>{dt(got[a.id])}</small>}</div></li>; })}
+        {ACH.map((a) => { const on = !!got[a.id]; return <li class={on ? 'on' : ''}><i class={`fa-solid ${on || !a.secret ? a.icon : 'fa-question'}`} aria-hidden="true" /><div><b>{on || !a.secret ? a.h : 'Секретне'}</b><span>{on || !a.secret ? a.p : 'Знайди на сайті самостійно.'}</span>{on && <small>{dt(got[a.id])}</small>}</div></li>; })}
       </ul>
     </Card>
   </div>;

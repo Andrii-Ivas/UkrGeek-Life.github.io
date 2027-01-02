@@ -56,7 +56,7 @@ function recs(): Rec[] {
   // 3. Якщо профіль порожній або мало: загальні кроки
   if (out.length < 4) { post(); vid(); }
   const svcs: [string, string, string, string][] = [['/services/energy', 'fa-bolt', 'Енергія', 'Графік світла і запас енергії'], ['/services/money', 'fa-coins', 'Гроші', 'Курс з порогом і ФОП'], ['/services/privacy', 'fa-user-shield', 'Приватність', 'Чистка посилань, паролі, шифрування'], ['/services/weather', 'fa-cloud-sun', 'Погода', 'Погода і магнітні бурі'], ['/services/safety', 'fa-shield-heart', 'Безпека', 'Валізка, перевірка пароля']];
-  for (const [h, i, n, d] of svcs) if (out.length < 5 && !svcUsed.has(h)) push({ k: h, icon: i, t: n, d: 'Ще не відкривав. ' + d + '.', href: h });
+  for (const [h, i, n, d] of svcs) if (out.length < 5 && !svcUsed.has(h)) push({ k: h, icon: i, t: n, d: 'Ще не відкрито. ' + d + '.', href: h });
   return out.slice(0, 5);
 }
 

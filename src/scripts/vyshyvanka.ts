@@ -119,7 +119,7 @@ export function makeStitch(): Stitch {
     for (const g of REG) { const dd = (g[1] - city.lat) ** 2 + ((g[2] - city.lon) * 0.66) ** 2; if (dd < bd) { bd = dd; best = g; } }
     const r = rng(hash(best[0] + '|' + salt()));
     motifs = [0, 1, 2].map((i) => motif(r, best[3][i % 2], best[4]));
-    src = `${best[0]}, за містом ${city.name}, яке ти обрав у сервісах`;
+    src = `${best[0]}, за містом ${city.name}, обраним у сервісах`;
   } else if (tz && !UA_TZ.has(tz) && tz.includes('/') && !tz.startsWith('Etc/')) {
     const r = rng(hash(tz + '|' + salt()));
     const sts: Style[] = ['geo', 'rhomb', 'plant'];
