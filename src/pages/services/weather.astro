@@ -1,4 +1,5 @@
 ---
+import PrivacyNote from '../../components/PrivacyNote.astro';
 import SubPage from '../../components/SubPage.astro';
 ---
 <SubPage title="Погода і космос" path="/services/weather" section="/services" crumb="/services/weather" description="Безкоштовні сервіси UkrGeekLife: погода для будь-якого міста України з попередженнями і магнітні бурі за даними NOAA.">
@@ -24,6 +25,7 @@ import SubPage from '../../components/SubPage.astro';
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
+  <PrivacyNote push local={['обране місто', 'місце за геолокацією з точністю близько 1 км, до 12 годин']} out={[['Open-Meteo', 'координати з точністю близько 1 км або назва міста, яке шукаєш'], ['NOAA', 'запит прогнозу магнітних бур, без твоїх даних']]} />
   <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
     import { cityPicker, getCity, curPlace, row, esc, type City } from '../../scripts/svc';

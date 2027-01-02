@@ -1,4 +1,5 @@
 ---
+import PrivacyNote from '../components/PrivacyNote.astro';
 import SubPage from '../components/SubPage.astro';
 const platforms = [
   { id: 'olx', n: 'OLX', r: '1.3333', bg: 'світлий нейтральний фон або охайний інтерʼєр, денне світло', note: 'горизонталь 4:3' },
@@ -78,6 +79,7 @@ const shots = [
     <p class="muted">ШІ може змінити дрібниці. Перед публікацією звір кожен кадр із товаром, а дефекти показуй на справжніх фото: покупець має отримати те, що бачив.</p>
   </section>
 
+  <PrivacyNote out={[['Puter і обрана модель ШІ (Google або OpenAI)', 'твої фото і промпт, тільки на кроці 3 і тільки якщо ти увійдеш у Puter'], ['Gemini або ChatGPT', 'тільки те, що ти сам вставиш у їхній чат']]} server="Нічого. Фото обробляються у твоєму браузері, на сервер сайту не завантажуються." />
   <script>
     const $ = (id: string) => document.getElementById(id)!;
     const MAX = 10, LONG = 1600;

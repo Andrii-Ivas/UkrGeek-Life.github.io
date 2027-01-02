@@ -1,4 +1,5 @@
 ---
+import PrivacyNote from '../../components/PrivacyNote.astro';
 import SubPage from '../../components/SubPage.astro';
 ---
 <SubPage title="Енергія" path="/services/energy" section="/services" crumb="/services/energy" description="Безкоштовні сервіси UkrGeekLife про енергію: прогноз сонячної генерації, калькулятор автономності, вартість роботи приладу, графіки відключень світла по областях.">
@@ -74,6 +75,7 @@ import SubPage from '../../components/SubPage.astro';
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
+  <PrivacyNote push local={['область і черга світла', 'потужність панелей', 'обране місто']} out={[['Open-Meteo', 'координати з точністю близько 1 км для прогнозу сонця, тільки після натискання'], ['GitHub (графіки Світлобота)', 'запит файлу графіка твоєї області, без твоїх даних']]} />
   <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
     import { cityPicker, getCity, curPlace, row, esc, loadJSON, saveJSON, kyivNow, ymd, changed, type City } from '../../scripts/svc';

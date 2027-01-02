@@ -1,4 +1,5 @@
 ---
+import PrivacyNote from '../../components/PrivacyNote.astro';
 import SubPage from '../../components/SubPage.astro';
 const HYG: [string, string][] = [
   ['2fa', 'Двофакторний вхід у Google, Facebook, Instagram і банківських застосунках'],
@@ -110,6 +111,7 @@ const EXT: [string, string, string][] = [
       {EXT.map(([n, d, u]) => <div class="row"><span>{d}</span><b><a class="svcb" href={u} target="_blank" rel="noopener noreferrer">↗ {n}</a></b></div>)}
     </article>
   </div>
+  <PrivacyNote local={['позначки чекліста цифрової гігієни']} />
   <a class="svc-back" href="/services">← усі сервіси</a>
   <style>
     .svcc textarea{font:13px 'JetBrains Mono',monospace;background:var(--bg2);color:var(--g);border:1px solid rgba(var(--gr),.4);padding:6px 8px;width:100%;box-sizing:border-box;resize:vertical}

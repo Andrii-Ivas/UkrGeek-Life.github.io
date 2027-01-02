@@ -45,5 +45,10 @@ async function power() {
   (window as Window & { __ugPower?: unknown }).__ugPower = { group: d.group, off, nxt: nxt || '' };
   dispatchEvent(new CustomEvent('ug-power'));
 }
-const go = () => { weather().catch(() => {}); fx().catch(() => {}); power().catch(() => {}); };
+const hudOff = () => { try { return localStorage.getItem('ug-hud-off') === '1'; } catch { return false; } };
+const hideAll = () => ['hb-w', 'hb-fx', 'hb-pw'].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = true; });
+const go = () => { if (hudOff()) { hideAll(); return; } weather().catch(() => {}); fx().catch(() => {}); power().catch(() => {}); };
+const hudBox = document.getElementById('pr-hud') as HTMLInputElement | null;
+if (hudBox) { hudBox.checked = !hudOff(); hudBox.addEventListener('change', () => { try { localStorage.setItem('ug-hud-off', hudBox.checked ? '0' : '1'); } catch { /* */ } if (hudBox.checked) go(); else hideAll(); }); }
+if (hudOff()) hideAll();
 ('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void) => void }).requestIdleCallback(go) : setTimeout(go, 800));

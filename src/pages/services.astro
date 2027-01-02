@@ -1,12 +1,14 @@
 ---
+import PrivacyNote from '../components/PrivacyNote.astro';
 import SubPage from '../components/SubPage.astro';
 type Card = { id: string; icon: string; h: string; p: string; live: boolean; href?: string; links?: [string, string][] };
 const cards: Card[] = [
   { id: 'energy', icon: 'fa-solar-panel', h: 'Енергія', p: 'Прогноз сонячної генерації, скільки протягне павербанк чи станція, вартість роботи приладу і графік світла для всіх областей, які публікує Світлобот.', live: false, href: '/services/energy' },
   { id: 'money', icon: 'fa-money-bill-transfer', h: 'Гроші', p: 'Курс у Монобанку з порогом, податковий календар ФОП, показники лічильників і нагадування про комуналку.', live: false, href: '/services/money' },
-  { id: 'safety', icon: 'fa-shield-halved', h: 'Безпека', p: 'Хвилина мовчання, тривожна валізка, перевірка злитого пароля і очищення фото від геолокації.', live: false, href: '/services/safety' },
+  { id: 'safety', icon: 'fa-shield-halved', h: 'Безпека', p: 'Укриття поруч, хвилина мовчання, тривожна валізка, перевірка злитого пароля і очищення фото від геолокації.', live: false, href: '/services/safety' },
   { id: 'sky', icon: 'fa-cloud-sun', h: 'Погода і магнітні бурі', p: 'Погода там, де ти є, або в будь-якому місті, з попередженнями, і магнітні бурі за даними NOAA.', live: false, href: '/services/weather' },
   { id: 'privacy', icon: 'fa-user-secret', h: 'Приватність', p: 'Очищення посилань від трекерів, перевірка фішингу, метадані і розмиття фото, генератор паролів, шифрування тексту.', live: false, href: '/services/privacy' },
+  { id: 'tools', icon: 'fa-toolbox', h: 'Інструменти', p: 'Фокус-таймер з перервами, QR-код для Wi-Fi, контакту чи посилання, імʼя латиницею як у закордонному паспорті. Усе працює в браузері.', live: false, href: '/services/tools' },
   { id: 'training', icon: 'fa-person-military-rifle', h: 'Військова підготовка', p: 'Посібники 242 центру підготовки окремо для мобілізованого, військовослужбовця і цивільного: безпека, тактична медицина, мінна безпека, права військового.', live: false, href: '/services/training' },
   { id: 'notify', icon: 'fa-bell', h: 'Сповіщення', p: 'Нагадування від сервісів у браузері: світло, курс, погода, бурі, хвилина мовчання, ФОП і комуналка. Без реєстрації.', live: false, href: '/services/notify' },
   { id: 'olx', icon: 'fa-camera', h: 'Фото для OLX', p: 'Покращити до 10 фото, отримати промпт і згенерувати нові кадри.', live: false, href: '/olx' },
@@ -82,4 +84,5 @@ const cards: Card[] = [
       });
     });
   </script>
+  <PrivacyNote push local={['обране місто', 'місце за геолокацією з точністю близько 1 км, до 12 годин']} out={[['Open-Meteo', 'координати з точністю близько 1 км для погоди і повітря'], ['НБУ', 'запит офіційного курсу, без твоїх даних']]} />
 </SubPage>

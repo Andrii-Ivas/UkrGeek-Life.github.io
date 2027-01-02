@@ -21,6 +21,7 @@
     "firebase": "^12.19.0",
     "leaflet": "^1.9.4",
     "preact": "^11.3.0",
+    "qrcode-generator": "^2.0.4",
     "web-push": "^4.0.0"
   },
   "devDependencies": {

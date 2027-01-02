@@ -1,4 +1,5 @@
 ---
+import PrivacyNote from '../../components/PrivacyNote.astro';
 import SubPage from '../../components/SubPage.astro';
 ---
 <SubPage title="Гроші" path="/services/money" section="/services" crumb="/services/money" description="Безкоштовні сервіси UkrGeekLife про гроші: курс у Монобанку з порогом, податковий календар ФОП, показники лічильників і нагадування про комуналку.">
@@ -39,6 +40,7 @@ import SubPage from '../../components/SubPage.astro';
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
+  <PrivacyNote push local={['поріг курсу', 'група ФОП', 'показники лічильників і день їх передачі']} out={[['Монобанк', 'запит загального курсу валют, без твоїх даних']]} />
   <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
     import { row, esc, loadJSON, saveJSON, kyivNow } from '../../scripts/svc';

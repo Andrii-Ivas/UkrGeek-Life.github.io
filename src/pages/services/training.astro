@@ -1,4 +1,5 @@
 ---
+import PrivacyNote from '../../components/PrivacyNote.astro';
 import SubPage from '../../components/SubPage.astro';
 const SITE = 'https://242.mil.gov.ua/';
 const PDF = 'https://242.mil.gov.ua/public/fydnmtfmdkri1cvibkw0/';
@@ -105,6 +106,7 @@ const RIGHTS: [string, string][] = [
 
   <div class="box"><span class="lab">ПІДТРИМАЙ 242 ЦПП</span><p>Центр, який готує ці матеріали, збирає на навчання через Subscribe to Army. Можна підписатися на регулярний донат від 10 ₴.</p><a class="svcb" href={DONATE} target="_blank" rel="noopener noreferrer">↗ ДОНАТ 242 ЦПП</a></div>
   <p class="c">Джерело всіх посібників: 242 центр підготовки підрозділів, Оперативне командування «Північ». UkrGeekLife не повʼязаний з центром і лише збирає посилання.</p>
+  <PrivacyNote local={['обрана вкладка']} out={[['Сайт 242 центру', 'тільки якщо відкриваєш посібник за посиланням: тоді він бачить твій запит, як будь-який сайт']]} />
   <a class="svc-back" href="/services">← усі сервіси</a>
 
   <script>

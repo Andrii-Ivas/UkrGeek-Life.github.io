@@ -1,0 +1,217 @@
+---
+import SubPage from '../../components/SubPage.astro';
+import PrivacyNote from '../../components/PrivacyNote.astro';
+---
+<SubPage title="Інструменти" path="/services/tools" section="/services" crumb="/services/tools" description="Безкоштовні інструменти UkrGeekLife: фокус-таймер, QR-код для Wi-Fi, контакту чи посилання, транслітерація імені латиницею за правилами Кабміну. Усе працює в браузері.">
+  <h1 class="t">/SERVICES/TOOLS</h1>
+  <p class="me">Таймер, QR-код і латиниця для імені. Усе рахується у твоєму браузері, нічого не відправляється ні на цей сайт, ні кудись іще.</p>
+  <div class="svc">
+
+    <article class="svcc" id="focus">
+      <header><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i><h2>Фокус-таймер</h2><span class="st">ТАЙМЕР</span></header>
+      <p>Працюєш відрізками з перервами. Таймер не поспішає: наступний етап почнеться, тільки коли ти натиснеш, якщо не ввімкнеш автостарт.</p>
+      <div class="fmode" id="f-mode">ФОКУС</div>
+      <div class="ftime" id="f-time" role="timer" aria-live="off">25:00</div>
+      <div class="fbar" aria-hidden="true"><i id="f-bar"></i></div>
+      <div class="frow">
+        <button type="button" class="svcb" id="f-go">▶ СТАРТ</button>
+        <button type="button" class="svcb" id="f-skip">⏭ ДАЛІ</button>
+        <button type="button" class="svcb" id="f-reset">↺ СКИНУТИ</button>
+      </div>
+      <div class="fx">
+        <label>Над чим працюю (необовʼязково)<input id="f-task" maxlength="80" autocomplete="off" placeholder="наприклад: звіт"></label>
+        <div class="two">
+          <label>Фокус, хв<input id="f-w" type="number" min="1" max="120" value="25" inputmode="numeric"></label>
+          <label>Перерва, хв<input id="f-s" type="number" min="1" max="60" value="5" inputmode="numeric"></label>
+          <label>Довга перерва, хв<input id="f-l" type="number" min="1" max="90" value="15" inputmode="numeric"></label>
+          <label>Довга після кількох фокусів<input id="f-n" type="number" min="2" max="10" value="4" inputmode="numeric"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="f-auto"> Автостарт наступного етапу</label>
+        <label class="chk"><input type="checkbox" id="f-snd"> Тихий звук у кінці етапу</label>
+        <label class="chk"><input type="checkbox" id="f-ntf"> Сповіщення браузера, коли вкладка у фоні</label>
+        <label class="chk"><input type="checkbox" id="f-wake"> Не давати екрану гаснути</label>
+      </div>
+      <p class="sr" id="f-say" aria-live="polite"></p>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="qr">
+      <header><i class="fa-solid fa-qrcode" aria-hidden="true"></i><h2>QR-код</h2><span class="st">ГЕНЕРАТОР</span></header>
+      <p>Гостьовий Wi-Fi без диктування пароля, візитка або посилання. Код малюється тут і ніде не зберігається.</p>
+      <div class="fx">
+        <label>Що закодувати<select id="q-type"><option value="text">Посилання або текст</option><option value="wifi">Wi-Fi</option><option value="card">Контакт</option></select></label>
+        <div data-q="text"><label>Посилання або текст<input id="q-text" autocomplete="off" maxlength="1200" placeholder="https://…"></label></div>
+        <div data-q="wifi" hidden>
+          <label>Назва мережі<input id="q-ssid" autocomplete="off" spellcheck="false" maxlength="64"></label>
+          <label>Пароль мережі<input id="q-pass" autocomplete="off" spellcheck="false" maxlength="64"></label>
+          <label>Захист<select id="q-enc"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">Без пароля</option></select></label>
+          <label class="chk"><input type="checkbox" id="q-hid"> Прихована мережа</label>
+        </div>
+        <div data-q="card" hidden>
+          <label>Імʼя<input id="q-name" autocomplete="off" maxlength="80"></label>
+          <label>Телефон<input id="q-tel" type="tel" autocomplete="off" maxlength="30"></label>
+          <label>Пошта<input id="q-mail" type="email" autocomplete="off" maxlength="120"></label>
+          <label>Компанія або сайт<input id="q-org" autocomplete="off" maxlength="120"></label>
+        </div>
+        <button type="button" class="svcb" id="q-go">▶ СТВОРИТИ КОД</button>
+      </div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="tl">
+      <header><i class="fa-solid fa-language" aria-hidden="true"></i><h2>Імʼя латиницею</h2><span class="st">ТРАНСЛІТЕРАЦІЯ</span></header>
+      <p>За правилами постанови Кабміну №55 від 27 січня 2010 року, за якими пишуть імена в закордонних паспортах і назви на дорожніх знаках.</p>
+      <div class="fx"><label>Українською<input id="tl-in" autocomplete="off" maxlength="300" placeholder="наприклад: Згорани, Юрій"></label></div>
+      <div class="svco" aria-live="polite"><p class="tlout" id="tl-out"></p></div>
+      <p class="muted">Якщо у твоєму старому паспорті імʼя записане інакше, перед оформленням нового уточни в ДМС, який варіант залишити.</p>
+    </article>
+  </div>
+  <PrivacyNote local={['налаштування таймера і кількість фокусів за сьогодні']} />
+  <a class="svc-back" href="/services">← усі сервіси</a>
+  <script>
+    import qrcode from 'qrcode-generator';
+    import { esc, loadJSON, saveJSON } from '../../scripts/svc';
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
+
+    /* ---------- Фокус-таймер ---------- */
+    type Mode = 'w' | 's' | 'l';
+    type Cfg = { w: number; s: number; l: number; n: number; auto: boolean; snd: boolean; ntf: boolean; wake: boolean; task: string };
+    type St = { mode: Mode; end: number; left: number; run: boolean; done: number };
+    const NAME: Record<Mode, string> = { w: 'ФОКУС', s: 'ПЕРЕРВА', l: 'ДОВГА ПЕРЕРВА' };
+    const cfg = loadJSON<Cfg>('ug-focus', { w: 25, s: 5, l: 15, n: 4, auto: false, snd: false, ntf: false, wake: false, task: '' });
+    const clamp = (v: number, a: number, b: number, d: number) => (Number.isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : d);
+    const len = (m: Mode) => (m === 'w' ? cfg.w : m === 's' ? cfg.s : cfg.l) * 60e3;
+    let st = loadJSON<St>('ug-focus-st', { mode: 'w', end: 0, left: len('w'), run: false, done: 0 });
+    const today = () => new Date().toLocaleDateString('sv');
+    const day = () => { const d = loadJSON<{ d: string; n: number }>('ug-focus-day', { d: today(), n: 0 }); return d.d === today() ? d : { d: today(), n: 0 }; };
+    const fields: [string, keyof Cfg][] = [['f-w', 'w'], ['f-s', 's'], ['f-l', 'l'], ['f-n', 'n']];
+    fields.forEach(([id, k]) => { const el = $<HTMLInputElement>(id); el.value = String(cfg[k]); el.onchange = () => {
+      const lim: Record<string, [number, number]> = { w: [1, 120], s: [1, 60], l: [1, 90], n: [2, 10] };
+      (cfg as unknown as Record<string, number>)[k] = clamp(+el.value, lim[k][0], lim[k][1], cfg[k] as number); el.value = String(cfg[k]); saveJSON('ug-focus', cfg);
+      if (!st.run) { st.left = len(st.mode); save(); draw(); } }; });
+    (['auto', 'snd', 'ntf', 'wake'] as const).forEach((k) => { const el = $<HTMLInputElement>('f-' + k); el.checked = cfg[k]; el.onchange = async () => {
+      if (k === 'ntf' && el.checked && 'Notification' in window && Notification.permission !== 'granted') {
+        const p = await Notification.requestPermission().catch(() => 'denied');
+        if (p !== 'granted') { el.checked = false; out('focus').innerHTML = '<p class="warn">Браузер не дав дозвіл на сповіщення. Таймер покаже кінець етапу на сторінці.</p>'; }
+      }
+      cfg[k] = el.checked; saveJSON('ug-focus', cfg); if (k === 'wake') wake(); }; });
+    const task = $<HTMLInputElement>('f-task'); task.value = cfg.task; task.oninput = () => { cfg.task = task.value.slice(0, 80); saveJSON('ug-focus', cfg); };
+    const save = () => saveJSON('ug-focus-st', st);
+    const left = () => (st.run ? Math.max(0, st.end - Date.now()) : st.left);
+    const fmt = (ms: number) => { const s = Math.ceil(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+    let lock: { release(): Promise<void> } | null = null;
+    async function wake() {
+      const nav = navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } };
+      if (cfg.wake && st.run && nav.wakeLock && !lock) { try { lock = await nav.wakeLock.request('screen'); } catch { /* браузер не дав */ } }
+      if ((!cfg.wake || !st.run) && lock) { lock.release().catch(() => {}); lock = null; }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { lock = null; wake(); } });
+    function chime() {
+      try {
+        const A = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext, c = new A();
+        [523.25, 659.25].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f;
+          const t = c.currentTime + i * 0.35; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.08, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+          o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1); });
+        setTimeout(() => c.close(), 2000);
+      } catch { /* без звуку */ }
+    }
+    function draw() {
+      const l = left(), all = len(st.mode);
+      $('f-time').textContent = fmt(l); $('f-mode').textContent = NAME[st.mode] + (st.run ? '' : ' · ПАУЗА');
+      $('f-bar').style.width = `${Math.min(100, 100 - (l / all) * 100)}%`;
+      $('f-go').textContent = st.run ? '❚❚ ПАУЗА' : l < all ? '▶ ДАЛІ' : '▶ СТАРТ';
+      document.title = st.run ? `${fmt(l)} · ${NAME[st.mode].toLowerCase()}` : 'Інструменти · UkrGeekLife';
+      const d = day();
+      out('focus').innerHTML = `<div class="row"><span>Фокусів сьогодні</span><b>${d.n}</b></div>` + (cfg.task ? `<div class="row"><span>Працюю над</span><b>${esc(cfg.task)}</b></div>` : '');
+    }
+    function finish() {
+      const was = st.mode; let msg = '';
+      if (was === 'w') { const d = day(); d.n++; saveJSON('ug-focus-day', d); st.done++; msg = 'Фокус завершено. Час на перерву.'; }
+      else msg = 'Перерва закінчилась. Можна повертатись.';
+      st.mode = was === 'w' ? (st.done % cfg.n === 0 ? 'l' : 's') : 'w';
+      st.left = len(st.mode); st.run = false;
+      if (cfg.auto) { st.run = true; st.end = Date.now() + st.left; }
+      save(); wake(); draw();
+      $('f-say').textContent = msg;
+      if (cfg.snd) chime();
+      if (cfg.ntf && document.visibilityState !== 'visible' && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(msg, { icon: '/favicon.svg', silent: !cfg.snd }); } catch { /* ок */ } }
+    }
+    $('f-go').onclick = () => {
+      if (st.run) { st.left = left(); st.run = false; } else { st.end = Date.now() + st.left; st.run = true; }
+      save(); wake(); draw();
+    };
+    $('f-skip').onclick = () => { st.run = false; st.mode = st.mode === 'w' ? (st.done % cfg.n === cfg.n - 1 ? 'l' : 's') : 'w'; st.left = len(st.mode); save(); wake(); draw(); };
+    $('f-reset').onclick = () => { st = { mode: 'w', end: 0, left: len('w'), run: false, done: 0 }; save(); wake(); draw(); };
+    setInterval(() => { if (st.run && left() <= 0) finish(); else if (st.run) draw(); }, 500);
+    if (st.run && left() <= 0) finish(); draw(); wake();
+
+    /* ---------- QR ---------- */
+    qrcode.stringToBytes = (s: string) => Array.from(new TextEncoder().encode(s));
+    const qt = $<HTMLSelectElement>('q-type');
+    qt.onchange = () => document.querySelectorAll<HTMLElement>('[data-q]').forEach((d) => { d.hidden = d.dataset.q !== qt.value; });
+    const wEsc = (s: string) => s.replace(/([\\;,:"])/g, '\\$1');
+    const vEsc = (s: string) => s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+    const v = (id: string) => $<HTMLInputElement>(id).value.trim();
+    function payload(): { data: string; note: string } | string {
+      if (qt.value === 'wifi') {
+        const ssid = v('q-ssid'), enc = $<HTMLSelectElement>('q-enc').value, pass = $<HTMLInputElement>('q-pass').value;
+        if (!ssid) return 'Вкажи назву мережі.';
+        if (enc !== 'nopass' && !pass) return 'Вкажи пароль мережі або обери «Без пароля».';
+        return { data: `WIFI:T:${enc};S:${wEsc(ssid)};${enc !== 'nopass' ? `P:${wEsc(pass)};` : ''}${$<HTMLInputElement>('q-hid').checked ? 'H:true;' : ''};`,
+          note: 'У коді є пароль від Wi-Fi. Покажи його гостям, але не публікуй у соцмережах.' };
+      }
+      if (qt.value === 'card') {
+        const n = v('q-name'); if (!n) return 'Вкажи імʼя.';
+        const lines = ['BEGIN:VCARD', 'VERSION:3.0', `N:;${vEsc(n)};;;`, `FN:${vEsc(n)}`];
+        if (v('q-tel')) lines.push(`TEL:${vEsc(v('q-tel'))}`); if (v('q-mail')) lines.push(`EMAIL:${vEsc(v('q-mail'))}`); if (v('q-org')) lines.push(`ORG:${vEsc(v('q-org'))}`);
+        lines.push('END:VCARD'); return { data: lines.join('\r\n'), note: 'Телефон відсканує код і запропонує зберегти контакт.' };
+      }
+      const t = v('q-text'); if (!t) return 'Встав посилання або текст.';
+      return { data: t, note: /^https?:\/\//i.test(t) ? 'Перевір, що посилання веде туди, куди треба, перш ніж друкувати код.' : '' };
+    }
+    $('q-go').onclick = () => {
+      const p = payload(), o = out('qr');
+      if (typeof p === 'string') { o.innerHTML = `<p class="er">${esc(p)}</p>`; return; }
+      try {
+        const q = qrcode(0, 'M'); q.addData(p.data, 'Byte'); q.make();
+        const svg = q.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
+        const n = q.getModuleCount(), cell = 12, m = 4, size = (n + m * 2) * cell;
+        const cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+        const cx = cv.getContext('2d')!; cx.fillStyle = '#fff'; cx.fillRect(0, 0, size, size); cx.fillStyle = '#000';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) cx.fillRect((c + m) * cell, (r + m) * cell, cell, cell);
+        const png = cv.toDataURL('image/png'), svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        o.innerHTML = `<div class="qrbox" role="img" aria-label="QR-код">${svg}</div>${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}
+          <div class="frow"><a class="svcb" href="${png}" download="qr.png">⬇ PNG</a><a class="svcb" href="${svgUrl}" download="qr.svg">⬇ SVG</a></div>`;
+      } catch { o.innerHTML = '<p class="er">Забагато тексту для одного коду. Скороти його.</p>'; }
+    };
+
+    /* ---------- Транслітерація (постанова КМУ №55, 27.01.2010) ---------- */
+    const MAP: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia' };
+    const START: Record<string, string> = { є: 'ye', ї: 'yi', й: 'y', ю: 'yu', я: 'ya' };
+    const APOS = /['’ʼ`‘]/;
+    const isL = (ch: string) => ch.toLowerCase() in MAP;
+    function translit(src: string): string {
+      return src.replace(/[А-ЩЬЮЯЄІЇҐа-щьюяєіїґ'’ʼ`‘]+/g, (word) => {
+        const letters = [...word].filter(isL), caps = letters.length > 1 && letters.every((c) => c === c.toUpperCase());
+        let res = '', first = true, prev = '';
+        for (const ch of word) {
+          if (APOS.test(ch)) continue;
+          const lo = ch.toLowerCase();
+          let t = first && START[lo] ? START[lo] : prev === 'з' && lo === 'г' ? 'gh' : MAP[lo];
+          if (ch !== lo && t) t = caps ? t.toUpperCase() : t[0].toUpperCase() + t.slice(1);
+          else if (caps && t) t = t.toUpperCase();
+          res += t; first = false; prev = lo;
+        }
+        return res;
+      });
+    }
+    const tin = $<HTMLInputElement>('tl-in'), tout = $('tl-out');
+    const drawTl = () => {
+      const r = translit(tin.value);
+      tout.innerHTML = r ? `${esc(r)} <button type="button" class="svcb" id="tl-copy">⧉ КОПІЮВАТИ</button>` : '';
+      const b = document.getElementById('tl-copy'); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(r); b.textContent = '✓ СКОПІЙОВАНО'; } catch { b.textContent = 'виділи і скопіюй вручну'; } };
+    };
+    tin.oninput = drawTl;
+  </script>
+</SubPage>

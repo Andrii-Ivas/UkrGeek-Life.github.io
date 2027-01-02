@@ -1,5 +1,6 @@
 ---
 import SubPage from '../../components/SubPage.astro';
+import PrivacyNote from '../../components/PrivacyNote.astro';
 const KIT: [string, string][] = [
   ['docs', 'Документи і їхні копії: паспорт, ІПН, документи на житло, у файлі від води'],
   ['cash', 'Готівка дрібними купюрами'],
@@ -17,13 +18,23 @@ const KIT: [string, string][] = [
 ---
 <SubPage title="Безпека" path="/services/safety" section="/services" crumb="/services/safety" description="Безкоштовні сервіси UkrGeekLife про безпеку: хвилина мовчання, тривожна валізка, перевірка злитого пароля, очищення фото від геолокації.">
   <h1 class="t">/SERVICES/SAFETY</h1>
-  <p class="me">Тривога, валізка, паролі і фото. Нічого з того, що ти вводиш, не відправляється на цей сайт.</p>
+  <p class="me">Укриття, тривога, валізка, паролі і фото. Нічого з того, що ти вводиш, не відправляється на цей сайт.</p>
   <div class="svc">
 
     <article class="svcc soon" id="alert">
       <header><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><h2>Повітряна тривога у твоїй області</h2><span class="st">СКОРО</span></header>
       <p>Статус тривоги в твоїй області з часом оновлення зʼявиться, щойно буде офіційний ключ до даних alerts.in.ua. Застаріла позначка «тривоги немає» небезпечна, тому до того показую тільки офіційну мапу.</p>
       <a class="svcb" href="https://alerts.in.ua/" target="_blank" rel="noopener noreferrer">↗ МАПА ТРИВОГ</a>
+    </article>
+
+    <article class="svcc wide shl" id="shelter">
+      <header><i class="fa-solid fa-person-shelter" aria-hidden="true"></i><h2>Укриття поруч</h2><span class="st">КАРТА</span></header>
+      <p>Найближчі укриття з OpenStreetMap: відстань, адреса, доступ і чи є пандус, якщо це відомо. Точне місце рахується тільки у твоєму браузері, назовні йде район з точністю близько кілометра.</p>
+      <p class="warn">Дані додають волонтери, тож вони неповні й можуть бути застарілі. Найповніший офіційний перелік у застосунку «Дія»: розділ «Незламність», далі «Укриття». Знайди своє укриття заздалегідь, а не під час тривоги.</p>
+      <div class="frow"><button type="button" class="svcb" id="sh-geo">📍 ЗНАЙТИ БІЛЯ МЕНЕ</button></div>
+      <div class="fx"><label>Або місто (покажу укриття біля центру)<input class="city-q" placeholder="наприклад: Житомир" autocomplete="off"></label>
+        <button type="button" class="svcb city-go">ЗНАЙТИ МІСТО</button><div class="city-list"></div></div>
+      <div class="svco" aria-live="polite"></div>
     </article>
 
     <article class="svcc" id="silence">
@@ -56,10 +67,47 @@ const KIT: [string, string][] = [
       <div class="svco" aria-live="polite"></div>
     </article>
   </div>
+  <PrivacyNote push local={['позначки тривожної валізки і дата перевірки', 'обране місто']} out={[['OpenStreetMap (Overpass API)', 'район для пошуку укриттів з точністю близько 1 км; твоє точне місце лишається в браузері'], ['Open-Meteo', 'назва міста, яке шукаєш'], ['Have I Been Pwned', 'перші 5 символів хешу пароля, сам пароль не покидає пристрій']]} />
   <a class="svc-back" href="/services">← усі сервіси</a> <a class="svc-back" href="/services/notify">сповіщення →</a>
   <script>
-    import { row, esc, loadJSON, saveJSON, kyivNow } from '../../scripts/svc';
+    import { row, esc, loadJSON, saveJSON, kyivNow, cityPicker, geoErr, type City } from '../../scripts/svc';
     const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
+
+    // Укриття поруч: точне місце лишається тут, в Overpass іде тільки округлене до ~1 км
+    const hav = (a: number, b: number, c: number, d: number) => { const R = 6371e3, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+    const dirs = ['пн', 'пн-сх', 'сх', 'пд-сх', 'пд', 'пд-зх', 'зх', 'пн-зх'];
+    const bear = (a: number, b: number, c: number, d: number) => { const r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r), x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r); return dirs[Math.round(((Math.atan2(y, x) / r + 360) % 360) / 45) % 8]; };
+    type El = { lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> };
+    const ACC: Record<string, string> = { yes: 'відкрите', public: 'відкрите', permissive: 'відкрите', customers: 'для відвідувачів закладу', private: 'приватне', no: 'закрите', residents: 'для мешканців будинку', permit: 'за дозволом' };
+    async function shelters(lat: number, lon: number, fromCity: boolean) {
+      const o = out('shelter'); o.innerHTML = '<p class="muted">шукаю укриття…</p>';
+      const qa = Math.round(lat * 100) / 100, qo = Math.round(lon * 100) / 100, R = 2500;
+      const q = `[out:json][timeout:25];(nwr["shelter_type"="bomb_shelter"](around:${R},${qa},${qo});nwr["bunker_type"="bomb_shelter"](around:${R},${qa},${qo}););out center tags 300;`;
+      try {
+        const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: q }), referrerPolicy: 'no-referrer', credentials: 'omit' });
+        if (!r.ok) throw new Error(String(r.status));
+        const els = ((await r.json()).elements || []) as El[];
+        const list = els.map((e) => { const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon; return la == null || lo == null ? null : { la, lo, t: e.tags || {}, d: hav(lat, lon, la, lo) }; })
+          .filter((x): x is { la: number; lo: number; t: Record<string, string>; d: number } => !!x).sort((a, b) => a.d - b.d).slice(0, 15);
+        if (!list.length) { o.innerHTML = '<p class="warn">У радіусі 2,5 км в OpenStreetMap укриттів не позначено. Це не означає, що їх немає: подивись у «Дії» або на сайті своєї громади.</p>'; return; }
+        o.innerHTML = (fromCity ? '<p class="muted">Відстань від центру міста, а не від тебе.</p>' : '<p class="muted">Відстань по прямій від тебе.</p>') + list.map((x) => {
+          const t = x.t, adr = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(', ');
+          const name = t.name || t.description || (adr ? 'Укриття' : 'Укриття без назви');
+          const info = [adr, ACC[t.access] || '', t.wheelchair === 'yes' ? '♿ є доступ' : t.wheelchair === 'limited' ? '♿ частково' : t.wheelchair === 'no' ? '♿ немає доступу' : '', t.capacity ? 'місць: ' + t.capacity : '', t.opening_hours === '24/7' ? 'цілодобово' : ''].filter(Boolean).join(' · ');
+          const dist = x.d < 1000 ? Math.round(x.d / 10) * 10 + ' м' : (x.d / 1000).toFixed(1).replace('.', ',') + ' км';
+          const map = `https://www.openstreetmap.org/?mlat=${x.la.toFixed(5)}&mlon=${x.lo.toFixed(5)}#map=18/${x.la.toFixed(5)}/${x.lo.toFixed(5)}`;
+          return `<div class="row"><span>${esc(name)}${info ? '<br><small>' + esc(info) + '</small>' : ''}</span><b>${dist} ${fromCity ? '' : bear(lat, lon, x.la, x.lo)}<br><a href="${map}" target="_blank" rel="noopener noreferrer">на карті ↗</a></b></div>`;
+        }).join('') + '<p class="muted">Дані © учасники OpenStreetMap, ODbL.</p>';
+      } catch { o.innerHTML = '<p class="er">Сервер OpenStreetMap зараз не відповідає. Спробуй за хвилину або подивись укриття в «Дії».</p>'; }
+    }
+    const shGeo = document.getElementById('sh-geo') as HTMLButtonElement;
+    shGeo.onclick = () => {
+      if (!('geolocation' in navigator)) { out('shelter').innerHTML = '<p class="er">Браузер не вміє визначати місце. Знайди місто вручну.</p>'; return; }
+      shGeo.disabled = true; out('shelter').innerHTML = '<p class="muted">визначаю, де ти…</p>';
+      navigator.geolocation.getCurrentPosition((p) => { shGeo.disabled = false; shelters(p.coords.latitude, p.coords.longitude, false); },
+        (e) => { shGeo.disabled = false; out('shelter').innerHTML = `<p class="er">${esc(geoErr(e))}</p>`; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60e3 });
+    };
+    cityPicker(document.getElementById('shelter')!, (c: City) => shelters(c.lat, c.lon, true));
 
     // Хвилина мовчання
     const nextNine = () => { const n = kyivNow(), t = new Date(n); t.setHours(9, 0, 0, 0); if (t <= n) t.setDate(t.getDate() + 1); return { n, t }; };

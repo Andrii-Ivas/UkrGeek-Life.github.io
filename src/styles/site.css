@@ -1037,3 +1037,18 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .dlist{margin:6px 0;padding-left:18px}.dlist li{margin:4px 0}
 #menu.smenu .smap>div>b{display:flex;align-items:center;min-height:36px;font-size:13px;letter-spacing:.08em;margin-bottom:4px}
 .ytask{margin:auto;display:block}#vvid:has(.ytask){display:flex;align-items:center;justify-content:center}
+/* Блок «Що знає сайт» */
+.pvn{margin:14px 0 4px;border:1px dashed rgba(var(--gr),.45);background:rgba(0,20,6,.35);font-size:.84rem;line-height:1.5}
+.pvn summary{cursor:pointer;padding:10px 12px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;gap:8px;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--hi)}
+.pvn summary:focus-visible{outline:2px solid #ffd500;outline-offset:2px}
+.pvnb{padding:0 12px 10px}.pvnb p{margin:6px 0}.pvnb ul{margin:4px 0 6px;padding-left:18px}.pvnb li{margin:3px 0}
+.svcc .pvn{margin:4px 0 0}
+/* Інструменти */
+.ftime{font:800 clamp(2.4rem,12vw,4rem) 'JetBrains Mono',monospace;color:var(--hi);text-align:center;letter-spacing:.04em;margin:4px 0}
+.fmode{text-align:center;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--lab)}
+.fbar{height:6px;background:rgba(var(--gr),.15)}.fbar i{display:block;height:100%;background:var(--g);width:0;transition:width 1s linear}
+.frow{display:flex;flex-wrap:wrap;gap:8px}
+.qrbox{background:#fff;padding:10px;align-self:flex-start;max-width:100%}.qrbox svg{display:block;width:min(260px,70vw);height:auto}
+.tlout{font:700 1.1rem 'JetBrains Mono',monospace;color:var(--hi);word-break:break-word;min-height:1.6em}
+.shl .row b a{font-weight:400}
+html.pref-still .fbar i{transition:none}

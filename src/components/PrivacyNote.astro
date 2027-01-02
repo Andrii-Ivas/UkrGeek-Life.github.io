@@ -1,0 +1,17 @@
+---
+// Блок «Що знає сайт» під кожним сервісом: що лишається в браузері і що, кому й коли йде назовні.
+interface Props { local?: string[]; out?: [string, string][]; server?: string; push?: boolean; open?: boolean }
+const { local = [], out = [], server = 'Нічого. У сайту немає бази відвідувачів, реклами, лічильників і трекерів.', push = false, open = false } = Astro.props;
+---
+<details class="pvn" open={open}>
+  <summary><i class="fa-solid fa-user-shield" aria-hidden="true"></i> ЩО ЗНАЄ САЙТ</summary>
+  <div class="pvnb">
+    <p><b>Сервер сайту:</b> {server}{push && <> Якщо ввімкнеш <a href="/services/notify">сповіщення</a>, сервер знатиме тільки налаштування для них, і стерти їх можна однією кнопкою.</>}</p>
+    {local.length > 0 && <p><b>Лишається у твоєму браузері:</b> {local.join('; ')}. Стерти можна кнопками на сторінці або очищенням даних сайту в браузері.</p>}
+    {out.length > 0
+      ? <><p><b>Іде назовні тільки після твого натискання:</b></p><ul>{out.map(([who, what]) => <li><b>{who}:</b> {what}</li>)}</ul></>
+      : <p><b>Назовні:</b> нічого з того, що ти вводиш, не йде, усе рахується на твоєму пристрої.</p>}
+    <p class="muted">Смужка під шапкою оновлює погоду, курс і світло, якщо ти вже обрав місто чи чергу. Її можна вимкнути в налаштуваннях сайту.</p>
+    <p class="muted"><a href="/privacy-policy">Політика конфіденційності</a> · <a href="/privacy-policy#cookies" data-privacy>Приватність і кукі</a></p>
+  </div>
+</details>
