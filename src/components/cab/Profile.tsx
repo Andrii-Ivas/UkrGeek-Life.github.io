@@ -41,8 +41,8 @@ export default function Profile({ user }: { user: User }) {
       <Row k="ID акаунта"><button type="button" class="lnk" onClick={copyUid} title="Скопіювати">{user.uid.slice(0, 10)}…</button></Row>
       <Msg m={msg} />
     </Card>
-    <Card icon="fa-eye" h="Твоє око" id="eye">
-      <p>Око показується в шапці на всіх сторінках, поки ти в акаунті. Натисни на нього там, і побачиш своє: черга світла, погода, інтереси, досягнення.</p>
+    <Card icon="fa-eye" h="Твоє око" id="eyecfg">
+      <p>Око показується в шапці на всіх сторінках і в кабінеті, поки ти в акаунті. Натисни на нього в шапці, щоб відкрити кабінет.</p>
       <fieldset class="eyepick"><legend>Колір</legend><div class="eyecol">
         {COLORS.map(([l, c1, c2], i) => <label title={l}><input type="radio" name="eye-c" checked={eye.c === i} onChange={() => upd({ c: i })} /><span style={{ background: i === 9 ? `linear-gradient(${c1} 50%, ${c2} 50%)` : `radial-gradient(${c2}, ${c1})` }} aria-hidden="true" /><span class="sr">{l}</span></label>)}
       </div></fieldset>

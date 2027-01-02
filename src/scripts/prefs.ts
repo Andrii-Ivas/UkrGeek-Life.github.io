@@ -148,6 +148,8 @@ function brandName() {
   });
 }
 brandName();
+// Око-аватар у кнопці кабінету після входу
+{ let on = false; const eyeGo = () => { try { if (on || !localStorage.getItem('ug-user')) return; on = true; import('./eye').then((m) => { const p = () => m.paintHeader(); p(); ['ug-eye', 'ug-synced', 'storage', 'ug-local-change'].forEach((ev) => addEventListener(ev, p)); }); } catch { /* */ } }; eyeGo(); addEventListener('ug-local-change', eyeGo); }
 addEventListener('ug-synced', brandName); addEventListener('storage', brandName); addEventListener('ug-local-change', () => setTimeout(brandName, 50));
 
 // Кабінет: якщо ти увійшов, налаштування синхронізуються між пристроями (модуль вантажиться, коли браузер вільний)

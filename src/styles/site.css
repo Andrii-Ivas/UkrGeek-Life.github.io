@@ -1102,7 +1102,7 @@ html.pref-still .hb-live a.cur{animation:none}
 .eyecol input:checked+span{border-color:#fff;box-shadow:0 0 0 2px var(--g)}
 .eyecol input:focus-visible+span{outline:2px solid var(--w);outline-offset:3px}
 @keyframes eyeblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
-.eyeav.blink .lid{transform-origin:50px 50px;transform-box:view-box;animation:eyeblink 6s infinite}
+.eyeav.eyeblinks .lid{transform-origin:50px 50px;transform-box:view-box;animation:eyeblink 6s infinite}
 html.pref-still .eyeav .lid{animation:none}
 @media (prefers-reduced-motion:reduce){.eyeav .lid{animation:none}}
 @media (max-width:560px){.eyebtn .hk{display:none}.eyepop{position:fixed;left:4vw;right:4vw;top:64px;width:auto}}
@@ -1114,3 +1114,6 @@ html.pref-still .eyeav .lid{animation:none}
 @keyframes arkscan{from{top:0}to{top:93px}}
 html.pref-still .arkc.scan::after{animation:none;display:none}
 .arklog{color:var(--g);font-size:.75rem;margin:10px 0 0;min-height:2.4em}
+.fy-hd{display:flex;align-items:center;gap:12px}
+.fy-hd .eyebig svg{display:block}
+a[data-auth="in"] .eyemini{width:24px;height:24px}

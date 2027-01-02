@@ -7,6 +7,7 @@ import { pers, saveConsent, type Pers } from '../../scripts/consent';
 import { VID, MENU } from '../../data/site';
 import { ACH } from '../../data/ach';
 import { ENERGY0, type Energy } from './calc';
+import { getEye, eyeSVG } from '../../scripts/eye';
 
 type Rec = { k: string; t: string; d: string; href?: string; yt?: [string, string, boolean]; icon: string };
 type Post = { slug: string; title: string; date: string };
@@ -74,7 +75,7 @@ export default function ForYou({ name }: { name: string }) {
   void n;
   const open = async (x: Rec) => { if (x.yt) { const { play } = await import('../../scripts/player'); play({ src: 'yt', id: x.yt[0], title: x.yt[1], href: x.yt[2] ? 'https://www.youtube.com/shorts/' + x.yt[0] : 'https://www.youtube.com/watch?v=' + x.yt[0], short: x.yt[2] }); } };
   return <section class="cab-fy" aria-labelledby="fy-h">
-    <h2 id="fy-h">{hello()}, {name}</h2>
+    <h2 id="fy-h" class="fy-hd"><a href="#t-profile" class="eyebig" title="Налаштувати око" dangerouslySetInnerHTML={{ __html: eyeSVG(getEye(), 48, 'Твоє око: налаштувати') }} /><span>{hello()}, {name}</span></h2>
     {tp.length ? <p class="muted">Підлаштовано під тебе: {tp.map((e) => LABEL[e.id] || e.id).join(', ')}. <a href="#t-mine">Що сайт про мене знає</a></p>
       : p === 'off' ? null : <p class="muted">Профіль інтересів ще порожній: походи сайтом, і добірка стане точнішою.</p>}
     <ul class="cab-fyl">{r.map((x) => <li>

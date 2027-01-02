@@ -56,7 +56,7 @@ export function nickOf(): string {
 export function labelOf(e: Eye, name = nickOf()): string {
   if (e.l === 'none' || !name) return '';
   if (e.l === 'init') return name.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
-  return name.slice(0, 16);
+  return name.slice(0, 40);
 }
 
 let uid = 0;
@@ -83,7 +83,7 @@ export function eyeSVG(e: Eye, size = 72, title = 'Аватар'): string {
     ring: `<circle cx="50" cy="50" r="${ir * 0.4}" fill="none" stroke="#000" stroke-width="${ir * 0.16}"/><circle cx="50" cy="50" r="${ir * 0.12}" fill="#000"/>`
   };
   const irisFill = ua ? `url(#${id}u)` : `url(#${id}g)`;
-  return `<svg class="eyeav${e.b ? ' blink' : ''}" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(title)}">`
+  return `<svg class="eyeav${e.b ? ' eyeblinks' : ''}" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(title)}">`
     + `<defs><radialGradient id="${id}g"><stop offset="0" stop-color="${c2}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="#000"/></radialGradient>`
     + `<linearGradient id="${id}u" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#0057b7"/><stop offset=".5" stop-color="#ffd700"/></linearGradient>`
     + `<clipPath id="${id}c">${eyePath[e.s]}</clipPath></defs>`
@@ -96,11 +96,14 @@ export function eyeSVG(e: Eye, size = 72, title = 'Аватар'): string {
     + `<g fill="none" stroke="${c1}" stroke-opacity=".7" stroke-width="1.4">${eyePath[e.s]}</g></svg>`;
 }
 
-// Шапка: міні-око в кнопці кабінету і підпис, як людина налаштувала
+// Шапка: міні-око замість іконки в кнопці кабінету. Підпис кнопки лишається як був.
 export function paintHeader() {
   let logged = false; try { logged = !!localStorage.getItem('ug-user'); } catch { /* */ }
   if (!logged) return;
-  const e = getEye(), name = nickOf(), lab = labelOf(e, name);
-  document.querySelectorAll<HTMLElement>('[data-eye]').forEach((el) => { el.innerHTML = eyeSVG(e, +(el.dataset.eye || 24) || 24, name ? `Аватар: ${name}` : 'Аватар'); });
-  document.querySelectorAll<HTMLElement>('[data-auth-name]').forEach((el) => { el.textContent = lab ? lab.toUpperCase().slice(0, 14) : ''; el.hidden = !lab; el.dataset.font = e.t; });
+  const e = getEye();
+  document.querySelectorAll<HTMLElement>('a[data-auth="in"]').forEach((a) => {
+    let slot = a.querySelector<HTMLElement>('.eyemini');
+    if (!slot) { slot = document.createElement('span'); slot.className = 'eyemini'; slot.setAttribute('aria-hidden', 'true'); const ic = a.querySelector('i.fa-user-astronaut'); if (ic) ic.replaceWith(slot); else a.prepend(slot); }
+    slot.innerHTML = eyeSVG(e, 24, 'Аватар');
+  });
 }
