@@ -856,7 +856,7 @@ header{background:#000;backdrop-filter:blur(6px)}
 .setr:last-child{border-bottom:0}
 .setr>span{display:flex;flex-direction:column;gap:3px;min-width:0;color:var(--hi);font-weight:700;font-size:15px;line-height:1.25}
 .setr>span small{font-weight:400;font-size:12.5px;color:var(--mut);line-height:1.35}
-.setr .tg{width:112px;min-width:0;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:0;font-size:13px;letter-spacing:.06em}
+.setr .tg{width:112px;min-width:0;padding:0 8px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:0;font-size:13px;letter-spacing:.06em}
 .tg[aria-pressed]{position:relative}
 .tg[aria-pressed]::before{content:"";display:inline-block;vertical-align:-1px;margin-right:8px;flex:none;width:10px;height:10px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
 .tg[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#000}
@@ -899,3 +899,4 @@ header{background:#000;backdrop-filter:blur(6px)}
   .setr{grid-template-columns:1fr;gap:10px}
   .setr .tg{width:100%}
 }
+.pstat{color:var(--mut)}
