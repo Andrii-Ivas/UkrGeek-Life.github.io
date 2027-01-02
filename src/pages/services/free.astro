@@ -6,7 +6,7 @@ type G = { id: number; t: string; w: string; p: string; end: string; u: string; 
 type E = { t: string; u: string; w: string; from: string; to: string };
 type S = { id: number; t: string; pct: number; was: number; now: number; cur: string; end: number; u: string };
 const D = data as unknown as { at: string; games: G[]; loot: G[]; epic: { now: E[]; next: E[] }; steam: S[] };
-const kyiv = (s: string | number) => { const d = new Date(typeof s === 'number' ? s * 1000 : /Z|[+-]\d\d:?\d\d$/.test(s) ? s : s.replace(' ', 'T') + 'Z'); return isNaN(+d) ? '' : d.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
+const kyiv = (s: string | number) => { const d = new Date(typeof s === 'number' ? s * 1000 : /Z|[+-]\d\d:?\d\d$/.test(s) ? s : s.replace(' ', 'T') + 'Z'); return isNaN(+d) ? '' : d.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', ...(d.getUTCFullYear() !== new Date().getUTCFullYear() ? { year: 'numeric' } : {}), hour: '2-digit', minute: '2-digit' }); };
 const money = (c: number, cur: string) => (c / 100).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + ({ UAH: '₴', USD: '$', EUR: '€' }[cur] ?? cur);
 // Платформи для фільтра: ключ у даних GamerPower, підпис
 const PLAT: [string, string][] = [['pc', 'PC'], ['steam', 'Steam'], ['epic', 'Epic'], ['gog', 'GOG'], ['ubisoft', 'Ubisoft'], ['itch', 'itch.io'], ['playstation', 'PlayStation'], ['xbox', 'Xbox'], ['switch', 'Switch'], ['android', 'Android'], ['ios', 'iOS']];
