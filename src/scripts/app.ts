@@ -478,7 +478,7 @@ const gpsDone=c=>{const R=6371,rad=Math.PI/180,dLat=(BASE.lat-c.latitude)*rad,dL
 /* DEEP SCAN */
 const mq=q=>matchMedia(q).matches;
 const codecs=()=>{const v=document.createElement('video');return [['AV1','video/mp4; codecs="av01.0.05M.08"'],['HEVC','video/mp4; codecs="hvc1.1.6.L93.B0"'],['VP9','video/webm; codecs="vp9"'],['H.264','video/mp4; codecs="avc1.42E01E"']].filter(([,t])=>v.canPlayType(t)).map(([n])=>n).join(', ')||'—'};
-$('s-deep').innerHTML=rowsHTML([['VPN / проксі','v-vpn','—'],['До моєї бази (Київ)','v-base','потрібен GPS'],['Висота','v-alt','—'],['Швидкість руху','v-spd','—'],['Компас','v-hdg','—'],['Нахил','v-tilt','—'],['Пінг до сайту','v-ping','—'],['Швидкість завантаження','v-dl','—'],
+$('s-deep').innerHTML=rowsHTML([['VPN / проксі','v-vpn','—'],['До моєї бази (Київ)','v-base','потрібен GPS'],['Висота','v-alt','—'],['Швидкість руху','v-spd','—'],['Компас','v-hdg','—'],['Нахил','v-tilt','—'],['Пінг до сайту','v-ping','—'],['Джитер','v-jit','—'],['Швидкість завантаження','v-dl','—'],['IPv6','v-v6','—'],['Витік WebRTC','v-rtc','—'],
   ['HDR','v-hdr',mq('(dynamic-range: high)')?'так':'ні'],['Колірне охоплення','v-gam',mq('(color-gamut: rec2020)')?'Rec.2020':mq('(color-gamut: p3)')?'Display P3':'sRGB'],['Відеокодеки','v-cod',codecs()],['Розкладка клавіатури','v-kbd','—'],
   ['Зменшення руху','v-rm',mq('(prefers-reduced-motion: reduce)')?'увімкнено':'вимкнено'],['Автоматизація (бот)','v-bot',navigator.webdriver?'так':'ні'],['Вказівник','v-ptr',mq('(pointer: coarse)')?'палець':'миша / тачпад']]);
 if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>{const k=m.get('KeyQ')||'';setv('v-kbd',k==='й'?'українська/російська (ЙЦУКЕН)':k==='a'?'французька (AZERTY)':k==='q'?(m.get('KeyY')==='z'?'німецька (QWERTZ)':'латинська (QWERTY)'):k||'—')}).catch(()=>{});
@@ -493,10 +493,15 @@ $('compass').addEventListener('click',async()=>{if(compassOn)return;const D=wind
     setTimeout(()=>{if(heading==null&&$('v-tilt').textContent==='—'){setv('v-hdg','датчики не відповідають (компʼютер?)','off')}},2500)}catch(e){setv('v-hdg','недоступно','off')}});
 $('speed').addEventListener('click',async()=>{const b=$('speed');b.disabled=true;setv('v-ping','міряю…');setv('v-dl','…');
   try{const pings=[];for(let i=0;i<4;i++){const t=performance.now();await fetch('/favicon.ico?p='+Date.now()+i,{cache:'no-store'});pings.push(performance.now()-t)}
-    pings.sort((a,b)=>a-b);setv('v-ping',Math.round(pings[1])+' мс','hot');
+    const jit=pings.slice(1).reduce((a,x,i)=>a+Math.abs(x-pings[i]),0)/(pings.length-1);setv('v-jit',Math.round(jit)+' мс','hot');pings.sort((a,b)=>a-b);setv('v-ping',Math.round(pings[1])+' мс','hot');
     const t=performance.now();const r=await fetch('/speed.bin?t='+Date.now(),{cache:'no-store'});const buf=await r.arrayBuffer();const sec=(performance.now()-t)/1000;
     setv('v-dl',(buf.byteLength*8/sec/1e6).toFixed(1)+' Мбіт/с ('+(buf.byteLength/1048576).toFixed(1)+' МБ за '+sec.toFixed(2)+' с)','hot')}
   catch(e){setv('v-dl','не вдалося','off')}b.disabled=false});
+$('rtc')?.addEventListener('click',async()=>{const b=$('rtc');b.disabled=true;setv('v-rtc','перевіряю…');setv('v-v6','…');
+  try{const {webrtcIPs,publicIP}=await import('./net');const [w,p]=await Promise.all([webrtcIPs(),publicIP()]);const site=[p.v4,p.v6].filter(Boolean);
+    setv('v-v6',p.v6?'є':'немає',p.v6?'hot':'');const extra=w.pub.filter(x=>!site.includes(x));
+    setv('v-rtc',!w.pub.length?'WebRTC адресу не показує':extra.length?'можливий: '+extra.join(', '):'немає',extra.length?'off':'hot')}
+  catch(e){setv('v-rtc','не вдалося','off')}b.disabled=false});
 $('gps').addEventListener('click',()=>{if(!navigator.geolocation){setv('v-gps','не підтримується','off');return}setv('v-gps','запит дозволу…');
   try{navigator.geolocation.getCurrentPosition(p=>{setv('v-gps',p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4)+' ±'+Math.round(p.coords.accuracy)+' м','hot');gpsDone(p.coords)},err=>setv('v-gps',err.code===1?'доступ заборонено':'недоступно','off'),{enableHighAccuracy:true,timeout:10000})}catch(e){setv('v-gps','недоступно','off')}});
 (()=>{let s=ua+screen.width+screen.height+screen.colorDepth+tz+(navigator.languages||[]).join()+navigator.hardwareConcurrency+gpu;

@@ -1,0 +1,249 @@
+---
+import SubPage from '../../components/SubPage.astro';
+import PrivacyNote from '../../components/PrivacyNote.astro';
+---
+<SubPage title="Мережа" path="/services/net" section="/services" crumb="/services/net" description="Безкоштовні мережеві утиліти UkrGeekLife: швидкість інтернету, пінг і джитер, якість для дзвінків та ігор, IP і IPv6, витік WebRTC, DNS, Whois, калькулятор підмереж, стабільність звʼязку.">
+  <h1 class="t">/SERVICES/NET</h1>
+  <p class="me">Швидкість, пінг, адреси і DNS. Кожен тест запускається тільки після натискання, а результати нікуди не зберігаються.</p>
+  <div class="svc">
+
+    <article class="svcc wide" id="speed">
+      <header><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><h2>Швидкість інтернету</h2><span class="st">ТЕСТ</span></header>
+      <p>Пінг до сайту, завантаження з сайту в чотири потоки і вивантаження на сервер сайту. Тест триває близько 20 секунд і може витратити до 100 МБ мобільного трафіку.</p>
+      <div class="frow"><button type="button" class="svcb" id="sp-go">▶ ПОЧАТИ ТЕСТ</button></div>
+      <div class="ftime" id="sp-big" aria-hidden="true">—</div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="ping">
+      <header><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i><h2>Пінг і джитер</h2><span class="st">ЗАТРИМКА</span></header>
+      <p>По 10 запитів до трьох серверів: цей сайт, Cloudflare і Google. Джитер показує, наскільки стрибає затримка.</p>
+      <button type="button" class="svcb" id="pg-go">▶ ВИМІРЯТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="bloat">
+      <header><i class="fa-solid fa-headset" aria-hidden="true"></i><h2>Якість для дзвінків та ігор</h2><span class="st">НАВАНТАЖЕННЯ</span></header>
+      <p>Міряє пінг у спокої, а потім під час завантаження. Якщо під навантаженням він сильно росте, дзвінки й ігри лагатимуть, коли хтось удома качає файли.</p>
+      <button type="button" class="svcb" id="bl-go">▶ ПЕРЕВІРИТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="ip">
+      <header><i class="fa-solid fa-network-wired" aria-hidden="true"></i><h2>Мій IP і IPv6</h2><span class="st">АДРЕСА</span></header>
+      <p>Твоя публічна адреса IPv4, чи є IPv6, і провайдер. Адресу питаю в ipify, провайдера в ipapi.co.</p>
+      <button type="button" class="svcb" id="ip-go">▶ ПОКАЗАТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="leak">
+      <header><i class="fa-solid fa-user-secret" aria-hidden="true"></i><h2>Витік WebRTC</h2><span class="st">VPN</span></header>
+      <p>Чи не видає браузер твою справжню адресу через WebRTC, коли увімкнено VPN. Порівнює адресу, яку бачить сервер STUN від Google, з адресою для сайтів.</p>
+      <button type="button" class="svcb" id="lk-go">▶ ПЕРЕВІРИТИ</button>
+      <div class="svco" aria-live="polite"></div>
+      <p class="muted">Витік DNS у браузері надійно не перевірити: для цього потрібен окремий DNS-сервер. Найпростіше ввімкнути в браузері безпечний DNS (DNS over HTTPS).</p>
+    </article>
+
+    <article class="svcc" id="dns">
+      <header><i class="fa-solid fa-signs-post" aria-hidden="true"></i><h2>DNS-запит</h2><span class="st">DNS</span></header>
+      <p>Записи будь-якого домену через DNS over HTTPS від Cloudflare, запасний Google.</p>
+      <form class="fx" id="dn-f"><label>Домен<input id="dn-d" autocomplete="off" spellcheck="false" placeholder="ukrgeek-life.pp.ua" maxlength="253"></label>
+        <label>Тип запису<select id="dn-t"><option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option><option>CAA</option><option>SOA</option></select></label>
+        <button type="submit" class="svcb">▶ ЗАПИТАТИ</button></form>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="whois">
+      <header><i class="fa-solid fa-id-card" aria-hidden="true"></i><h2>Whois домену</h2><span class="st">RDAP</span></header>
+      <p>Реєстратор, дати реєстрації й закінчення, статус і DNS-сервери через RDAP, сучасну заміну Whois. Деякі зони, зокрема .ua, RDAP поки не віддають.</p>
+      <form class="fx" id="wh-f"><label>Домен<input id="wh-d" autocomplete="off" spellcheck="false" placeholder="example.com" maxlength="253"></label>
+        <button type="submit" class="svcb">▶ ЗНАЙТИ</button></form>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="subnet">
+      <header><i class="fa-solid fa-sitemap" aria-hidden="true"></i><h2>Калькулятор підмереж</h2><span class="st">IPv4 · IPv6</span></header>
+      <p>Мережа, маска, перша й остання адреса, кількість хостів. Рахується тут, без мережі.</p>
+      <div class="fx"><label>Адреса з префіксом<input id="sn-in" autocomplete="off" spellcheck="false" placeholder="192.168.1.10/24 або 2001:db8::1/48" maxlength="60"></label></div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="dltime">
+      <header><i class="fa-solid fa-download" aria-hidden="true"></i><h2>Час завантаження файлу</h2><span class="st">КАЛЬКУЛЯТОР</span></header>
+      <p>Скільки качатиметься гра чи фільм. Швидкість підставиться сама після тесту швидкості.</p>
+      <div class="fx"><div class="two">
+        <label>Розмір<input id="dt-size" type="number" min="0" step="any" value="50" inputmode="decimal"></label>
+        <label>Одиниця<select id="dt-unit"><option value="1e9">ГБ</option><option value="1e6">МБ</option><option value="1e12">ТБ</option></select></label>
+        <label>Швидкість, Мбіт/с<input id="dt-speed" type="number" min="0" step="any" value="100" inputmode="decimal"></label>
+      </div></div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc wide" id="stab">
+      <header><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><h2>Стабільність звʼязку</h2><span class="st">МОНІТОР</span></header>
+      <p>Кожні 2 секунди перевіряє звʼязок із сайтом і малює графік затримки. Червоне означає обрив. Зручно, щоб зрозуміти, чи падає інтернет при відключеннях світла.</p>
+      <div class="fx"><div class="two"><label>Тривалість<select id="st-min"><option value="1">1 хвилина</option><option value="3" selected>3 хвилини</option><option value="10">10 хвилин</option><option value="30">30 хвилин</option></select></label></div></div>
+      <div class="frow"><button type="button" class="svcb" id="st-go">▶ СТАРТ</button></div>
+      <svg id="st-svg" class="stsvg" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Графік затримки"></svg>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+  </div>
+  <PrivacyNote local={[]} out={[['Цей сайт (GitHub Pages)', 'запити для пінгу, стабільності й завантаження'], ['Сервер сайту на Vercel', 'випадкові байти для тесту вивантаження, які одразу викидаються'], ['Cloudflare і Google', 'порожні запити для пінгу; Cloudflare або Google також отримують домен, який ти перевіряєш у DNS'], ['ipify і ipapi.co', 'тільки в картці «Мій IP»'], ['STUN-сервер Google', 'тільки в перевірці витоку WebRTC'], ['rdap.org і реєстр зони', 'домен, який шукаєш у Whois']]} server="Нічого не зберігає. Тест вивантаження рахує байти і забуває їх." />
+  <a class="svc-back" href="/services">← усі сервіси</a>
+  <script>
+    import { esc, row } from '../../scripts/svc';
+    import { pingSeries, pingOnce, download, upload, webrtcIPs, publicIP, dns, rdap, ipv4, ipv6, stats } from '../../scripts/net';
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
+    const ms = (x: number) => Math.round(x) + ' мс';
+    const mbps = (x: number) => (x >= 100 ? Math.round(x) : x.toFixed(1)).toString().replace('.', ',') + ' Мбіт/с';
+    const busy = (b: HTMLButtonElement, on: boolean, t?: string) => { b.disabled = on; if (t) b.textContent = t; };
+
+    /* Швидкість */
+    $('sp-go').onclick = async () => {
+      const b = $<HTMLButtonElement>('sp-go'), big = $('sp-big'), o = out('speed'); busy(b, true, '… ТЕСТУЮ');
+      let res = '';
+      try {
+        big.textContent = 'пінг…';
+        const p = await pingSeries('/favicon.ico', 8, 100);
+        res += row('Пінг до сайту', ms(p.med)) + row('Джитер', ms(p.jitter));
+        o.innerHTML = res;
+        const d = await download(8000, (v) => { big.textContent = '⬇ ' + mbps(v); });
+        res += row('Завантаження', mbps(d.mbps)); o.innerHTML = res;
+        ($('dt-speed') as HTMLInputElement).value = d.mbps.toFixed(1); drawDt();
+        try { const u = await upload(6000, (v) => { big.textContent = '⬆ ' + mbps(v); }); res += row('Вивантаження', mbps(u.mbps)); }
+        catch { res += row('Вивантаження', '<span class="muted">сервер тесту зараз недоступний</span>'); }
+        big.textContent = '⬇ ' + mbps(d.mbps);
+        const verdict = d.mbps >= 100 ? 'вистачить на 4K, ігри і кілька пристроїв одночасно' : d.mbps >= 25 ? 'вистачить на відео у Full HD, дзвінки й ігри' : d.mbps >= 5 ? 'вистачить на дзвінки і відео в середній якості' : 'повільно: навіть відеодзвінки можуть переривати';
+        o.innerHTML = res + `<p class="muted">Швидкість ${esc(verdict)}. Через Wi-Fi вона зазвичай нижча, ніж по кабелю.</p>`;
+      } catch { o.innerHTML = res + '<p class="er">Тест перервався. Перевір звʼязок і спробуй ще раз.</p>'; big.textContent = '—'; }
+      busy(b, false, '↻ ЩЕ РАЗ');
+    };
+
+    /* Пінг і джитер */
+    const TARGETS: [string, string][] = [['Цей сайт', '/favicon.ico'], ['Cloudflare', 'https://www.cloudflare.com/favicon.ico'], ['Google', 'https://www.google.com/generate_204']];
+    $('pg-go').onclick = async () => {
+      const b = $<HTMLButtonElement>('pg-go'), o = out('ping'); busy(b, true, '… МІРЯЮ'); let html = '';
+      for (const [n, u] of TARGETS) {
+        o.innerHTML = html + `<p class="muted">${esc(n)}…</p>`;
+        const s = await pingSeries(u, 10, 120);
+        html += row(n, s.loss >= 1 ? '<span class="er">не відповідає</span>' : `${ms(s.med)} · джитер ${ms(s.jitter)}${s.loss > 0 ? ` · втрати ${Math.round(s.loss * 100)}%` : ''}`);
+      }
+      o.innerHTML = html + '<p class="muted">До 50 мс чудово для ігор, до 100 мс добре для дзвінків. Джитер понад 30 мс дає заїкання голосу.</p>';
+      busy(b, false, '↻ ЩЕ РАЗ');
+    };
+
+    /* Bufferbloat */
+    $('bl-go').onclick = async () => {
+      const b = $<HTMLButtonElement>('bl-go'), o = out('bloat'); busy(b, true, '… МІРЯЮ');
+      try {
+        o.innerHTML = '<p class="muted">пінг у спокої…</p>';
+        const idle = await pingSeries('/favicon.ico', 8, 150);
+        o.innerHTML = row('У спокої', ms(idle.med)) + '<p class="muted">навантажую канал…</p>';
+        const ac = new AbortController(); const load = download(9000, undefined, 60 * 1048576, ac.signal);
+        await new Promise((r) => setTimeout(r, 1500));
+        const xs: (number | null)[] = []; for (let i = 0; i < 10; i++) { xs.push(await pingOnce('/favicon.ico', 3000)); await new Promise((r) => setTimeout(r, 300)); }
+        ac.abort(); await load.catch(() => {});
+        const busyS = stats(xs), add = Math.max(0, busyS.med - idle.med);
+        const g = add < 5 ? ['A+', 'ідеально'] : add < 30 ? ['A', 'добре для ігор і дзвінків'] : add < 60 ? ['B', 'дзвінки нормальні, в іграх можливі лаги'] : add < 200 ? ['C', 'лаги, коли хтось качає'] : ['D', 'сильні лаги під навантаженням'];
+        o.innerHTML = row('У спокої', ms(idle.med)) + row('Під навантаженням', ms(busyS.med)) + row('Оцінка', `<b>${g[0]}</b> · ${esc(g[1])}`) +
+          (add >= 60 ? '<p class="muted">Допомагає функція SQM або QoS у налаштуваннях роутера, або кабель замість Wi-Fi.</p>' : '');
+      } catch { o.innerHTML = '<p class="er">Тест перервався. Спробуй ще раз.</p>'; }
+      busy(b, false, '↻ ЩЕ РАЗ');
+    };
+
+    /* IP */
+    $('ip-go').onclick = async () => {
+      const b = $<HTMLButtonElement>('ip-go'), o = out('ip'); busy(b, true, '… ДИВЛЮСЬ');
+      const { v4, v6 } = await publicIP();
+      let org = '';
+      try { const r = await fetch('https://ipapi.co/json/', { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (r.ok) { const d = await r.json(); org = [d.org, d.city, d.country_name].filter(Boolean).join(' · '); } } catch { /* без провайдера */ }
+      o.innerHTML = row('IPv4', v4 ? esc(v4) : '—') + row('IPv6', v6 ? esc(v6) : 'немає') + row('Провайдер і місто', org ? esc(org) : '—') +
+        `<p class="muted">${v6 ? 'IPv6 працює.' : 'IPv6 не працює. Для більшості сайтів це не проблема.'} Місто визначається за базою адрес і часто неточне.</p>`;
+      busy(b, false, '↻ ОНОВИТИ');
+    };
+
+    /* WebRTC */
+    $('lk-go').onclick = async () => {
+      const b = $<HTMLButtonElement>('lk-go'), o = out('leak'); busy(b, true, '… ПЕРЕВІРЯЮ');
+      try {
+        const [w, p] = await Promise.all([webrtcIPs(), publicIP()]);
+        const site = [p.v4, p.v6].filter(Boolean);
+        const extra = w.pub.filter((x) => !site.includes(x));
+        o.innerHTML = row('Адреса для сайтів', site.length ? esc(site.join(', ')) : '—') + row('Адреса через WebRTC', w.pub.length ? esc(w.pub.join(', ')) : 'не видно') + row('Локальні адреси', w.local.length ? esc(w.local.join(', ')) : 'приховано') +
+          (extra.length ? '<p class="warn"><b>Можливий витік:</b> WebRTC показує іншу адресу, ніж бачать сайти. Якщо увімкнено VPN, заборони WebRTC у налаштуваннях VPN або браузера.</p>' : '<p class="ok"><b>Витоку не видно.</b> WebRTC показує ту саму адресу, що й сайти.</p>');
+      } catch { o.innerHTML = '<p class="er">Браузер не дав запустити WebRTC. Це теж добре для приватності.</p>'; }
+      busy(b, false, '↻ ЩЕ РАЗ');
+    };
+
+    /* DNS */
+    const cleanDomain = (s: string) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/?#].*$/, '').replace(/\.$/, '');
+    const okDomain = (s: string) => /^(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z0-9-]{2,63}$/i.test(s) || /^xn--/.test(s);
+    $('dn-f').addEventListener('submit', async (e) => {
+      e.preventDefault(); const o = out('dns'), d = cleanDomain(($('dn-d') as HTMLInputElement).value), t = ($('dn-t') as HTMLSelectElement).value;
+      if (!okDomain(d)) { o.innerHTML = '<p class="er">Введи домен, наприклад example.com.</p>'; return; }
+      o.innerHTML = '<p class="muted">запитую…</p>';
+      try {
+        const r = await dns(d, t);
+        o.innerHTML = r.status === 3 ? '<p class="er">Такого домену не існує.</p>' : r.ans.length ? r.ans.map((a) => row(`TTL ${a.TTL} с`, esc(a.data))).join('') : `<p class="muted">Записів ${esc(t)} немає.</p>`;
+      } catch { o.innerHTML = '<p class="er">DNS-сервери не відповіли. Спробуй ще раз.</p>'; }
+    });
+
+    /* Whois */
+    $('wh-f').addEventListener('submit', async (e) => {
+      e.preventDefault(); const o = out('whois'), d = cleanDomain(($('wh-d') as HTMLInputElement).value);
+      if (!okDomain(d)) { o.innerHTML = '<p class="er">Введи домен, наприклад example.com.</p>'; return; }
+      o.innerHTML = '<p class="muted">шукаю…</p>';
+      try {
+        const r = await rdap(d);
+        if (!r) { o.innerHTML = '<p class="muted">Домен не знайдено. Можливо, він вільний або ця зона не підтримує RDAP.</p>'; return; }
+        const ev = (a: string) => { const x = r.events?.find((e2) => e2.eventAction === a); return x ? new Date(x.eventDate).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'; };
+        const reg = r.entities?.find((x) => x.roles?.includes('registrar'));
+        const regName = reg?.vcardArray?.[1]?.find((v) => v[0] === 'fn')?.[3] || '—';
+        o.innerHTML = row('Домен', esc(r.ldhName || d)) + row('Реєстратор', esc(regName)) + row('Зареєстровано', ev('registration')) + row('Оплачено до', ev('expiration')) +
+          row('Статус', esc((r.status || []).join(', ') || '—')) + row('DNS-сервери', esc((r.nameservers || []).map((n) => n.ldhName.toLowerCase()).join(', ') || '—')) +
+          '<p class="muted">Дані власника зазвичай приховані за правилами захисту персональних даних.</p>';
+      } catch { o.innerHTML = '<p class="er">Реєстр цієї зони не відповів або не підтримує RDAP.</p>'; }
+    });
+
+    /* Підмережі */
+    $('sn-in').addEventListener('input', () => {
+      const v = ($('sn-in') as HTMLInputElement).value, o = out('subnet');
+      if (!v.trim()) { o.innerHTML = ''; return; }
+      if (v.includes(':')) {
+        const r = ipv6(v); o.innerHTML = r ? row('Мережа', esc(r.net)) + row('Адрес у мережі', esc(r.count)) + row('Підмереж /64', esc(r.subnets64)) : '<p class="er">Невірна адреса IPv6.</p>';
+      } else {
+        const r = ipv4(v);
+        o.innerHTML = r ? row('Мережа', r.net) + row('Маска', r.mask) + row('Wildcard', r.wildcard) + row('Перша адреса', r.first) + row('Остання адреса', r.last) + row('Broadcast', r.bc) + row('Хостів', r.hosts.toLocaleString('uk-UA')) + row('Тип', esc(r.kind)) : '<p class="er">Невірна адреса IPv4. Приклад: 192.168.1.10/24</p>';
+      }
+    });
+
+    /* Час завантаження */
+    function drawDt() {
+      const size = parseFloat(($('dt-size') as HTMLInputElement).value) || 0, unit = +($('dt-unit') as HTMLSelectElement).value, sp = parseFloat(($('dt-speed') as HTMLInputElement).value) || 0, o = out('dltime');
+      if (!size || !sp) { o.innerHTML = ''; return; }
+      const sec = (size * unit * 8) / (sp * 1e6), h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60);
+      o.innerHTML = `<p class="big">${h ? h + ' год ' : ''}${h || m ? m + ' хв ' : ''}${!h ? s + ' с' : ''}</p><p class="muted">Це в ідеалі. Насправді через Wi-Fi і навантаження сервера може бути на 10–30% довше.</p>`;
+    }
+    ['dt-size', 'dt-unit', 'dt-speed'].forEach((id) => $(id).addEventListener('input', drawDt)); drawDt();
+
+    /* Стабільність */
+    let stTimer = 0;
+    $('st-go').onclick = () => {
+      const b = $<HTMLButtonElement>('st-go'), svg = $('st-svg'), o = out('stab');
+      if (stTimer) { clearInterval(stTimer); stTimer = 0; busy(b, false, '▶ СТАРТ'); return; }
+      const total = +($('st-min') as HTMLSelectElement).value * 30, pts: (number | null)[] = [];
+      busy(b, false, '■ СТОП');
+      const draw = () => {
+        const W = 600, H = 120, max = Math.max(200, ...pts.filter((x): x is number => x != null)), dx = W / Math.max(1, total - 1);
+        let bars = '', line = '';
+        pts.forEach((p, i) => { const x = i * dx; if (p == null) bars += `<rect x="${(x - dx / 2).toFixed(1)}" y="0" width="${Math.max(2, dx).toFixed(1)}" height="${H}" fill="rgba(255,60,60,.55)"/>`; else line += `${line ? 'L' : 'M'}${x.toFixed(1)},${(H - (p / max) * (H - 8)).toFixed(1)}`; });
+        svg.innerHTML = bars + (line ? `<path d="${line}" fill="none" stroke="currentColor" stroke-width="2"/>` : '');
+        const s = stats(pts), fails = pts.filter((x) => x == null).length;
+        o.innerHTML = row('Перевірок', `${pts.length} з ${total}`) + row('Обривів', fails ? `<span class="er">${fails}</span>` : '0') + row('Затримка', pts.length > fails ? `${ms(s.med)} · джитер ${ms(s.jitter)}` : '—') + row('Зараз', navigator.onLine ? 'онлайн' : '<span class="er">офлайн</span>');
+      };
+      const tick = async () => { pts.push(navigator.onLine ? await pingOnce('/favicon.ico', 1800) : null); draw(); if (pts.length >= total) { clearInterval(stTimer); stTimer = 0; busy(b, false, '↻ ЩЕ РАЗ'); } };
+      tick(); stTimer = window.setInterval(tick, 2000);
+    };
+  </script>
+</SubPage>

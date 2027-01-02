@@ -15,8 +15,8 @@ import LeilaEye from './LeilaEye.astro';
       <p class="honest" id="netnote">Скан мережі питає твою адресу й провайдера в ipapi.co, тому тільки після натискання.</p>
       <div id="gmap" hidden></div></div>
     <div class="box"><span class="lab">DEEP SCAN · З ТВОГО ДОЗВОЛУ</span><div class="rows" id="s-deep"></div>
-      <div class="tgs"><button class="tg" id="compass" type="button"><i class="fa-solid fa-compass"></i> КОМПАС І НАХИЛ</button><button class="tg" id="speed" type="button"><i class="fa-solid fa-gauge-high"></i> ШВИДКІСТЬ</button></div>
-      <p class="honest">Компас і нахил беруться з датчиків телефона, швидкість міряється завантаженням файлу з цього сайту. Нічого не зберігається і нікуди не відправляється.</p></div>
+      <div class="tgs"><button class="tg" id="compass" type="button"><i class="fa-solid fa-compass"></i> КОМПАС І НАХИЛ</button><button class="tg" id="speed" type="button"><i class="fa-solid fa-gauge-high"></i> ШВИДКІСТЬ</button><button class="tg" id="rtc" type="button"><i class="fa-solid fa-user-secret"></i> ВИТІК WEBRTC</button></div>
+      <p class="honest">Компас і нахил беруться з датчиків телефона, швидкість міряється завантаженням файлу з цього сайту. Перевірка витоку WebRTC питає STUN-сервер Google і ipify. Нічого не зберігається. <a href="/services/net">Більше мережевих тестів →</a></p></div>
     <div class="box"><span class="lab">DEVICE</span><div class="rows" id="s-dev"></div><p class="honest">Це бачить будь-який сайт, який ти відкриваєш. Я нічого не зберігаю і не стежу за тобою між візитами.</p></div>
     <div class="box"><span class="lab">BEHAVIOUR · LIVE</span><div class="rows" id="s-live"></div>
       <div class="fp" id="fp">--------</div><div class="c" style="font-size:12px">відбиток цього браузера (canvas + WebGL + шрифти): рахується тут, нікуди не йде</div>

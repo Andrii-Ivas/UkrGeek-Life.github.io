@@ -71,6 +71,7 @@ export const PAGES: Page[] = [
 // Швидкі посилання на сервіси: меню на сторінках і стрічка
 export const SVC_LINKS: { href: string; n: string; icon: string }[] = [
   { href: '/services/free', n: 'Халява в іграх', icon: 'fa-gift' },
+  { href: '/services/net', n: 'Мережа і швидкість', icon: 'fa-gauge-high' },
   { href: '/services/energy', n: 'Енергія і світло', icon: 'fa-bolt' },
   { href: '/services/weather', n: 'Погода і бурі', icon: 'fa-cloud-sun' },
   { href: '/services/safety', n: 'Безпека і укриття', icon: 'fa-shield-halved' },
