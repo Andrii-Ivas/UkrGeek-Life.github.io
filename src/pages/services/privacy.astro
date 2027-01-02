@@ -1,0 +1,248 @@
+---
+import SubPage from '../../components/SubPage.astro';
+const HYG: [string, string][] = [
+  ['2fa', 'Двофакторний вхід у Google, Facebook, Instagram і банківських застосунках'],
+  ['tg', 'У Telegram хмарний пароль (двоетапна перевірка) і перевірені активні сеанси'],
+  ['pm', 'Менеджер паролів і різні паролі на кожному сайті'],
+  ['upd', 'Оновлені система і браузер на телефоні та компʼютері'],
+  ['backup', 'Резервна копія фото і документів'],
+  ['perms', 'Перевірено, яким застосункам дозволено геолокацію, камеру і мікрофон'],
+  ['camgeo', 'Камера телефона не записує геолокацію у фото'],
+  ['block', 'Блокувальник реклами і трекерів у браузері'],
+  ['locate', 'Вимкнена або почищена історія місцезнаходжень у Google'],
+  ['sim', 'PIN-код на SIM-карті'],
+  ['opsec', 'Я не публікую фото й відео роботи ППО, наслідків ударів і позицій військових'],
+  ['phish', 'Я не вводжу дані картки за посиланнями з повідомлень про «виплати» і «допомогу»'],
+];
+const EXT: [string, string, string][] = [
+  ['Have I Been Pwned', 'Чи є твоя пошта у злитих базах', 'https://haveibeenpwned.com/'],
+  ['Tor Browser', 'Анонімний браузер', 'https://www.torproject.org/'],
+  ['Signal', 'Месенджер із наскрізним шифруванням', 'https://signal.org/'],
+  ['Bitwarden', 'Безкоштовний менеджер паролів', 'https://bitwarden.com/'],
+  ['uBlock Origin', 'Блокувальник реклами і трекерів', 'https://ublockorigin.com/'],
+];
+---
+<SubPage title="Приватність" path="/services/privacy" section="/services" crumb="/services/privacy" description="Безкоштовні інструменти приватності UkrGeekLife: очищення посилань від трекерів, перевірка фішингу, метадані і розмиття фото, генератор паролів, шифрування тексту. Усе працює в браузері.">
+  <h1 class="t">/SERVICES/PRIVACY</h1>
+  <p class="me">Інструменти, щоб менше залишати слідів в інтернеті. Усе рахується у твоєму браузері: посилання, фото, паролі й тексти нікуди не відправляються.</p>
+  <div class="svc">
+
+    <article class="svcc" id="cl">
+      <header><i class="fa-solid fa-link-slash" aria-hidden="true"></i><h2>Очистити посилання від трекерів</h2><span class="st">ІНСТРУМЕНТ</span></header>
+      <p>Прибирає мітки стеження (utm, fbclid, gclid, si та інші) і розгортає переадресації Google, Facebook, Instagram, YouTube. Можна вставити кілька посилань, по одному в рядку.</p>
+      <div class="fx"><label>Посилання<textarea id="cl-in" rows="3" spellcheck="false" placeholder="https://..."></textarea></label></div>
+      <button type="button" class="svcb" id="cl-go">▶ ОЧИСТИТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="chk">
+      <header><i class="fa-solid fa-fish-fins" aria-hidden="true"></i><h2>Перевірити підозріле посилання</h2><span class="st">ІНСТРУМЕНТ</span></header>
+      <p>Шукає ознаки фішингу: підробні назви банків, змішані літери, IP замість назви, приховані переадресації. Сайт не відкриваю, лише розбираю адресу.</p>
+      <div class="fx"><label>Посилання з повідомлення<input id="chk-in" type="text" inputmode="url" spellcheck="false" placeholder="privatbank-viplata.top/..."></label></div>
+      <button type="button" class="svcb" id="chk-go">▶ ПЕРЕВІРИТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="meta">
+      <header><i class="fa-solid fa-magnifying-glass-location" aria-hidden="true"></i><h2>Що видає твоє фото</h2><span class="st">ФОТО</span></header>
+      <p>Показує, що записано у фото: координати, телефон, дату зйомки. Можна одразу зберегти копію без цих даних.</p>
+      <div class="fx"><label>Фото JPG<input id="meta-in" type="file" accept="image/jpeg"></label></div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="blur">
+      <header><i class="fa-solid fa-user-secret" aria-hidden="true"></i><h2>Сховати обличчя і номери</h2><span class="st">ФОТО</span></header>
+      <p>Обведи пальцем чи мишею обличчя, номер авто, адресу або вивіску, і ця частина сховається. Готове фото зберігається без метаданих.</p>
+      <div class="fx">
+        <label>Фото<input id="bl-in" type="file" accept="image/*"></label>
+        <label>Як ховати<select id="bl-mode"><option value="px">Пікселі</option><option value="bar">Чорна смуга</option></select></label>
+      </div>
+      <div class="blw" hidden><canvas id="bl-c" aria-label="Фото для редагування: обведи ділянку, щоб сховати її"></canvas></div>
+      <div class="row bl-btns" hidden><button type="button" class="svcb" id="bl-undo">↶ СКАСУВАТИ</button><button type="button" class="svcb" id="bl-all">РОЗМИТИ ВСЕ</button><button type="button" class="svcb" id="bl-save">⬇ ЗБЕРЕГТИ</button></div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="gen">
+      <header><i class="fa-solid fa-dice" aria-hidden="true"></i><h2>Генератор паролів</h2><span class="st">ІНСТРУМЕНТ</span></header>
+      <p>Випадковий пароль або фраза з українських слів. Фразу легше запамʼятати, а зламати не легше.</p>
+      <div class="fx">
+        <div class="two">
+          <label>Тип<select id="g-type"><option value="pw">Пароль</option><option value="ph">Фраза зі слів</option></select></label>
+          <label>Довжина<input id="g-len" type="number" min="4" max="64" value="20" inputmode="numeric"></label>
+        </div>
+        <div class="g-pw">
+          <label class="chk"><input type="checkbox" id="g-up" checked> Великі літери</label>
+          <label class="chk"><input type="checkbox" id="g-dg" checked> Цифри</label>
+          <label class="chk"><input type="checkbox" id="g-sy" checked> Символи</label>
+          <label class="chk"><input type="checkbox" id="g-ns" checked> Без схожих (0 і O, 1 і l)</label>
+        </div>
+      </div>
+      <button type="button" class="svcb" id="g-go">▶ ЗГЕНЕРУВАТИ</button>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="enc">
+      <header><i class="fa-solid fa-lock" aria-hidden="true"></i><h2>Зашифрувати текст паролем</h2><span class="st">ІНСТРУМЕНТ</span></header>
+      <p>Шифр AES-256. Зашифрований текст можна надіслати будь-де, а прочитає його лише той, хто знає пароль. Пароль передай іншим способом.</p>
+      <div class="fx">
+        <label>Текст або шифр<textarea id="e-in" rows="4" spellcheck="false"></textarea></label>
+        <label>Пароль<input id="e-pw" type="password" autocomplete="off"></label>
+      </div>
+      <div class="row"><button type="button" class="svcb" id="e-enc">🔒 ЗАШИФРУВАТИ</button><button type="button" class="svcb" id="e-dec">🔓 РОЗШИФРУВАТИ</button></div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="hyg">
+      <header><i class="fa-solid fa-shield-heart" aria-hidden="true"></i><h2>Цифрова гігієна</h2><span class="st">ЧЕКЛІСТ</span></header>
+      <p>Відмічай, що вже зроблено. Прогрес зберігається у твоєму браузері.</p>
+      <div class="fx">{HYG.map(([k, t]) => <label class="chk"><input type="checkbox" data-hyg={k}> {t}</label>)}</div>
+      <div class="svco" aria-live="polite"></div>
+    </article>
+
+    <article class="svcc" id="more">
+      <header><i class="fa-solid fa-key" aria-hidden="true"></i><h2>Ще на сайті</h2><span class="st">ПОСИЛАННЯ</span></header>
+      <p>Перевірка, чи злили твій пароль, і очищення геолокації з багатьох фото одразу.</p>
+      <div class="row"><a class="svcb" href="/services/safety#pwn">→ ПЕРЕВІРИТИ ПАРОЛЬ</a><a class="svcb" href="/services/safety#exif">→ ПРИБРАТИ ГЕОЛОКАЦІЮ</a></div>
+    </article>
+
+    <article class="svcc" id="ext">
+      <header><i class="fa-solid fa-toolbox" aria-hidden="true"></i><h2>Корисні інструменти</h2><span class="st">ПОСИЛАННЯ</span></header>
+      {EXT.map(([n, d, u]) => <div class="row"><span>{d}</span><b><a class="svcb" href={u} target="_blank" rel="noopener noreferrer">↗ {n}</a></b></div>)}
+    </article>
+  </div>
+  <a class="svc-back" href="/services">← усі сервіси</a>
+  <style>
+    .svcc textarea{font:13px 'JetBrains Mono',monospace;background:#001a07;color:#00ff41;border:1px solid rgba(0,255,65,.4);padding:6px 8px;width:100%;box-sizing:border-box;resize:vertical}
+    .svcc textarea:focus{outline:2px solid #ffd500;outline-offset:1px}
+    .blw{margin:10px 0;max-width:100%}.blw canvas{max-width:100%;height:auto;touch-action:none;cursor:crosshair;border:1px solid rgba(0,255,65,.35);display:block}
+    .bl-btns,#enc .row,#more .row{display:flex;flex-wrap:wrap;gap:8px}
+    .cl-out{word-break:break-all;font:13px 'JetBrains Mono',monospace;color:#d8ffe1;background:rgba(0,255,65,.06);padding:6px;margin:6px 0}
+    .pw-out{font:16px 'JetBrains Mono',monospace;color:#d8ffe1;word-break:break-all;user-select:all}
+    .g-pw{display:grid;gap:4px}
+  </style>
+  <script>
+    import { esc, row, loadJSON, saveJSON } from '../../scripts/svc';
+    import { cleanUrl, checkUrl, password, passphrase, encrypt, decrypt } from '../../scripts/privacy';
+    import { readJpeg, stripJpeg } from '../../scripts/exif';
+    import { WORDS } from '../../data/words-uk';
+    const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const copyBtn = (txt: string) => `<button type="button" class="svcb" data-copy="${esc(txt)}">⧉ КОПІЮВАТИ</button>`;
+    document.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]'); if (!b) return;
+      try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = '✓ СКОПІЙОВАНО'; } catch { b.textContent = 'виділи і скопіюй вручну'; }
+    });
+
+    // Очищення посилань
+    $('cl-go').onclick = () => {
+      const lines = ($('cl-in') as HTMLTextAreaElement).value.split(/\s+/).filter(Boolean).slice(0, 20);
+      if (!lines.length) { out('cl').innerHTML = '<p class="er">Встав посилання.</p>'; return; }
+      out('cl').innerHTML = lines.map((l) => {
+        const r = cleanUrl(l);
+        if (!r) return `<p class="er">Це не схоже на посилання: ${esc(l.slice(0, 80))}</p>`;
+        return `<div class="cl-out">${esc(r.url)}</div><p class="muted">${r.removed.length ? 'Прибрано: ' + esc(r.removed.join(', ')) : 'Трекерів не знайшов.'}</p>${copyBtn(r.url)}`;
+      }).join('');
+    };
+
+    // Перевірка посилання
+    const runChk = () => {
+      const v = ($('chk-in') as HTMLInputElement).value, o = out('chk');
+      if (!v.trim()) return;
+      const r = checkUrl(v);
+      if (!r) { o.innerHTML = '<p class="er">Не вдалося розібрати адресу.</p>'; return; }
+      const high = r.risks.some((x) => x.level === 'high'), mid = r.risks.some((x) => x.level === 'mid');
+      o.innerHTML = `<p class="big ${high ? 'er' : mid ? 'warn' : 'ok'}">${high ? 'Небезпечно' : mid ? 'Обережно' : 'Явних ознак немає'}</p>` + row('Справжній сайт', esc(r.host)) +
+        (r.risks.length ? `<ul>${r.risks.map((x) => `<li class="${x.level === 'high' ? 'er' : 'warn'}">${esc(x.text)}</li>`).join('')}</ul>` : '') +
+        '<p class="muted">Це автоматична перевірка за ознаками, а не гарантія. Якщо пишуть від імені банку, зайди в його застосунок сам, а не за посиланням.</p>';
+    };
+    $('chk-go').onclick = runChk; $('chk-in').onkeydown = (e) => { if (e.key === 'Enter') runChk(); };
+
+    // Метадані фото
+    $('meta-in').addEventListener('change', async (e) => {
+      const f = (e.target as HTMLInputElement).files?.[0], o = out('meta'); if (!f) return;
+      try {
+        const b = await f.arrayBuffer(), m = readJpeg(b);
+        const rows = [m.make || m.model ? row('Пристрій', esc([m.make, m.model].filter(Boolean).join(' '))) : '', m.software ? row('Програма', esc(m.software)) : '', m.date ? row('Знято', esc(m.date.replace(/^(\d{4}):(\d\d):(\d\d)/, '$3.$2.$1'))) : '',
+          m.lat !== undefined ? row('Координати', `<span class="er">${m.lat.toFixed(5)}, ${m.lon!.toFixed(5)}</span>`) : ''].join('');
+        const clean = URL.createObjectURL(stripJpeg(b)), name = f.name.replace(/\.[^.]+$/, '') + '-clean.jpg';
+        o.innerHTML = (m.exif ? rows || '<p>Метадані є, але без координат і пристрою.</p>' : '<p class="ok">У цьому фото метаданих немає.</p>') +
+          (m.lat !== undefined ? `<p class="warn">Будь-хто, хто отримає це фото файлом, побачить, де його знято. <a href="https://www.openstreetmap.org/?mlat=${m.lat.toFixed(5)}&mlon=${m.lon!.toFixed(5)}#map=17/${m.lat.toFixed(5)}/${m.lon!.toFixed(5)}" target="_blank" rel="noopener noreferrer">Показати на мапі</a></p>` : '') +
+          (m.exif ? `<a class="svcb" href="${clean}" download="${esc(name)}">⬇ ЗБЕРЕГТИ БЕЗ МЕТАДАНИХ</a>` : '') +
+          (m.orient !== 1 ? '<p class="muted">Фото повернуте через метадані. Якщо після очищення воно ляже боком, скористайся очищенням на сторінці «Безпека»: там я його перемальовую.</p>' : '');
+      } catch { o.innerHTML = '<p class="er">Не вдалося прочитати фото.</p>'; }
+    });
+
+    // Розмиття
+    const cv = $<HTMLCanvasElement>('bl-c'), ctx = cv.getContext('2d')!, undo: ImageData[] = [];
+    let start: { x: number; y: number } | null = null, snap: ImageData | null = null, fname = 'photo';
+    const pos = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+    const hide = (x: number, y: number, w: number, h: number) => {
+      x = Math.max(0, Math.round(x)); y = Math.max(0, Math.round(y)); w = Math.min(cv.width - x, Math.round(w)); h = Math.min(cv.height - y, Math.round(h));
+      if (w < 2 || h < 2) return;
+      if (($('bl-mode') as HTMLSelectElement).value === 'bar') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); return; }
+      const s = Math.max(8, Math.round(Math.max(cv.width, cv.height) / 60)), img = ctx.getImageData(x, y, w, h), d = img.data;
+      for (let by = 0; by < h; by += s) for (let bx = 0; bx < w; bx += s) {
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let yy = by; yy < Math.min(by + s, h); yy++) for (let xx = bx; xx < Math.min(bx + s, w); xx++) { const i = (yy * w + xx) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+        r /= n; g /= n; b /= n;
+        for (let yy = by; yy < Math.min(by + s, h); yy++) for (let xx = bx; xx < Math.min(bx + s, w); xx++) { const i = (yy * w + xx) * 4; d[i] = r; d[i + 1] = g; d[i + 2] = b; }
+      }
+      ctx.putImageData(img, x, y);
+    };
+    $('bl-in').addEventListener('change', async (e) => {
+      const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
+      try {
+        const bmp = await createImageBitmap(f), k = Math.min(1, 4096 / Math.max(bmp.width, bmp.height));
+        cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k); ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+        undo.length = 0; fname = f.name.replace(/\.[^.]+$/, '');
+        (document.querySelector('#blur .blw') as HTMLElement).hidden = false; (document.querySelector('#blur .bl-btns') as HTMLElement).hidden = false;
+        out('blur').innerHTML = '<p class="muted">Обведи ділянку, яку треба сховати. Можна кілька разів.</p>';
+      } catch { out('blur').innerHTML = '<p class="er">Не вдалося відкрити фото.</p>'; }
+    });
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); start = pos(e); snap = ctx.getImageData(0, 0, cv.width, cv.height); });
+    cv.addEventListener('pointermove', (e) => {
+      if (!start || !snap) return; const p = pos(e); ctx.putImageData(snap, 0, 0);
+      ctx.strokeStyle = '#ffd500'; ctx.lineWidth = Math.max(2, cv.width / 400); ctx.strokeRect(start.x, start.y, p.x - start.x, p.y - start.y);
+    });
+    cv.addEventListener('pointerup', (e) => {
+      if (!start || !snap) return; const p = pos(e); ctx.putImageData(snap, 0, 0);
+      if (undo.length > 15) undo.shift(); undo.push(snap);
+      hide(Math.min(start.x, p.x), Math.min(start.y, p.y), Math.abs(p.x - start.x), Math.abs(p.y - start.y)); start = null; snap = null;
+    });
+    $('bl-undo').onclick = () => { const s = undo.pop(); if (s) ctx.putImageData(s, 0, 0); };
+    $('bl-all').onclick = () => { undo.push(ctx.getImageData(0, 0, cv.width, cv.height)); hide(0, 0, cv.width, cv.height); };
+    $('bl-save').onclick = () => cv.toBlob((b) => {
+      if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname + '-hidden.jpg'; a.click();
+      out('blur').innerHTML = '<p class="ok">Збережено. У новому файлі немає метаданих.</p>';
+    }, 'image/jpeg', 0.92);
+
+    // Паролі
+    const gType = $<HTMLSelectElement>('g-type'), gLen = $<HTMLInputElement>('g-len');
+    gType.onchange = () => { const ph = gType.value === 'ph'; (document.querySelector('.g-pw') as HTMLElement).hidden = ph; gLen.value = ph ? '7' : '20'; gLen.previousSibling!.textContent = ph ? 'Слів' : 'Довжина'; };
+    $('g-go').onclick = () => {
+      const n = Math.min(64, Math.max(4, Math.round(Number(gLen.value) || 0)));
+      const r = gType.value === 'ph' ? passphrase(WORDS, Math.min(12, n), '-') : password(n, { lower: true, upper: ($('g-up') as HTMLInputElement).checked, digits: ($('g-dg') as HTMLInputElement).checked, symbols: ($('g-sy') as HTMLInputElement).checked, noSimilar: ($('g-ns') as HTMLInputElement).checked });
+      const grade = r.bits >= 80 ? '<span class="ok">дуже надійний</span>' : r.bits >= 60 ? '<span class="ok">надійний</span>' : r.bits >= 45 ? '<span class="warn">середній</span>' : '<span class="er">слабкий</span>';
+      out('gen').innerHTML = `<p class="pw-out">${esc(r.pw)}</p>` + row('Стійкість', `${r.bits} біт · ${grade}`) + copyBtn(r.pw) + '<p class="muted">Пароль створено у твоєму браузері й ніде не збережено.</p>';
+    };
+
+    // Шифрування
+    const eIn = $<HTMLTextAreaElement>('e-in'), ePw = $<HTMLInputElement>('e-pw');
+    $('e-enc').onclick = async () => {
+      if (!eIn.value || !ePw.value) { out('enc').innerHTML = '<p class="er">Потрібні текст і пароль.</p>'; return; }
+      if (ePw.value.length < 10) out('enc').innerHTML = '<p class="warn">Пароль коротший за 10 символів, його легше підібрати.</p>';
+      const s = await encrypt(eIn.value, ePw.value);
+      out('enc').innerHTML += `<div class="cl-out">${esc(s)}</div>${copyBtn(s)}`;
+    };
+    $('e-dec').onclick = async () => {
+      try { const t = await decrypt(eIn.value, ePw.value); out('enc').innerHTML = `<div class="cl-out">${esc(t)}</div>${copyBtn(t)}`; }
+      catch { out('enc').innerHTML = '<p class="er">Не вдалося розшифрувати: неправильний пароль або пошкоджений шифр.</p>'; }
+    };
+
+    // Гігієна
+    const hyg = loadJSON<Record<string, boolean>>('ug-hyg', {});
+    const drawHyg = () => { const all = document.querySelectorAll('[data-hyg]').length, got = Object.values(hyg).filter(Boolean).length; out('hyg').innerHTML = row('Зроблено', `${got} з ${all}`) + (got === all ? '<p class="ok">Цифрова гігієна на висоті.</p>' : ''); };
+    document.querySelectorAll<HTMLInputElement>('[data-hyg]').forEach((c) => { c.checked = !!hyg[c.dataset.hyg!]; c.onchange = () => { hyg[c.dataset.hyg!] = c.checked; saveJSON('ug-hyg', hyg); drawHyg(); }; });
+    drawHyg();
+  </script>
+</SubPage>
