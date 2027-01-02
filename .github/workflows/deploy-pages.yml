@@ -51,6 +51,10 @@ jobs:
       - name: Freebies
         continue-on-error: true
         run: node scripts/freebies.mjs
+      # Годинник Судного дня: перевірка значення на офіційній сторінці
+      - name: Doomsday Clock
+        continue-on-error: true
+        run: node scripts/doomsday.mjs
       # GitHub Pages не запускає серверний код: прибираємо API, адмінку і middleware, на Pages їх немає взагалі
       - run: rm -rf src/pages/api src/pages/admin src/middleware.ts src/lib/admin.ts
       - run: npx astro build

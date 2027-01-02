@@ -24,9 +24,15 @@ const { base = '' } = Astro.props;
     <a href="https://open.spotify.com/playlist/1BG0k1dDJN14PczoyvSD6T" target="_blank" rel="noopener" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
     <a href="https://www.instagram.com/andrii_photographer/" target="_blank" rel="noopener" aria-label="Instagram фото"><i class="fa-solid fa-camera"></i></a>
   </div>
+  <p class="feyn" id="feyn" aria-live="off"><span>Ідея Річарда Фейнмана, переказ:</span> <q id="feyn-t">Найлегше обдурити самого себе, тому перевіряй себе першим.</q></p>
   <div>© 2017–2027 UkrGeekLife | Andrii Ivas | Зроблено в Києві · <a href="/privacy-policy">Конфіденційність</a> · <a href="/privacy-policy#cookies" data-privacy>Приватність і кукі</a> · <a href="/app">Застосунок</a></div>
 </footer>
 <script>
+  // Ідеї Фейнмана своїми словами (не цитати): випадкова на кожній сторінці
+  {
+    const F = ['Найлегше обдурити самого себе, тому перевіряй себе першим.', 'Якщо не можеш пояснити щось просто, ти ще не до кінця це зрозумів.', 'Природу не переконаєш гарною презентацією: важить лише те, як є насправді.', 'Не знати відповіді нормально. Сумнів корисніший за сліпу певність.', 'Грайся із задачею. Цікавість вчить швидше за примус.', 'Назва речі ще не означає, що ти розумієш, як вона працює.', 'Якщо дослід суперечить теорії, помиляється теорія, хоч би якою гарною вона була.'];
+    const t = document.getElementById('feyn-t'); if (t) t.textContent = F[Math.floor(Math.random() * F.length)];
+  }
   import { unlock } from '../scripts/ach';
   const b = document.getElementById('arkb'), box = document.getElementById('ark');
   b?.addEventListener('click', () => { const open = box!.hidden; box!.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open) { box!.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); unlock('ark'); } });
