@@ -1035,3 +1035,4 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .qchips button[aria-pressed=true]{background:var(--g);color:#000;border-color:var(--g)}
 .qhelp{margin:8px 0}.qhelp summary{cursor:pointer;color:#7dffa0;min-height:32px}
 .dlist{margin:6px 0;padding-left:18px}.dlist li{margin:4px 0}
+#menu.smenu .smap>div>b{display:flex;align-items:center;min-height:36px;font-size:13px;letter-spacing:.08em;margin-bottom:4px}
