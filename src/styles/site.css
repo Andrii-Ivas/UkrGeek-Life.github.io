@@ -800,3 +800,23 @@ html.pref-still .ugl-eye *{animation:none!important}
 html.pref-max .ugc,html.pref-max .ugl{background:#000!important;color:#fff!important;border-color:#fff!important}
 .frame.ig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.frame.ig em{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;background:rgba(0,0,0,.7);font-style:normal;font-size:11px;color:var(--lab);text-align:left}
 .vth.ig img{object-fit:cover}
+/* Екран у рубці: канал ОРАКУЛ 2027 і перемикання каналів */
+.tvchs{display:inline-flex;gap:4px;margin-right:4px}.tvchs[hidden]{display:none}
+.tvk2[aria-pressed=true]{background:#2d2b22;color:#ffd500;border-color:#2d2b22}
+.tvs.orc2{align-items:flex-start}
+.tvs .orcq{font-size:clamp(17px,2.3vw,30px);line-height:1.25;color:#ffe9a8;text-shadow:0 0 12px rgba(255,213,0,.45),0 0 2px #fff;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tvn.orc .tvk{color:#ffd500}.tvn.orc .tvgo{color:var(--lab);letter-spacing:.12em}
+.tvscr.zap::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,rgba(0,0,0,.35) 1px 3px);animation:tvzap .4s steps(5) both}
+@keyframes tvzap{0%{opacity:1;transform:scaleY(.02);filter:brightness(3)}40%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:translateY(8px)}}
+html.pref-still .tvscr.zap::after{display:none}
+/* Мобільна шапка: кабінет лише значком, назва не лізе під донат; слайд без обрізаних рядків */
+header .hid .brand{min-width:0;overflow:hidden}
+@media(max-width:640px){
+  header [data-auth=in]{width:44px;padding:0;justify-content:center;font-size:17px}
+  header [data-auth=in] .hk{display:none}
+  header .brand b,header .brand span{overflow:hidden;text-overflow:clip}
+  .tvt{-webkit-line-clamp:2}
+  .tvs{gap:4px}.tvs b{font-size:clamp(15px,4.6vw,20px)}
+  .tvs .orcq{font-size:clamp(15px,4.4vw,19px);-webkit-line-clamp:5}
+  .tvbar .tag{display:none}.tvchs .tvk2{padding:2px 5px}
+}

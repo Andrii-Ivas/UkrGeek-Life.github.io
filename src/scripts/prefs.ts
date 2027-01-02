@@ -132,7 +132,7 @@ try {
   const u = JSON.parse(localStorage.getItem('ug-user') || 'null') as { name?: string } | null;
   document.querySelectorAll<HTMLElement>('[data-auth="out"]').forEach((el) => { el.hidden = !!u; });
   document.querySelectorAll<HTMLElement>('[data-auth="in"]').forEach((el) => { el.hidden = !u; });
-  if (u?.name) document.querySelectorAll<HTMLElement>('[data-auth-name]').forEach((el) => { el.textContent = u.name!.slice(0, 18).toUpperCase(); });
+  if (u?.name) document.querySelectorAll<HTMLElement>('[data-auth-name]').forEach((el) => { el.textContent = u.name!.trim().split(/\s+/)[0].slice(0, 14).toUpperCase(); });
 } catch { /* немає даних */ }
 
 // Кабінет: якщо ти увійшов, налаштування синхронізуються між пристроями (модуль вантажиться, коли браузер вільний)

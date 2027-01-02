@@ -4,6 +4,7 @@
 import { MENU, PJ, VID, INTRO, LEGACY, DOSK, TL, CULT, STACK, INTS, CHLOG, ROAD, COLLAB, CHANS, KEYS, CAT, DEXP, PAGES } from '../data/site';
 import { addChat, chat, toggleSave, isSaved } from './store';
 import { igList, igImg, igReels } from './ig';
+import { ORACLE } from '../data/oracle';
 import { consent, askConsent, openLeila, listen, canListen, LISTEN_ERR, API } from './voice';
 import { unlock } from './ach';
 import { play } from './player';
@@ -668,13 +669,29 @@ const NEWS=(()=>{try{return JSON.parse($('news-data').textContent)||[]}catch(e){
 const killTV=()=>{try{TVP&&TVP.destroy()}catch(e){}TVP=null;tvp.innerHTML=''};
 const tvSay=t=>{tvmsg.hidden=!t;tvmsg.textContent=t||''};
 const slideHTML=s=>`<a class="tvs" href="${esc(s.href)}"${s.ext?' target="_blank" rel="noopener"':''}><span class="tvk">${esc(s.k)}</span><b class="disp rgb">${esc(s.h)}</b><span class="tvt">${esc(s.t)}</span><span class="tvgo">→ ${esc(s.go||'ВІДКРИТИ')}</span></a>`;
-const showSlide=i=>{if(!NEWS.length)return;tvIdx=(i+NEWS.length)%NEWS.length;const sl=tvn.querySelector('.tvsl');sl.classList.remove('in');sl.innerHTML=slideHTML(NEWS[tvIdx]);void sl.offsetWidth;sl.classList.add('in');tvn.querySelectorAll('.tvd button').forEach((b,j)=>b.setAttribute('aria-current',String(j===tvIdx)))};
+/* Канали екрана: НОВИНИ і ОРАКУЛ 2027 (передбачення друкуються, як титри інтро). Вибір памʼятаємо. */
+let tvCh=(()=>{try{return localStorage.getItem('ug-tvch')}catch(e){return null}})()||(Date.now()<Date.parse('2027-01-16T00:00:00+02:00')?'oracle':'news');
+const ORD=[...ORACLE.keys()].sort(()=>Math.random()-.5);let orcI=0,orcT=0;
+const orcHTML=i=>`<div class="tvs orc2"><span class="tvk">CH 02 · ОРАКУЛ L.E.I.L.A. · ${String(i+1).padStart(2,'0')}/${ORACLE.length}</span><b class="disp orcq">${esc(ORACLE[i])}</b><span class="tvgo">ТОЧНІСТЬ: ЯК У ГРАФІКА ВІДКЛЮЧЕНЬ</span></div>`;
+const typeIn=b=>{clearInterval(orcT);if(still||document.documentElement.classList.contains('pref-still'))return;const t=b.textContent;b.setAttribute('aria-label',t);b.textContent='';let n=0;
+  orcT=setInterval(()=>{n+=2;b.textContent=t.slice(0,n)+(n<t.length?'▌':'');if(n>=t.length){clearInterval(orcT);b.removeAttribute('aria-label')}},28)};
+const showSlide=(i,manual)=>{const sl=tvn.querySelector('.tvsl');sl.setAttribute('aria-live',manual?'polite':'off');
+  if(tvCh==='oracle'){orcI=(i+ORD.length)%ORD.length;sl.classList.remove('in');sl.innerHTML=orcHTML(ORD[orcI]);void sl.offsetWidth;sl.classList.add('in');typeIn(sl.querySelector('.orcq'));if(manual)unlock('oracle');return}
+  if(!NEWS.length)return;tvIdx=(i+NEWS.length)%NEWS.length;sl.classList.remove('in');sl.innerHTML=slideHTML(NEWS[tvIdx]);void sl.offsetWidth;sl.classList.add('in');tvn.querySelectorAll('.tvd button').forEach((b,j)=>b.setAttribute('aria-current',String(j===tvIdx)))};
+const curI=()=>tvCh==='oracle'?orcI:tvIdx;
+const setCh=(c,manual)=>{tvCh=c;try{if(manual)localStorage.setItem('ug-tvch',c)}catch(e){}
+  $('tvchs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ch===c)));
+  tvn.classList.toggle('orc',c==='oracle');tvn.querySelector('.tvd').hidden=c==='oracle';
+  $('tvprev').setAttribute('aria-label',c==='oracle'?'Попереднє передбачення':'Попередня новина');$('tvnext').setAttribute('aria-label',c==='oracle'?'Наступне передбачення':'Наступна новина');
+  if(manual&&!still){const s=tv.querySelector('.tvscr');s.classList.remove('zap');void s.offsetWidth;s.classList.add('zap')}
+  showSlide(curI(),manual)};
+$('tvchs').addEventListener('click',e=>{const b=e.target.closest('button[data-ch]');if(b&&b.dataset.ch!==tvCh)setCh(b.dataset.ch,true)});
 const tvNews=()=>{killTV();tv.classList.remove('playing');tv.classList.add('news');tvSay('');$('tvsnd').hidden=true;$('tvskip').hidden=true;$('tvreplay').hidden=false;tvn.hidden=false;
   if(!tvn.dataset.init){tvn.dataset.init='1';tvn.querySelector('.tvd').innerHTML=NEWS.map((_,j)=>`<button type="button" aria-label="Новина ${j+1}"></button>`).join('');
     tvn.querySelector('.tvd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showSlide([...b.parentNode.children].indexOf(b))});
-    $('tvprev').addEventListener('click',()=>showSlide(tvIdx-1));$('tvnext').addEventListener('click',()=>showSlide(tvIdx+1))}
-  showSlide(tvIdx);clearInterval(tvTimer);if(!still&&UP().motion!==false)tvTimer=setInterval(()=>{if(!tv.matches(':hover,:focus-within')&&!document.hidden)showSlide(tvIdx+1)},7000)};
-const tvIntro=async()=>{clearInterval(tvTimer);tvn.hidden=true;tv.classList.remove('news');tv.classList.add('playing');killTV();tvStarted=false;
+    $('tvprev').addEventListener('click',()=>showSlide(curI()-1,true));$('tvnext').addEventListener('click',()=>showSlide(curI()+1,true))}
+  $('tvchs').hidden=false;setCh(tvCh,false);clearInterval(tvTimer);if(!still&&UP().motion!==false)tvTimer=setInterval(()=>{if(!tv.matches(':hover,:focus-within')&&!document.hidden)showSlide(curI()+1)},8000)};
+const tvIntro=async()=>{clearInterval(tvTimer);clearInterval(orcT);tvn.hidden=true;$('tvchs').hidden=true;tv.classList.remove('news');tv.classList.add('playing');killTV();tvStarted=false;
   $('tvreplay').hidden=true;$('tvskip').hidden=false;$('tvsnd').hidden=false;$('tvsnd').textContent='🔇 ЗВУК';$('tvsnd').setAttribute('aria-pressed','false');
   if(SANDBOX){tvNews();return}
   tvp.innerHTML='<div id="tvyt"></div>';const ok=await loadYT();if(!tv.classList.contains('playing'))return;
