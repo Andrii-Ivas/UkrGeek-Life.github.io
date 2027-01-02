@@ -27,6 +27,7 @@ const { base = '' } = Astro.props;
   <div>© 2017–2026 UkrGeekLife | Andrii Ivas | Зроблено в Києві</div>
 </footer>
 <script>
+  import { unlock } from '../scripts/ach';
   const b = document.getElementById('arkb'), box = document.getElementById('ark');
-  b?.addEventListener('click', () => { const open = box!.hidden; box!.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open) box!.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  b?.addEventListener('click', () => { const open = box!.hidden; box!.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (open) { box!.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); unlock('ark'); } });
 </script>

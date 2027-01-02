@@ -1,0 +1,46 @@
+rules_version = '2';
+// Правила хмари кабінету UkrGeekLife. Вставити в Firebase Console → Firestore Database → Rules → Publish.
+// Кожен бачить і змінює тільки свої дані. Лічильники реакцій і голосів публічні, але без імен.
+// ADMIN_UID: заміни на ID свого акаунта з вкладки «Профіль» у кабінеті, щоб відповідати на звернення.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me(uid) { return signed() && request.auth.uid == uid; }
+    function admin() { return signed() && request.auth.uid == 'ADMIN_UID'; }
+
+    match /users/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid) && request.resource.data.keys().hasOnly(['s', 'u']) && request.resource.data.s is map && request.resource.data.s.size() <= 40;
+      match /logins/{id} {
+        allow read, delete: if me(uid);
+        allow create: if me(uid) && request.resource.data.keys().hasOnly(['at', 'ua']) && request.resource.data.ua is string && request.resource.data.ua.size() <= 60;
+      }
+      match /devices/{id} {
+        allow read, delete: if me(uid);
+        allow create, update: if me(uid) && request.resource.data.keys().hasOnly(['name', 'topics', 'endpoint', 'at']) && request.resource.data.endpoint is string && request.resource.data.endpoint.size() <= 1024;
+      }
+    }
+
+    match /reactions/{item}/u/{uid} {
+      allow read: if true;
+      allow delete: if me(uid);
+      allow create, update: if me(uid) && item.size() <= 80 && request.resource.data.keys().hasOnly(['r', 'uid', 'at']) && request.resource.data.uid == uid && request.resource.data.r in ['fire', 'heart', 'lol', 'wow'];
+    }
+    match /polls/{poll}/v/{uid} {
+      allow read: if true;
+      allow delete: if me(uid);
+      allow create, update: if me(uid) && poll.size() <= 80 && request.resource.data.keys().hasOnly(['o', 'uid', 'at']) && request.resource.data.uid == uid && request.resource.data.o is int && request.resource.data.o >= 0 && request.resource.data.o < 10;
+    }
+
+    match /tickets/{id} {
+      allow create: if signed() && request.resource.data.keys().hasOnly(['uid', 'nick', 'subj', 'text', 'status', 'at'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'new'
+        && request.resource.data.subj is string && request.resource.data.subj.size() <= 120
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 40;
+      allow read: if signed() && (resource.data.uid == request.auth.uid || admin());
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'status', 'ra']);
+      allow delete: if admin() || (signed() && resource.data.uid == request.auth.uid);
+    }
+  }
+}

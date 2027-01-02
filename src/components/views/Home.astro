@@ -62,16 +62,17 @@
     <div class="sec" id="s-home-guide"><h2>ЯК КОРИСТУВАТИСЬ</h2><div class="keysg" id="keysg"></div></div>
   </section>
 <style>
-  .oracle .orc{font:15px/1.55 'JetBrains Mono',monospace;color:#d8ffe1;min-height:3.2em;border-left:2px solid #ffd500;padding:6px 10px;margin:8px 0 12px;background:rgba(255,213,0,.05)}
+  .oracle .orc{font:15px/1.55 'JetBrains Mono',monospace;color:var(--hi);min-height:3.2em;border-left:2px solid #ffd500;padding:6px 10px;margin:8px 0 12px;background:rgba(255,213,0,.05)}
 </style>
 <script>
   import { ORACLE } from '../../data/oracle';
+  import { unlock } from '../../scripts/ach';
   const out = document.getElementById('orc')!, btn = document.getElementById('orc-go') as HTMLButtonElement;
   let last = -1, timer: number | undefined;
   btn.onclick = () => {
     let i = Math.floor(Math.random() * ORACLE.length); if (i === last) i = (i + 1) % ORACLE.length; last = i;
     const text = '> ' + ORACLE[i]; clearInterval(timer);
-    btn.textContent = '▶ ЩЕ ОДНЕ';
+    btn.textContent = '▶ ЩЕ ОДНЕ'; unlock('oracle');
     if (document.documentElement.classList.contains('pref-still')) { out.textContent = text; return; }
     // друкуємо по літері, але скрінрідер отримує весь текст одразу
     out.setAttribute('aria-label', text); let n = 0; out.textContent = '';

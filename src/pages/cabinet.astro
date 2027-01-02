@@ -1,10 +1,6 @@
 ---
 import SubPage from '../components/SubPage.astro';
-const plan = [
-  ['fa-bookmark', 'Збережене', 'Обрані відео, записи блогу і проєкти в одному місці.'],
-  ['fa-bell', 'Сповіщення', 'Нові відео й записи, графік світла для твоєї черги.'],
-  ['fa-bolt', 'Моя черга світла', 'Запамʼятати чергу і бачити її одразу після входу.']
-];
+import CabinetApp from '../components/cab/CabinetApp';
 ---
 <SubPage title="Кабінет" path="/cabinet" crumb="/cabinet" description="Особистий кабінет UkrGeekLife: вхід, реєстрація, налаштування.">
   <h1 class="t">/CABINET</h1>
@@ -28,18 +24,12 @@ const plan = [
   </div>
 
   <div id="me" class="cab" hidden>
-    <div class="box">
-      <span class="lab">ПРОФІЛЬ</span>
-      <div class="rows"><div class="row"><span>Імʼя</span><b id="u-name">—</b></div><div class="row"><span>Пошта</span><b id="u-mail">—</b></div><div class="row"><span>Підтвердження пошти</span><b id="u-ver">—</b></div><div class="row"><span>Акаунт створено</span><b id="u-since">—</b></div></div>
-      <div class="tgs"><button type="button" class="tg" data-prefs><i class="fa-solid fa-gear"></i> НАЛАШТУВАННЯ САЙТУ</button><button type="button" class="tg" id="verify" hidden>НАДІСЛАТИ ЛИСТ ЩЕ РАЗ</button><button type="button" class="tg" id="out">ВИЙТИ</button><button type="button" class="tg dng" id="del">ВИДАЛИТИ АКАУНТ</button></div>
-      <p id="msg2" role="status" aria-live="polite"></p>
-    </div>
-    <h2 class="h2s">Скоро тут</h2>
-    <div class="svc">{plan.map(([i, h, p]) => <article class="svcc soon"><header><i class={`fa-solid ${i}`} aria-hidden="true"></i><h2>{h}</h2><span class="st">SOON</span></header><p>{p}</p></article>)}</div>
+    <CabinetApp client:only="preact" />
+    <noscript><p>Кабінет потребує JavaScript.</p></noscript>
   </div>
 
   <script>
-    import { FIREBASE } from '../data/firebase';
+    import { fb } from '../scripts/fb';
     const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
     let mode: 'login' | 'reg' = location.hash === '#register' ? 'reg' : 'login';
     const say = (t: string, bad = false, el = 'msg') => { const m = $(el); m.textContent = t; m.className = bad ? 'er' : 'ok'; };
@@ -66,16 +56,12 @@ const plan = [
     };
 
     (async () => {
-      const { initializeApp } = await import('firebase/app');
-      const A = await import('firebase/auth');
-      const app = initializeApp(FIREBASE);
-      const auth = A.getAuth(app); auth.languageCode = 'uk';
+      const { auth, A } = await fb();
       A.onAuthStateChanged(auth, (u) => {
-        remember(u); $('auth').hidden = !!u; $('me').hidden = !u;
-        if (!u) return;
-        $('u-name').textContent = u.displayName || '—'; $('u-mail').textContent = u.email || '—';
-        $('u-ver').textContent = u.emailVerified ? 'так' : 'ні, перевір пошту'; $('verify').hidden = u.emailVerified;
-        $('u-since').textContent = u.metadata.creationTime ? new Date(u.metadata.creationTime).toLocaleDateString('uk-UA') : '—';
+        if (u && !localStorage.getItem('ug-user')) remember(u);
+        if (!u) remember(null);
+        $('auth').hidden = !!u; $('me').hidden = !u;
+        if (u && /^#(login|register)$/.test(location.hash)) history.replaceState(null, '', '#t-today');
       });
       $('g').onclick = async () => { try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { say(human(e), true); } };
       $('f-auth').addEventListener('submit', async (ev) => {
@@ -96,12 +82,6 @@ const plan = [
       $('reset').onclick = async () => {
         const email = $<HTMLInputElement>('email').value.trim(); if (!email) return say('Впиши пошту, і я надішлю лист для скидання пароля.', true);
         try { await A.sendPasswordResetEmail(auth, email); say('Якщо така пошта зареєстрована, лист уже летить.'); } catch (e) { say(human(e), true); }
-      };
-      $('verify').onclick = async () => { try { if (auth.currentUser) await A.sendEmailVerification(auth.currentUser); say('Лист надіслано.', false, 'msg2'); } catch (e) { say(human(e), true, 'msg2'); } };
-      $('out').onclick = () => A.signOut(auth);
-      $('del').onclick = async () => {
-        if (!auth.currentUser || !confirm('Видалити акаунт назавжди? Повернути його не вийде.')) return;
-        try { await A.deleteUser(auth.currentUser); remember(null); } catch (e) { say(human(e), true, 'msg2'); }
       };
     })().catch(() => say('Модуль входу не завантажився. Онови сторінку.', true));
   </script>

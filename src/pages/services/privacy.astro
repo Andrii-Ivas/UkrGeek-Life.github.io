@@ -112,12 +112,12 @@ const EXT: [string, string, string][] = [
   </div>
   <a class="svc-back" href="/services">← усі сервіси</a>
   <style>
-    .svcc textarea{font:13px 'JetBrains Mono',monospace;background:#001a07;color:#00ff41;border:1px solid rgba(0,255,65,.4);padding:6px 8px;width:100%;box-sizing:border-box;resize:vertical}
+    .svcc textarea{font:13px 'JetBrains Mono',monospace;background:var(--bg2);color:var(--g);border:1px solid rgba(var(--gr),.4);padding:6px 8px;width:100%;box-sizing:border-box;resize:vertical}
     .svcc textarea:focus{outline:2px solid #ffd500;outline-offset:1px}
-    .blw{margin:10px 0;max-width:100%}.blw canvas{max-width:100%;height:auto;touch-action:none;cursor:crosshair;border:1px solid rgba(0,255,65,.35);display:block}
+    .blw{margin:10px 0;max-width:100%}.blw canvas{max-width:100%;height:auto;touch-action:none;cursor:crosshair;border:1px solid rgba(var(--gr),.35);display:block}
     .bl-btns,#enc .row,#more .row{display:flex;flex-wrap:wrap;gap:8px}
-    .cl-out{word-break:break-all;font:13px 'JetBrains Mono',monospace;color:#d8ffe1;background:rgba(0,255,65,.06);padding:6px;margin:6px 0}
-    .pw-out{font:16px 'JetBrains Mono',monospace;color:#d8ffe1;word-break:break-all;user-select:all}
+    .cl-out{word-break:break-all;font:13px 'JetBrains Mono',monospace;color:var(--hi);background:rgba(var(--gr),.06);padding:6px;margin:6px 0}
+    .pw-out{font:16px 'JetBrains Mono',monospace;color:var(--hi);word-break:break-all;user-select:all}
     .g-pw{display:grid;gap:4px}
   </style>
   <script>
@@ -125,6 +125,7 @@ const EXT: [string, string, string][] = [
     import { cleanUrl, checkUrl, password, passphrase, encrypt, decrypt } from '../../scripts/privacy';
     import { readJpeg, stripJpeg } from '../../scripts/exif';
     import { WORDS } from '../../data/words-uk';
+    import { unlock } from '../../scripts/ach';
     const out = (id: string) => document.querySelector<HTMLElement>(`#${id} .svco`)!;
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const copyBtn = (txt: string) => `<button type="button" class="svcb" data-copy="${esc(txt)}">⧉ КОПІЮВАТИ</button>`;
@@ -241,7 +242,7 @@ const EXT: [string, string, string][] = [
 
     // Гігієна
     const hyg = loadJSON<Record<string, boolean>>('ug-hyg', {});
-    const drawHyg = () => { const all = document.querySelectorAll('[data-hyg]').length, got = Object.values(hyg).filter(Boolean).length; out('hyg').innerHTML = row('Зроблено', `${got} з ${all}`) + (got === all ? '<p class="ok">Цифрова гігієна на висоті.</p>' : ''); };
+    const drawHyg = () => { const all = document.querySelectorAll('[data-hyg]').length, got = Object.values(hyg).filter(Boolean).length; out('hyg').innerHTML = row('Зроблено', `${got} з ${all}`) + (got === all ? '<p class="ok">Цифрова гігієна на висоті.</p>' : ''); if (got === all) unlock('hygiene'); };
     document.querySelectorAll<HTMLInputElement>('[data-hyg]').forEach((c) => { c.checked = !!hyg[c.dataset.hyg!]; c.onchange = () => { hyg[c.dataset.hyg!] = c.checked; saveJSON('ug-hyg', hyg); drawHyg(); }; });
     drawHyg();
   </script>

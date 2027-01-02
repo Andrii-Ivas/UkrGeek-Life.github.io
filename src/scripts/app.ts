@@ -2,6 +2,9 @@
 // Логіка інтерфейсу UkrGeekLife: рубка, трекер, ядро, термінал, меню.
 // Дані типізовані в src/data/site.ts; цей файл перенесено з v4 як є і типізується поступово.
 import { MENU, PJ, VID, INTRO, LEGACY, DOSK, TL, CULT, STACK, INTS, CHLOG, ROAD, COLLAB, CHANS, KEYS, CAT, DEXP, PAGES } from '../data/site';
+import { addChat, chat, toggleSave, isSaved } from './store';
+import { unlock } from './ach';
+import { play } from './player';
 
 {
 const $=id=>document.getElementById(id);
@@ -78,6 +81,7 @@ const show=()=>{
   const vel=$('v-'+view),pth=vel.querySelector(':scope > .path');if(pth)pth.textContent=`root@ukrgeek:~/${view}/${sub}$ ls`;
   const sn=m.subs.find(x=>x[0]===sub);
   document.title=(view==='home'?'':m.n+(sub!==m.subs[0][0]?' / '+sn[1]:'')+' · ')+'UkrGeekLife — Andrii Ivas';
+  try{const seen=new Set(JSON.parse(localStorage.getItem('ug-seen')||'[]'));seen.add(view);localStorage.setItem('ug-seen',JSON.stringify([...seen]));if(MENU.every(x=>seen.has(x.id)))unlock('sections')}catch(e){}
   if(view==='arsenal')applyFilter(sub);
   if(view==='media'){mountVideo();if(['popular','streams','shorts'].includes(sub)&&vtab!==sub){vtab=sub;renderV()}}
   if(view==='system'&&sub==='terminal')setTimeout(()=>$('cmd').focus({preventScroll:true}),60);
@@ -131,7 +135,7 @@ const S={
  dna:`<path d="M100 20c60 30 60 100 120 130M220 20c-60 30-60 100-120 130" ${G}/>${[0,1,2,3,4].map(i=>`<path d="M${118+i*2} ${38+i*24}h${84-i*4}" stroke="#00ff41" opacity=".5"/>`).join('')}<text x="232" y="90">COPY</text>`,
  cats:`<path d="M130 148c0-30 10-50 30-50s30 20 30 50z" ${G}/><path d="M140 100l-6-24 18 14M180 100l6-24-18 14" ${G}/><circle cx="160" cy="96" r="22" fill="#000" stroke="#00ff41" stroke-width="2"/><circle cx="152" cy="94" r="3" fill="#00ff41"/><circle cx="168" cy="94" r="3" fill="#00ff41"/><path d="M190 142c24 0 30-20 20-30" ${G}/><path d="M232 52c-6-8-18-2-12 8l12 10 12-10c6-10-6-16-12-8z" fill="#00ff41"/>`
 };
-$('cards').innerHTML=PJ.map(p=>`<article class="card" data-c="${p.c}"><svg viewBox="0 0 320 170" aria-hidden="true" font-family="JetBrains Mono, monospace" font-size="11" fill="#00ff41">${S[p.k]||''}</svg><div class="b"><span class="cat">${CAT[p.c]}</span><span class="st${p.st?' '+p.st:''}">${esc(p.s)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="ctags">${p.t.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${p.go?`<a class="go" href="#${p.go}">→ до відео</a>`:p.todo?`<div class="todo">Опис готується</div>`:''}</div></article>`).join('');
+$('cards').innerHTML=PJ.map(p=>`<article class="card" data-c="${p.c}"><svg viewBox="0 0 320 170" aria-hidden="true" font-family="JetBrains Mono, monospace" font-size="11" fill="#00ff41">${S[p.k]||''}</svg><div class="b"><button type="button" class="pjsave" data-save="project:${esc(p.k)}" data-title="${esc(p.n)}" aria-label="Зберегти проєкт ${esc(p.n)}">☆</button><span class="cat">${CAT[p.c]}</span><span class="st${p.st?' '+p.st:''}">${esc(p.s)}</span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="ctags">${p.t.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${p.go?`<a class="go" href="#${p.go}">→ до відео</a>`:p.todo?`<div class="todo">Опис готується</div>`:''}</div></article>`).join('');
 const cnt=c=>PJ.filter(p=>c==='all'||p.c===c).length;
 $('pstat').innerHTML=[['all','ПРОЄКТІВ'],['hw','HARDWARE'],['code','CODE'],['media','MEDIA & AI']].map(([c,l])=>`<span><b>${cnt(c)}</b>${l}</span>`).join('');
 $('filt').innerHTML=Object.entries(CAT).map(([k,v])=>`<button type="button" data-f="${k}" aria-pressed="${k==='all'}">${v} · ${cnt(k)}</button>`).join('');
@@ -144,13 +148,18 @@ $('grid8').innerHTML=[...Array(8)].map((_,i)=>`<a class="frame" href="https://ww
 /* videos */
 const VT=[['popular','ПОПУЛЯРНІ'],['streams','СТРІМИ'],['shorts','SHORTS']];
 let vtab='popular';
+// Зберегти проєкт у кабінет
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.pjsave');if(!b)return;const on=toggleSave({id:b.dataset.save,type:'project',title:b.dataset.title,href:'/#arsenal'});b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',String(on))});
+document.querySelectorAll('#cards .pjsave').forEach(b=>{if(isSaved(b.dataset.save)){b.textContent='★';b.setAttribute('aria-pressed','true')}});
 const renderV=()=>{
   $('vtabs').innerHTML=VT.map(([k,l])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===vtab}">${l}</button>`).join('');
   $('vl').innerHTML=VID[vtab].map(v=>{const url=v[2]==='short'?'https://www.youtube.com/shorts/'+v[0]:'https://www.youtube.com/watch?v='+v[0];
-    return `<li><a href="${url}" target="_blank" rel="noopener"><span class="vth"><i class="fa-solid fa-play"></i><img src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg" alt="" loading="lazy"><em>${v[2]==='short'?'SHORT':v[2]}</em></span><span>${esc(v[1])}</span></a></li>`}).join('');
+    return `<li><a href="${url}" target="_blank" rel="noopener" data-yt="${esc(v[0])}" data-short="${v[2]==='short'?1:''}" data-title="${esc(v[1])}"><span class="vth"><i class="fa-solid fa-play"></i><img src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg" alt="" loading="lazy"><em>${v[2]==='short'?'SHORT':v[2]}</em></span><span>${esc(v[1])}</span></a></li>`}).join('');
 };
 $('vtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){vtab=b.dataset.t;renderV();history.replaceState(null,'','#media-'+vtab);document.querySelectorAll('.subnav a').forEach(a=>a.setAttribute('aria-current',String(a.dataset.v==='media'&&a.dataset.s===vtab)))}});
 $('vl').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+// Відео грає прямо на сайті і памʼятає, де ти зупинився. Ctrl/Cmd-клік відкриває YouTube.
+$('vl').addEventListener('click',e=>{const a=e.target.closest('a[data-yt]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();play({src:'yt',id:a.dataset.yt,title:a.dataset.title,href:a.href,short:!!a.dataset.short})});
 renderV();
 let vMounted=false;
 const embed=(box,auto,snd)=>{box.innerHTML='';const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${INTRO}?rel=0&modestbranding=1&playsinline=1${auto?'&autoplay=1'+(snd?'':'&mute=1'):''}`;f.title='Інтро каналу Ukrainian GeekLife';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';box.append(f)};
@@ -280,7 +289,9 @@ const speak=t=>{
 };
 const addMsg=(t,who)=>{const p=document.createElement('p');p.className='m '+who;log.append(p);
   if(who==='ai'&&!still){let i=0;const s=()=>{p.textContent=t.slice(0,++i);log.scrollTop=log.scrollHeight;if(i<t.length)setTimeout(s,14)};s()}else{p.textContent=t;log.scrollTop=log.scrollHeight}};
-const say2=t=>{addMsg(t,'ai');speak(t);lastTalk=Date.now();return t};
+const say2=t=>{addMsg(t,'ai');addChat('a',t);speak(t);lastTalk=Date.now();return t};
+// Історія розмови з ядром: останні репліки з цього браузера або з кабінету
+chat().slice(-8).forEach(m=>{const p=document.createElement('p');p.className='m '+(m.r==='u'?'me':'ai');p.textContent=m.t;log.append(p)});
 const pick=a=>a[Math.random()*a.length|0];
 const scanData={};
 /* questions the core asks; each has a handler for the reply */
@@ -348,7 +359,7 @@ const askLLM=async q=>{
     const d=r.ok?await r.json():null;if(!d||!d.reply)throw 0;
     llmHist.push({role:'assistant',content:d.reply});$('llmst').textContent='РЕЖИМ: LLM · '+(d.model||'online');say2(d.reply);
   }catch(e){clearTimeout(to);llmHist.pop();llmOn=false;$('llmst').textContent='РЕЖИМ: СКРИПТ';answer(q)}};
-$('askf').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;addMsg(q,'me');$('q').value='';$('t9').innerHTML='';setTimeout(()=>askLLM(q),250)});
+$('askf').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;addMsg(q,'me');addChat('u',q);$('q').value='';$('t9').innerHTML='';setTimeout(()=>askLLM(q),250)});
 /* T9: predictive suggestions */
 const T9V=['Хто ти?','Хто такий Андрій?','Що ти знаєш про мене?','Покажи проєкти','Запусти інтро','Що за живлення в Андрія?','Які ігри він любить?','Що він вміє паяти?','Розкажи про канал','Як підтримати?','Яка в тебе оцінка Інтерстеллару?','Python і OpenCV','ESP32 і LED','Вимкнись','Відкрий двері','Слава Україні'];
 const T9W=[...new Set(T9V.join(' ').toLowerCase().replace(/[?,.!]/g,'').split(/\s+/).filter(w=>w.length>3))];
@@ -593,7 +604,7 @@ const hist=[];let hp=0;
 const run=raw=>{const v=raw.trim();tsay('root@ukrgeek:~# '+raw);if(!v)return;hist.push(v);hp=hist.length;
   const k=v.toLowerCase().split(/\s+/)[0];
   if(k==='ask'){const t=answer(v.slice(3).trim()||'хто ти',true);tsay('L.E.I.L.A. › '+t,'cy');return}
-  if(Object.prototype.hasOwnProperty.call(C,k))C[k]();else tsay('command not found: '+v+". Type 'help'.",'er')};
+  if(Object.prototype.hasOwnProperty.call(C,k)){C[k]();unlock('terminal');if(k==='ark'||k==='pets')unlock('ark');if(k==='sudo')unlock('sudo');if(k==='slava')unlock('slava')}else tsay('command not found: '+v+". Type 'help'.",'er')};
 $('pf').addEventListener('submit',e=>{e.preventDefault();run(inp.value);inp.value=''});
 inp.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hp>0){hp--;inp.value=hist[hp];e.preventDefault()}if(e.key==='ArrowDown'){hp=Math.min(hist.length,hp+1);inp.value=hist[hp]||'';e.preventDefault()}});
 term.addEventListener('click',e=>{if(!e.target.closest('a'))inp.focus()});
@@ -649,7 +660,7 @@ const tvIntro=async()=>{clearInterval(tvTimer);tvn.hidden=true;tv.classList.remo
   TVP=new YT.Player('tvyt',{videoId:INTRO,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
     playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,iv_load_policy:3,fs:0,origin:location.origin},
     events:{onReady:e=>{e.target.mute();e.target.playVideo();setTimeout(()=>{if(!tvStarted&&TVP)tvSay('▶ НАТИСНИ, ЩОБ УВІМКНУТИ ІНТРО')},4000)},
-      onStateChange:e=>{if(e.data===1){tvStarted=true;markIntro();tvSay('')}if(e.data===0)setTimeout(tvNews,700)},
+      onStateChange:e=>{if(e.data===1){tvStarted=true;markIntro();tvSay('')}if(e.data===0){unlock('intro');setTimeout(tvNews,700)}},
       onError:()=>{markIntro();tvNews()}}})};
 tvmsg.addEventListener('click',()=>{try{TVP&&TVP.playVideo()}catch(e){}tvSay('')});
 $('tvskip').addEventListener('click',()=>{markIntro();tvNews()});

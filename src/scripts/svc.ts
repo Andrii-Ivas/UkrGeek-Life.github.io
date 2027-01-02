@@ -1,3 +1,4 @@
+import { visitService } from './ach';
 // Спільне для нових сервісів: безпечний вивід, місто, збереження в браузері.
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 export const row = (k: string, v: string) => `<div class="row"><span>${esc(k)}</span><b>${v}</b></div>`;
@@ -32,3 +33,5 @@ export function cityPicker(root: HTMLElement, cb: (c: City) => void) {
 }
 export const kyivNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));
 export const ymd = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+
+visitService(location.pathname);

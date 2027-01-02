@@ -1,12 +1,14 @@
+import { unlock } from './ach';
 // Налаштування сайту й доступність: localStorage 'ug-prefs', класи на <html>, подія 'ug-prefs' для головної сторінки.
 // Дощ вмикає для всього сайту тільки адмін (src/data/flags.json → <meta name="ug-rain">). Відвідувач може лише зупинити весь рух.
 export type Contrast = 'n' | 'h' | 'max';
-export type Prefs = { rain: boolean; crt: boolean; motion: boolean; contrast: Contrast; fs: 'm' | 'l' | 'xl' | 'xxl'; font: 'term' | 'read'; space: boolean; links: boolean; tts: boolean };
+export type Theme = 'green' | 'amber' | 'ua' | 'ice';
+export type Prefs = { theme: Theme; rain: boolean; crt: boolean; motion: boolean; contrast: Contrast; fs: 'm' | 'l' | 'xl' | 'xxl'; font: 'term' | 'read'; space: boolean; links: boolean; tts: boolean };
 const KEY = 'ug-prefs';
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const moreContrast = typeof matchMedia === 'function' && matchMedia('(prefers-contrast: more)').matches;
 const siteRain = (document.querySelector('meta[name="ug-rain"]') as HTMLMetaElement | null)?.content !== 'off';
-const DEF: Omit<Prefs, 'rain'> = { crt: !reduce, motion: !reduce, contrast: moreContrast ? 'h' : 'n', fs: 'm', font: 'term', space: false, links: false, tts: false };
+const DEF: Omit<Prefs, 'rain'> = { theme: 'green', crt: !reduce, motion: !reduce, contrast: moreContrast ? 'h' : 'n', fs: 'm', font: 'term', space: false, links: false, tts: false };
 
 export function getPrefs(): Prefs {
   let s: Record<string, unknown> = {};
@@ -21,9 +23,11 @@ function apply(p: Prefs) {
   c.toggle('pref-norain', !p.rain); c.toggle('pref-nocrt', !p.crt || p.contrast === 'max'); c.toggle('pref-still', !p.motion);
   c.toggle('pref-contrast', p.contrast !== 'n'); c.toggle('pref-max', p.contrast === 'max');
   c.toggle('pref-fs-l', p.fs === 'l'); c.toggle('pref-fs-xl', p.fs === 'xl'); c.toggle('pref-fs-xxl', p.fs === 'xxl');
+  for (const t of ['amber', 'ua', 'ice']) c.toggle('theme-' + t, p.theme === t);
   c.toggle('pref-read', p.font === 'read'); c.toggle('pref-space', p.space); c.toggle('pref-links', p.links);
 }
 export function setPrefs(patch: Partial<Prefs>) {
+  if (patch.theme && patch.theme !== 'green') unlock('theme');
   const { rain: _r, ...p } = { ...getPrefs(), ...patch };
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* приватний режим */ }
   const full = getPrefs(); apply(full); sync(full);
@@ -95,7 +99,7 @@ if (!synth) ttsBtns.forEach((b) => { b.hidden = true; });
 const markTts = (on: boolean) => ttsBtns.forEach((b) => { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Зупинити озвучку' : 'Озвучити сторінку'); });
 ttsBtns.forEach((b) => b.addEventListener('click', () => {
   if (synth?.speaking) { stopSpeak(); markTts(false); return; }
-  readPage(); markTts(true);
+  readPage(); markTts(true); unlock('tts');
   const t = setInterval(() => { if (!synth?.speaking && !synth?.pending) { markTts(false); clearInterval(t); } }, 600);
 }));
 
@@ -130,3 +134,14 @@ try {
   document.querySelectorAll<HTMLElement>('[data-auth="in"]').forEach((el) => { el.hidden = !u; });
   if (u?.name) document.querySelectorAll<HTMLElement>('[data-auth-name]').forEach((el) => { el.textContent = u.name!.slice(0, 18).toUpperCase(); });
 } catch { /* немає даних */ }
+
+// Кабінет: якщо ти увійшов, налаштування синхронізуються між пристроями (модуль вантажиться, коли браузер вільний)
+try {
+  if (localStorage.getItem('ug-user')) { const go = () => { import('./sync').then((m) => m.start()).catch(() => undefined); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500); }
+} catch { /* без сховища */ }
+addEventListener('ug-synced', () => { const p = getPrefs(); apply(p); sync(p); });
+
+// Офлайн-режим: service worker кешує сторінки і останні дані сервісів на випадок відключень
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined); });
+addEventListener('offline', () => { import('./ach').then((m) => m.toast('Немає інтернету', 'Показую збережені сторінки й останні дані.')); });
+addEventListener('online', () => { import('./ach').then((m) => m.toast('Звʼязок відновлено', '')); });

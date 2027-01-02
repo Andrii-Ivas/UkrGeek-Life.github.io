@@ -14,6 +14,9 @@ const { Content, frontmatter } = post;
     <div class="d">[{frontmatter.date}]</div>
     <h1 class="t">{frontmatter.title}</h1>
     <Content />
+    <div class="postbar" data-id={`post:${Astro.params.slug}`} data-title={frontmatter.title} data-href={`/blog/${Astro.params.slug}`}></div>
     <p><a href="/blog">← усі записи</a></p>
   </article>
+  <style>.postbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}.postbar .pb-r{display:flex;gap:6px;flex-wrap:wrap}.postbar .pb-m{width:100%;margin:0}</style>
+  <script>import '../../scripts/postbar';</script>
 </SubPage>

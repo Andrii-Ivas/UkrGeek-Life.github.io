@@ -5,6 +5,10 @@
   <form method="dialog" class="prefs">
     <div class="prefs-h"><h2 id="prefs-h" class="disp">CONFIG // НАЛАШТУВАННЯ</h2><button value="close" aria-label="Закрити налаштування">✕</button></div>
 
+    <h3 class="prh">Вигляд</h3>
+    <div class="pr"><span>Кольорова тема</span><span class="seg" role="radiogroup" aria-label="Кольорова тема">
+      <label><input type="radio" name="theme" value="green" data-pref="theme">Зелена</label><label><input type="radio" name="theme" value="amber" data-pref="theme">Бурштин</label><label><input type="radio" name="theme" value="ua" data-pref="theme">Синьо-жовта</label><label><input type="radio" name="theme" value="ice" data-pref="theme">Лід</label></span></div>
+
     <h3 class="prh">Рух і ефекти</h3>
     <label class="pr"><span>Анімації та рух<small>Вимкни, якщо від руху на екрані паморочиться в голові або є ризик нападу. Зупиняє і Matrix-дощ.</small></span><input type="checkbox" data-pref="motion"></label>
     <label class="pr"><span>CRT-шум і мерехтіння<small>Ефект старого монітора поверх сторінки.</small></span><input type="checkbox" data-pref="crt"></label>
@@ -24,7 +28,7 @@
     <div class="pr" data-tts><span>Прочитати сторінку<small>Або виділи текст і натисни Alt+Shift+R. Esc зупиняє.</small></span><span class="seg"><button type="button" id="prefs-read">▶ ЧИТАТИ</button><button type="button" id="prefs-stop">■ СТОП</button></span></div>
     <p class="muted" id="tts-note" data-tts>Голос бере твоя система, текст нікуди не відправляється.</p>
 
-    <p class="muted">Налаштування зберігаються тільки в цьому браузері. Якщо в системі ввімкнено «Зменшити рух» або «Більший контраст», сайт це враховує сам.</p>
+    <p class="muted">Налаштування зберігаються в цьому браузері, а якщо ти увійшов у кабінет, то й на всіх твоїх пристроях. Якщо в системі ввімкнено «Зменшити рух» або «Більший контраст», сайт це враховує сам.</p>
     <div class="prefs-f"><button type="button" data-prefs-reset>СКИНУТИ</button><button value="close" class="ok">ГОТОВО</button></div>
   </form>
 </dialog>
