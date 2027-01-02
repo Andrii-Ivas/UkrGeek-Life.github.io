@@ -57,7 +57,7 @@ const feed = { posts: Object.values(all).map((p) => ({ slug: p.file.split('/').p
     $('t-login').onclick = () => setMode('login'); $('t-reg').onclick = () => setMode('reg'); setMode(mode);
 
     const remember = (u: { displayName: string | null; email: string | null } | null) => {
-      try { if (u) localStorage.setItem('ug-user', JSON.stringify({ name: u.displayName || (u.email || '').split('@')[0] })); else localStorage.removeItem('ug-user'); } catch { /* */ }
+      try { if (u) localStorage.setItem('ug-user', JSON.stringify({ name: u.displayName || (u.email || '').split('@')[0] })); else localStorage.removeItem('ug-user'); dispatchEvent(new CustomEvent('ug-local-change')); } catch { /* */ }
     };
 
     (async () => {

@@ -135,6 +135,21 @@ try {
   if (u?.name) document.querySelectorAll<HTMLElement>('[data-auth-name]').forEach((el) => { el.textContent = u.name!.trim().split(/\s+/)[0].slice(0, 14).toUpperCase(); });
 } catch { /* немає даних */ }
 
+// Назва в шапці біля L.E.I.L.A.: гостям «ANDRII IVAS», після входу імʼя користувача (нікнейм з кабінету або перше імʼя). UKRGEEKLIFE лишається.
+function brandName() {
+  let u: { name?: string } | null = null, nick = '';
+  try { u = JSON.parse(localStorage.getItem('ug-user') || 'null'); } catch { /* */ }
+  try { nick = JSON.parse(localStorage.getItem('ug-nick') || '""'); } catch { nick = localStorage.getItem('ug-nick') || ''; }
+  const name = u ? ((nick || '').trim() || (u.name || '').trim().split(/\s+/)[0] || '') : '';
+  document.querySelectorAll<HTMLAnchorElement>('header a.brand').forEach((a) => {
+    const b = a.querySelector('b'); if (!b) return;
+    const t = name ? name.slice(0, 16).toUpperCase() : 'ANDRII IVAS';
+    if (b.textContent !== t) { b.textContent = t; a.setAttribute('aria-label', `${name ? name.slice(0, 16) : 'Andrii Ivas'}, UkrGeekLife: на головну`); a.classList.toggle('brand-user', !!name); }
+  });
+}
+brandName();
+addEventListener('ug-synced', brandName); addEventListener('storage', brandName); addEventListener('ug-local-change', () => setTimeout(brandName, 50));
+
 // Кабінет: якщо ти увійшов, налаштування синхронізуються між пристроями (модуль вантажиться, коли браузер вільний)
 try {
   if (localStorage.getItem('ug-user')) { const go = () => { import('./sync').then((m) => m.start()).catch(() => undefined); }; if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500); }
