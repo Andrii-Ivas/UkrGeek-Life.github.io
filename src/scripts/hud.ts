@@ -27,7 +27,7 @@ async function weather() {
 }
 async function fx() {
   const d = await cached('hb-fx', async () => { const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json'); if (!r.ok) throw 0; const a = await r.json() as { cc: string; rate: number }[]; return ['USD', 'EUR'].map((c) => a.find((x) => x.cc === c)?.rate ?? 0); });
-  set('hb-fx', `USD ${d[0].toFixed(2)} · EUR ${d[1].toFixed(2)}`);
+  set('hb-fx', `USD ${d[0].toFixed(2).replace('.', ',')} · EUR ${d[1].toFixed(2).replace('.', ',')}`);
 }
 // Тільки якщо відвідувач сам обрав свою чергу на /services. Нічого не вшито в код.
 async function power() {

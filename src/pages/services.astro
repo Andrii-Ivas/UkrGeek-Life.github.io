@@ -12,7 +12,7 @@ const cards: Card[] = [
   { id: 'olx', icon: 'fa-camera', h: 'Фото для OLX', p: 'Покращити до 10 фото, отримати промпт і згенерувати нові кадри.', live: false, href: '/olx' },
   { id: 'weather', icon: 'fa-cloud-sun-rain', h: 'Погода поруч', p: 'Зараз і на три дні там, де ти є. Браузер спитає дозвіл на геолокацію. Джерело: Open-Meteo.', live: true },
   { id: 'air', icon: 'fa-wind', h: 'Повітря поруч', p: 'Європейський індекс якості повітря, PM2.5 і PM10 там, де ти є. Браузер спитає дозвіл на геолокацію. Open-Meteo.', live: true },
-  { id: 'fx', icon: 'fa-hryvnia-sign', h: 'Курс НБУ', p: 'Офіційний курс гривні до долара, євро і злотого на сьогодні.', live: true },
+  { id: 'fx', icon: 'fa-hryvnia-sign', h: 'Курс НБУ', p: 'Офіційний курс гривні до долара, євро і злотого від НБУ.', live: true },
   { id: 'power', icon: 'fa-bolt', h: 'Світло за твоєю чергою', p: 'Графік відключень по областях: обери область і чергу на сторінці «Енергія». Дані: Світлобот, CC BY 4.0.', live: false, href: '/services/energy#grid' },
   { id: 'alert', icon: 'fa-tower-broadcast', h: 'Повітряна тривога', p: 'Живих даних тут не показую, поки немає офіційного ключа API: застаріла позначка «тривоги немає» небезпечна. Офіційна мапа:', live: false, links: [['Мапа тривог', 'https://alerts.in.ua/']] },
 ];
@@ -66,7 +66,7 @@ const cards: Card[] = [
         if (!r.ok) throw new Error(String(r.status));
         const d: { cc: string; rate: number; exchangedate: string }[] = await r.json();
         const pick = ['USD', 'EUR', 'PLN'].map((cc) => d.find((x) => x.cc === cc)).filter(Boolean) as typeof d;
-        return pick.map((x) => row(x.cc, `${x.rate.toFixed(2)} ₴`)).join('') + row('Дата', pick[0]?.exchangedate ?? '—');
+        return pick.map((x) => row(x.cc, `${x.rate.toFixed(2).replace('.', ',')} ₴`)).join('') + row('Діє з', pick[0]?.exchangedate ?? '—') + '<p class="muted">НБУ встановлює курс заздалегідь, тому дата може бути завтрашньою або понеділковою.</p>';
       }
     };
     document.querySelectorAll<HTMLElement>('.svcc').forEach((card) => {

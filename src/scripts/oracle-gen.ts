@@ -64,7 +64,7 @@ export function nextOracle(): Pred {
       text = `${a} ${use(pick(B, t.set, rnd))}`;
     } else if (k2 < 0.88) {
       const tw = T[(rnd() * T.length) | 0];
-      text = `${use(pick(S, t.set, rnd))} ${use(pick(V, t.set, rnd))}. ${tw}`;
+      { const sj = use(pick(S, t.set, rnd)); text = `${sj}${/, (який|яка|яке|які|яку|якого|якої|яким|що|де|коли) /.test(sj) ? ',' : ''} ${(v => v + (/[.!?…]$/.test(v) ? '' : '.'))(use(pick(V, t.set, rnd)))} ${tw}`; }
       if (t.name && rnd() < 0.25) text = `${t.name}, ${lowerFirst(text)}`;
     } else text = `Порада від L.E.I.L.A.: ${lowerFirst(use(pick(TIP, t.set, rnd)))}`;
     if (!had.has(hash(text))) break;

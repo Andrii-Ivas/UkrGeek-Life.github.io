@@ -37,7 +37,7 @@ export default function Mine() {
         <div class="cab-prog" role="progressbar" aria-label="Переглянуто" aria-valuenow={x.d ? Math.round(x.t / x.d * 100) : 0} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${x.d ? Math.min(100, x.t / x.d * 100) : 5}%` }} /></div>
         <small>{Math.floor(x.t / 60)}:{String(x.t % 60).padStart(2, '0')}{x.d ? ` з ${Math.floor(x.d / 60)}:${String(x.d % 60).padStart(2, '0')}` : ''} · {dt(x.at)}</small>
         <button type="button" class="lnk" aria-label={`Прибрати «${x.title}»`} onClick={() => { const n = { ...watch }; delete n[x.id]; setWatch(n); }}>✕</button>
-      </li>)}</ul> : <p class="muted">Тут зʼявляться відео, які ти почав дивитися на сайті в розділі <a href="/#media">Медіа</a>.</p>}
+      </li>)}</ul> : <p class="muted">Тут зʼявляться відео, не переглянуті до кінця в розділі <a href="/#media">Медіа</a>.</p>}
     </Card>
     <Card icon="fa-bookmark" h="Збережене" st={String(saved.length)}>
       {saved.length ? <ul class="cab-list">{saved.map((s) => <li>
