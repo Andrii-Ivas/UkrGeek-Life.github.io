@@ -57,7 +57,7 @@
     <p class="c hint">Рухай курсор або нахиляй телефон, щоб роздивитись кімнату. Натисни на екран, щоб наблизитись. Трекер руху і L.E.I.L.A. відкриваються з шапки.</p>
     <div class="sec oracle" id="s-home-oracle">
       <h2>ПЕРЕДБАЧЕННЯ НА 2027</h2>
-      <p class="muted">L.E.I.L.A. зазирнула в майбутнє. Точність як у графіка відключень.</p>
+      <p class="muted">L.E.I.L.A. складає передбачення саме під тебе з того, що вже знає цей браузер: час, імʼя, інтереси, чергу світла, регіон. Кожне нове і не повторюється. Нікуди нічого не відправляється.</p>
       <p class="orc" id="orc" aria-live="polite">&gt; натисни кнопку, щоб отримати своє_</p>
       <button type="button" class="tg" id="orc-go">▶ ПЕРЕДБАЧЕННЯ</button>
     </div>
@@ -68,16 +68,17 @@
     <div class="sec" id="s-home-guide"><h2>ЯК КОРИСТУВАТИСЬ</h2><div class="keysg" id="keysg"></div></div>
   </section>
 <style>
-  .oracle .orc{font:15px/1.55 'JetBrains Mono',monospace;color:var(--hi);min-height:3.2em;border-left:2px solid #ffd500;padding:6px 10px;margin:8px 0 12px;background:rgba(255,213,0,.05)}
+  /* pre-line: рядок точності під передбаченням */
+  .oracle .orc{white-space:pre-line;font:15px/1.55 'JetBrains Mono',monospace;color:var(--hi);min-height:3.2em;border-left:2px solid #ffd500;padding:6px 10px;margin:8px 0 12px;background:rgba(255,213,0,.05)}
 </style>
 <script>
-  import { ORACLE } from '../../data/oracle';
+  import { nextOracle } from '../../scripts/oracle-gen';
   import { unlock } from '../../scripts/ach';
   const out = document.getElementById('orc')!, btn = document.getElementById('orc-go') as HTMLButtonElement;
-  let last = -1, timer: number | undefined;
+  let timer: number | undefined;
   btn.onclick = () => {
-    let i = Math.floor(Math.random() * ORACLE.length); if (i === last) i = (i + 1) % ORACLE.length; last = i;
-    const text = '> ' + ORACLE[i]; clearInterval(timer);
+    const p = nextOracle();
+    const text = `> №${p.no}: ${p.text}\n  ${p.acc}`; clearInterval(timer);
     btn.textContent = '▶ ЩЕ ОДНЕ'; unlock('oracle');
     if (document.documentElement.classList.contains('pref-still')) { out.textContent = text; return; }
     // друкуємо по літері, але скрінрідер отримує весь текст одразу

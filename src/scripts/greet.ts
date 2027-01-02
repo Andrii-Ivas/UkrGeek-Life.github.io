@@ -25,7 +25,7 @@ export function vocative(n: string): string {
   if (/[бвдзлмнпрстфхцчшщ]$/.test(n)) return n + 'е';
   return n;
 }
-function nameOf(): string {
+export function nameOf(): string {
   const j = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return localStorage.getItem(k); } };
   const u = j('ug-user') as { name?: string } | null, nick = j('ug-nick'), chat = j('ug-name');
   if (u && typeof nick === 'string' && nick.trim()) return nick.trim().slice(0, 20);

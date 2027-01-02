@@ -93,6 +93,14 @@ function motif(r: () => number, st: Style, d: number): Bm {
   return m;
 }
 
+// Регіон за обраним містом (для передбачень), або null, якщо місто не обране.
+export function regionOf(): string | null {
+  const c = readCity(); if (!c) return null;
+  let best = REG[0], bd = 1e9;
+  for (const g of REG) { const dd = (g[1] - c.lat) ** 2 + ((g[2] - c.lon) * 0.66) ** 2; if (dd < bd) { bd = dd; best = g; } }
+  return best[0];
+}
+
 export type Stitch = { at: (col: number, row: number) => number; src: string };
 
 function readCity(): { name: string; lat: number; lon: number } | null {
