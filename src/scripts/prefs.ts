@@ -169,7 +169,7 @@ addEventListener('ug-synced', () => { const p = getPrefs(); apply(p); sync(p); }
       sel.value = t.mode();
       sel.addEventListener('change', async () => {
         t.setMode(sel.value); t.restore(); const l = t.target();
-        if (l) { const r = await t.start(l, true); if (r === 'unsupported') alert('Цей браузер не вміє перекладати на пристрої. Скористайся вбудованим перекладом браузера (меню ⋮ → Перекласти).'); }
+        if (l) { const r = await t.start(l, true); if (r === 'unsupported' && confirm('Цей браузер не вміє перекладати на пристрої. Відкрити сайт через Google Перекладач? Тоді Google побачить адресу сторінки і твою IP-адресу.')) location.href = t.proxyUrl(l); }
       });
     });
   }

@@ -98,6 +98,14 @@ export function restore() {
   try { tr?.destroy?.(); } catch { /* */ }
   tr = null; active = ''; document.documentElement.lang = SRC; delete document.documentElement.dataset.tr;
 }
+// Запасний шлях, коли браузер не вміє перекладати на пристрої: та сама сторінка через Google Перекладач.
+// Відкривається лише після явної згоди людини, бо тоді Google бачить адресу сторінки і IP відвідувача.
+export function proxyUrl(l: string): string {
+  const host = location.hostname.replace(/-/g, '--').replace(/\./g, '-');
+  const q = new URLSearchParams(location.search); q.set('_x_tr_sl', SRC); q.set('_x_tr_tl', l); q.set('_x_tr_hl', l);
+  return `https://${host}.translate.goog${location.pathname}?${q.toString()}${location.hash}`;
+}
+const G: Record<string, string> = { en: 'Open via Google Translate', pl: 'Otwórz przez Tłumacza Google', de: 'Über Google Übersetzer öffnen', fr: 'Ouvrir via Google Traduction', es: 'Abrir con Google Traductor' };
 export function setMode(m: Mode) { try { localStorage.setItem(KEY, m); } catch { /* */ } }
 
 /* ---------- Банер ---------- */
@@ -109,12 +117,13 @@ function banner(state: 'offer' | 'load' | 'done' | 'fail' | 'browser', l: string
   if (state === 'offer') b.innerHTML = `<span class="ugtr-msg">${t[0]}</span><button type="button" class="ugtr-go">${t[1]}: ${name}</button><button type="button" class="ugtr-no">${t[2]}</button>`;
   else if (state === 'load') b.innerHTML = `<span class="ugtr-msg">…</span>`;
   else if (state === 'done') b.innerHTML = `<span class="ugtr-msg">${t[3]}</span><button type="button" class="ugtr-orig">${t[4]}</button><button type="button" class="ugtr-x" aria-label="✕">✕</button>`;
-  else if (state === 'browser') b.innerHTML = `<span class="ugtr-msg">${t[0]} ${l === 'en' || !T[l] ? 'Use your browser’s Translate (menu ⋮ → Translate).' : ''}</span><button type="button" class="ugtr-no">OK</button>`;
+  else if (state === 'browser') b.innerHTML = `<span class="ugtr-msg">${t[0]}</span><button type="button" class="ugtr-g">${G[l] || G.en}</button><button type="button" class="ugtr-no">${t[2]}</button>`;
   else b.innerHTML = `<span class="ugtr-msg">Translation unavailable.</span><button type="button" class="ugtr-no">OK</button>`;
   b.querySelector('.ugtr-go')?.addEventListener('click', () => { setMode(l); start(l, true); });
   b.querySelector('.ugtr-no')?.addEventListener('click', () => { if (state !== 'fail') setMode('uk'); b!.remove(); });
   b.querySelector('.ugtr-orig')?.addEventListener('click', () => { setMode('uk'); restore(); b!.remove(); });
   b.querySelector('.ugtr-x')?.addEventListener('click', () => b!.remove());
+  b.querySelector('.ugtr-g')?.addEventListener('click', () => { location.href = proxyUrl(l); });
 }
 
 export async function boot() {

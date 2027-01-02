@@ -834,7 +834,7 @@ header{background:#000;backdrop-filter:blur(6px)}
 /* Банер перекладу */
 .ugtr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:8px 14px;background:#001a07;border-bottom:1px solid var(--g);color:var(--hi);font-size:14px;position:relative;z-index:45}
 .ugtr button{background:none;border:1px solid var(--g);color:var(--g);font:inherit;font-weight:700;min-height:40px;padding:0 12px;cursor:pointer}
-.ugtr .ugtr-go{background:var(--g);color:#000}
+.ugtr .ugtr-go,.ugtr .ugtr-g{background:var(--g);color:#000}
 .pr-sel{font:inherit;background:var(--bg2);color:var(--g);border:1px solid rgba(var(--gr),.4);min-height:40px;padding:0 8px;max-width:100%}
 .prn{font-size:12px;margin:4px 0 10px}
 
@@ -991,3 +991,13 @@ html.pref-still .tvm.off .tvscr>:is(#mnoise,.tvp,.tvn,.tvmsg){opacity:0}
   .hudt .type{font-size:clamp(13px,1.2vw,16px);min-height:4.8em}
   .mid{top:clamp(214px,22vw,272px)}
 }
+
+/* Налаштування: перемикачі-сегменти на всю ширину під підписом, рівні клітинки, нічого не обрізається */
+.pr:has(>.seg),.pr:has(>.pr-sel){flex-wrap:wrap;align-items:flex-start}
+.pr:has(>.seg)>:first-child,.pr:has(>.pr-sel)>:first-child{flex:1 1 100%}
+.pr>.seg{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:0;border:1px solid var(--g)}
+.pr>.seg label,.pr>.seg button{display:flex!important;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 8px!important;
+  box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.2;border:0!important;border-right:1px solid rgba(var(--gr),.35)!important;font-size:13px}
+.pr>.seg label:last-child,.pr>.seg button:last-child{border-right:0!important}
+.pr>.seg label:has(input:focus-visible){outline:2px solid #ffd500;outline-offset:-2px}
+.pr>.pr-sel{flex:1 1 100%;min-height:44px}
